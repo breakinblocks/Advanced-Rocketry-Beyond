@@ -11,10 +11,13 @@ import advRocketry.rocket.RocketPartBlock;
 import advRocketry.space.GalaxySync;
 import advRocketry.util.Texts;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class RocketScreen extends ModContainerScreen<RocketMenu> {
+    private Button destinationButton;
+
     public RocketScreen(RocketMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 236;
@@ -35,7 +38,7 @@ public final class RocketScreen extends ModContainerScreen<RocketMenu> {
         } else if (menu.entity.kind() == RocketPartBlock.Kind.STATION_BUILDER) {
             button(Component.translatable("gui.adv_rocketry.rocket.pack_station"), 4, leftPos + 8, topPos + 82, 220);
         } else if (menu.entity.kind() == RocketPartBlock.Kind.GUIDANCE)
-            button(
+            destinationButton = button(
                     Component.translatable("gui.adv_rocketry.rocket.next_destination"),
                     3,
                     leftPos + 8,
@@ -43,8 +46,19 @@ public final class RocketScreen extends ModContainerScreen<RocketMenu> {
                     220);
     }
 
-    private void button(Component label, int action, int x, int y, int width) {
-        addRenderableWidget(UiButton.builder(
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (destinationButton == null) return;
+        destinationButton.active = !menu.getSlot(0).hasItem();
+        destinationButton.setMessage(Component.translatable(
+                destinationButton.active
+                        ? "gui.adv_rocketry.rocket.next_destination"
+                        : "gui.adv_rocketry.rocket.remove_chip_to_select"));
+    }
+
+    private Button button(Component label, int action, int x, int y, int width) {
+        return addRenderableWidget(UiButton.builder(
                         label, button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action))
                 .bounds(x, y, width, 20)
                 .build());
@@ -76,17 +90,6 @@ public final class RocketScreen extends ModContainerScreen<RocketMenu> {
             drawText(graphics, playerInventoryTitle, 8, 104, UiTheme.TEXT, false);
             return;
         }
-        if (menu.entity.kind() == RocketPartBlock.Kind.GUIDANCE) {
-            drawText(
-                    graphics,
-                    Component.translatable("gui.adv_rocketry.rocket.asteroid_or_station_chip"),
-                    8,
-                    42,
-                    UiTheme.TEXT,
-                    false);
-            drawText(graphics, playerInventoryTitle, 8, 104, UiTheme.TEXT, false);
-            return;
-        }
         var planet = GalaxySync.clientPlanet(menu.value(0));
         drawText(
                 graphics,
@@ -97,6 +100,17 @@ public final class RocketScreen extends ModContainerScreen<RocketMenu> {
                 28,
                 UiTheme.MUTED,
                 false);
+        if (menu.entity.kind() == RocketPartBlock.Kind.GUIDANCE) {
+            drawText(
+                    graphics,
+                    Component.translatable("gui.adv_rocketry.rocket.guidance_slot"),
+                    8,
+                    42,
+                    UiTheme.TEXT,
+                    false);
+            drawText(graphics, playerInventoryTitle, 8, 104, UiTheme.TEXT, false);
+            return;
+        }
         if (menu.entity.kind() == RocketPartBlock.Kind.BUILDER
                 || menu.entity.kind() == RocketPartBlock.Kind.DEPLOYABLE_BUILDER) {
             drawText(

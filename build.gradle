@@ -5,14 +5,17 @@ import org.slf4j.event.Level
 
 plugins {
     id 'java-library'
+    id 'maven-publish'
+    id 'me.modmuss50.mod-publish-plugin' version '1.1.0'
     id 'net.neoforged.moddev' version '1.0.21'
     id 'com.diffplug.spotless' version '8.10.3'
 }
 
 version = mod_version
 group = 'com.saymayhem.advancedrocketry'
-base { archivesName = 'advancedrocketry-1.21.1' }
+base { archivesName = "advancedrocketry-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.withSourcesJar()
 
 repositories {
     maven { url = 'https://cursemaven.com' }
@@ -54,7 +57,7 @@ sourceSets {
 neoForge {
     version = neo_version
     parchment {
-        minecraftVersion = '1.21.1'
+        minecraftVersion = minecraft_version
         mappingsVersion = '2024.11.17'
     }
     runs {
@@ -123,6 +126,56 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('jar') {
     from('LICENSE.md')
     from('NOTICE.md')
+}
+
+def publishDryRun = providers.gradleProperty('dryRun').map { it.toBoolean() }.getOrElse(false)
+def releaseVersion = project.version.toString()
+def snapshot = releaseVersion.endsWith('-SNAPSHOT')
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = base.archivesName.get()
+            artifact tasks.named('jar')
+            artifact tasks.named('sourcesJar')
+        }
+    }
+    repositories {
+        maven {
+            name = 'BreakInBlocks'
+            url = uri("https://maven.breakinblocks.com/${snapshot ? 'snapshots' : 'releases'}")
+            credentials {
+                username = providers.environmentVariable('MAVEN_USER').orNull
+                password = providers.environmentVariable('MAVEN_TOKEN').orNull
+            }
+        }
+    }
+}
+
+publishMods {
+    dryRun = publishDryRun
+    file = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    version = releaseVersion
+    displayName = "Advanced Rocketry Beyond ${releaseVersion} (NeoForge ${minecraft_version})"
+    changelog = providers.fileContents(layout.projectDirectory.file('CHANGELOG.md')).asText.map { notes ->
+        def section = notes.split(/(?m)^## /).find { it.readLines().first().trim() == releaseVersion }
+        if (section == null) throw new GradleException("Missing CHANGELOG.md entry for ${releaseVersion}")
+        section.readLines().drop(1).join('\n').trim()
+    }
+    type = snapshot ? BETA : STABLE
+    modLoaders.add('neoforge')
+    curseforge {
+        projectId = '1838543'
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(minecraft_version)
+        clientRequired = true
+        serverRequired = true
+        optional('jei', 'jade', 'guideme', 'irisshaders', 'terralith', 'biomes-o-plenty')
+    }
+}
+
+tasks.named('publishMods') {
+    if (!publishDryRun) dependsOn 'publishMavenJavaPublicationToBreakInBlocksRepository'
 }
 
 def mainSourceDirectory = layout.projectDirectory.dir('src/main/java').asFile

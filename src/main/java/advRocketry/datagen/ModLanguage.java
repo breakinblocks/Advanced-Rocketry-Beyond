@@ -1239,7 +1239,8 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.redstone_mode.on", "On");
         add("gui.adv_rocketry.rocket.assemble", "Assemble");
         add("gui.adv_rocketry.rocket.assembling", "Assembling: %s/%s");
-        add("gui.adv_rocketry.rocket.asteroid_or_station_chip", "Asteroid or station chip");
+        add("gui.adv_rocketry.rocket.guidance_slot", "Guidance chip or linker");
+        add("gui.adv_rocketry.rocket.remove_chip_to_select", "Empty slot to select destination");
         add("gui.adv_rocketry.rocket.automatic_pad", "Automatic pad");
         add("gui.adv_rocketry.rocket.board_the_rocket_and_press_jump", "Board the rocket and press jump to launch");
         add("gui.adv_rocketry.rocket.destination", "Destination: %s");

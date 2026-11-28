@@ -151,6 +151,7 @@ public final class RocketAssembly {
                                         GuidanceComputer.reachable(level, origin, structure.destination);
                                 if (structure.destination != GalaxyData.SPACE_ID) structure.stationId = 0;
                             }
+                            builder.destination = structure.destination;
                         }
                         case SEAT -> structure.seats++;
                         case DRILL ->

@@ -9,6 +9,7 @@ import advRocketry.orbit.LandingPadLogic;
 import advRocketry.orbit.OrbitalBlockEntity;
 import advRocketry.orbit.OrbitalMenu;
 import advRocketry.orbit.OrbitalRegistry;
+import advRocketry.orbit.PlanetIdChipItem;
 import advRocketry.orbit.Station;
 import advRocketry.orbit.StationChipLocations;
 import advRocketry.orbit.StationDestinations;
@@ -214,6 +215,30 @@ public final class RocketConsoleTests {
         var menu = new SuitWorkstationMenu(0, player.getInventory(), buffer);
         helper.assertTrue(menu.slots.size() == 43, "Suit workstation opening depends on client block entity");
         buffer.release();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void guidanceMenuCyclesOnlyWithAnEmptySlot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var computer = new RocketBlockEntity(
+                pos, RocketRegistry.PARTS.get("guidance_computer").get().defaultBlockState());
+        computer.setLevel(level);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(pos.getCenter());
+        var menu = new RocketMenu(1, player.getInventory(), computer);
+        var planets = GuidanceComputer.destinations(level, pos);
+        helper.assertTrue(planets.size() >= 2, "Expected two landable destinations");
+        var first = planets.getFirst();
+        var chip = new ItemStack(OrbitalRegistry.PLANET_CHIP.get());
+        PlanetIdChipItem.program(chip, first);
+        computer.guidanceInventory.setStackInSlot(0, chip);
+        helper.assertTrue(!menu.clickMenuButton(player, 3) && menu.value(0) == first.id, "Chip route was overridden");
+        computer.guidanceInventory.extractItem(0, 1, false);
+        helper.assertTrue(
+                menu.clickMenuButton(player, 3) && menu.value(0) == planets.get(1).id,
+                "Manual selection did not update the displayed destination");
         helper.succeed();
     }
 
