@@ -51,6 +51,14 @@ Requires Java 21.
 ./gradlew build
 ```
 
+The build runs the dedicated-server GameTests. Test classes and fixture datapacks are excluded from the mod jar.
+
+For the optional biome integration suite, point `biomeCompatMods` at a directory containing compatible NeoForge jars for Biomes O' Plenty, Terralith, Incendium, Nullscape, NauTec, Geophilic and their dependencies.
+
+```
+./gradlew runGameTestServer -PbiomeCompatMods=/path/to/biome-test-mods
+```
+
 ## Credits
 
 Block, item and space suit art by xMausie: the machine and controller faces,

@@ -28,5 +28,4 @@ run-gametest
 run-guide-export
 /art/
 /tools/
-/gametest/
 /src/generated/resources/.cache/
