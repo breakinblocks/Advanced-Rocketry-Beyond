@@ -22,16 +22,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class StationLogic {
     private StationLogic() {}
 
-    public static Station orbiting(GalaxyData galaxy, int planet) {
-        for (Station station : galaxy.stations.values()) if (station.orbits(planet)) return station;
-        return null;
-    }
-
     public static Station destination(GalaxyData galaxy, int planet, long stationId) {
         Station selected = galaxy.stations.get(stationId);
-        return stationId > 0 && selected != null && selected.orbits(planet)
-                ? selected
-                : stationId == 0 ? orbiting(galaxy, planet) : null;
+        return stationId > 0 && selected != null && selected.orbits(planet) ? selected : null;
     }
 
     public static boolean inSpace(GalaxyData galaxy, Level level) {

@@ -52,13 +52,11 @@ public final class GuidanceComputer {
 
     static List<Planet> destinations(ServerLevel level, BlockPos pos) {
         var galaxy = GalaxyData.get(level.getServer());
-        int current = galaxy.planet(level).id;
         Planet origin = origin(galaxy, level, pos);
         return galaxy.planets.values().stream()
                 .filter(planet -> planet.landable()
-                        && (planet.id == GalaxyData.SPACE_ID
-                                ? StationLogic.orbiting(galaxy, current) != null
-                                : origin == null || planet.star == origin.star))
+                        && planet.id != GalaxyData.SPACE_ID
+                        && (origin == null || planet.star == origin.star))
                 .toList();
     }
 
