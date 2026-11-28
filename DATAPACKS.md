@@ -1,6 +1,6 @@
 # Datapacks
 
-Everything here can be changed by a datapack, KubeJS script or mod. Recipes,
+Use a datapack, KubeJS script or mod to change these settings. Recipes,
 tags and data maps reload with `/reload`. Stars, planets, asteroids, ore
 profiles and multiblocks load when the world starts.
 
@@ -8,14 +8,10 @@ profiles and multiblocks load when the world starts.
 
 Centrifuge casings, the Basic Laser Gun, and the Earthbright Visor use crafting
 recipes. Silicon, steel, titanium, titanium aluminide, and titanium iridium dusts
-can be pressed from their ingots at one dust per ingot, without FE.
+each take one ingot in the press. These recipes don't require FE to be processed.
 
 Ores, terrain, alien vegetation, and colored crystals come from world generation.
-Filled buckets use fluid collection; extinguished torches come from atmospheric
-extinguishing. Landing floats form automatically for rocket landings over lava,
-and packed space stations come from the station assembler. Creative Energy Input
-is intentionally creative-only. Satellite research uses `item_data_storage`;
-planet selection uses `holographic_planet_selector`.
+Landing floats form when a rocket lands over lava. The station assembler packs space stations for launch. Creative Energy Input is available only in creative mode. Satellite research uses `item_data_storage`, and planet selection uses `holographic_planet_selector`.
 
 ## Processing recipes
 
@@ -34,19 +30,19 @@ condition.
 | `fluid_outputs` | Fluid stacks |
 | `weighted_outputs`, `rolls` | A random pool rolled `rolls` times |
 
-A tag output gives the tag's first item. Weighted outputs whose tag is empty are
-skipped.
+An output tag resolves to its first item. The machine skips weighted outputs
+with empty tags.
 
 Outputs preserve their component patches when resolved through tags. Each operation
 may produce at most 4096 items, including weighted rolls; output pools have at most
 256 entries. Large results are split into stacks before saving.
 
-Processing reserves catalysts before consumables, including when their ingredient
-matches overlap. Ingredients are consumed only when the batch completes. Full
-outputs or insufficient power pause the batch without consuming ingredients or FE.
-Temporary missing inputs also pause the selected batch; restore its ingredients
-to resume it. Progress and selected chance outputs survive saving and loading or
-reforming the multiblock while retaining its controller.
+The machine sets aside catalysts first, even if the same item also matches a
+consumable ingredient. It consumes ingredients when the batch finishes. If the
+outputs fill up or power runs short, the batch pauses without using ingredients
+or FE. A missing input also pauses the batch until you replace it. The machine
+keeps its progress and any outputs it has already rolled when you reload the
+world or rebuild the multiblock with the same controller.
 
 ### Common fluids and output overrides
 
@@ -84,9 +80,9 @@ their mod does not already do so. Reload recipes and tags with `/reload`.
 
 Gas-collection outputs come from a planet's `gases` list, the
 `adv_rocketry:harvestable_gases` fluid tag, and the `adv_rocketry:gas_giant_gas`
-data map for generated gas giants. These accept other mods' registered fluid
-IDs. Pumps and rocket disassembly return the actual collected or stored fluid.
-These production paths do not need an additional output config.
+data map for generated gas giants. All three accept fluid IDs from other mods. Pumps return the fluid they collect,
+and dismantling a rocket returns the fluid it holds. Neither needs a separate
+output setting.
 
 ### Armor sealing
 
@@ -128,15 +124,16 @@ full. JEI shows all loaded fuel recipes and their total energy.
 ```
 
 `fuel` is a NeoForge sized fluid ingredient; use `"tag": "yourpack:generator_fuels"`
-instead of `"fluid"` to match a fluid tag. Amount must be 1Ã¢â‚¬â€œ16,000 mB, duration
-1Ã¢â‚¬â€œ1,000,000 ticks, and output 1Ã¢â‚¬â€œ1,000,000 FE/t. Total energy is amount-independent:
-`ticks Ãƒâ€” fe_per_tick` per consumed batch. Keep amounts within the tank capacity.
+instead of `"fluid"` to match a fluid tag. Amount must be 1 to 16,000 mB, duration
+1 to 1,000,000 ticks, and output 1 to 1,000,000 FE/t. Each batch produces
+`ticks * fe_per_tick` FE regardless of how much fluid it consumes. Keep the
+amount within the tank capacity.
 
 Override `adv_rocketry:liquid_fuel/rocket_fuel` or `adv_rocketry:liquid_fuel/lava`
 to change the shipped fuels. Add recipe files for other liquids, including modded
-ones. Overlapping matching recipes use the lowest recipe ID in lexical order.
-Recipes and tags reload with `/reload`; a batch already consumed keeps its saved
-duration/output, and subsequent batches use the new recipes. Unsupported fluid
+ones. If several recipes match a fluid, the generator uses the first recipe ID in lexical order.
+Use `/reload` to apply recipe and tag changes. Fuel already burning keeps its
+original duration and output. The next batch uses the updated recipe. Unsupported fluid
 remains recoverable from the tank. A recipe can be disabled with a `neoforge:false`
 condition as with other recipes.
 
@@ -152,10 +149,10 @@ position `x` and `z`, `black_hole`, `companions` (each with `temperature`,
 `data/<namespace>/adv_rocketry/planet/`. Required: `name` and `star`.
 
 - **Identity:** `parent` (makes it a moon), `dimension`, `known`, `icon`.
-- **Home planet:** `home` (default `false`). The home planet is the galaxy's Earth: rockets launched
-  from an unlisted dimension count as leaving it, and a return flight comes back to its dimension. A
-  planet with `home: true` is used; with none, the planet whose `dimension` is `minecraft:overworld`
-  is home, as before. Set it when a pack's home world is not the overworld, and reset the galaxy after.
+- **Home planet:** `home` (default `false`). When a rocket launches from an unlisted dimension, the
+  flight starts at the home planet for navigation purposes. A return flight lands in that planet's
+  dimension. Set `home: true` on your pack's home world, then reset the galaxy. If no planet sets
+  this flag, the planet with `dimension` set to `minecraft:overworld` is home.
 - **Physics:** `gas_giant`, `atmosphere`, `oxygen`, `temperature`, `gravity`,
   `gases`.
 - **Orbit:** `orbital_distance`, `orbital_theta`, `orbital_phi`,
@@ -164,63 +161,57 @@ position `x` and `z`, `black_hole`, `companions` (each with `temperature`,
   `ring_color`, `sky_render_override`, `color_override`, `shading`.
 - **Terrain:** `terrain` (`terrestrial`, `asteroid`, `cave`, `moon`,
   `volcanic`), `sea_level`, `filler_block`, `ocean_block`, `caves`,
-  `structures`, `force_rivers`, `noise_profile`, `generation_version`, and
-  `biome_features`. Generation versions 2 through 8 run native biome features and modifiers;
-  individual planetary plants apply their own pressure, temperature, and attachment rules.
+  `structures`, `force_rivers`, `noise_profile`, and `biome_features`. Planets use
+  native biome features and modifiers. Each plant has its own requirements for
+  pressure, temperature, and the block it grows on.
   `structure_sets` lists the structure sets a planet with `structures` may generate, by id or as a
-  `#` tag. An empty or missing list keeps every installed set, so a planet that lists none behaves as before.
+  `#` tag. Leave the list empty or omit it to allow every installed set.
   `noise_profile` accepts `auto`, `temperate`, `volcanic`, `lunar`, `fractured`,
   `cavern`, `arid`, `storm`, `glacial`, `oceanic`, `hydrocarbon`, or `ice_shell`. `auto` derives a profile from terrain, pressure, temperature,
   and an exclusively hot-dry-rock palette. `oceanic` keeps the whole seabed at least six blocks under
   `sea_level`, with ridged trenches, and lets ocean biomes cover the planet; `auto` never picks it.
-  The selected profile is stored with the planet. `generation_version` defaults
-  to `8`; `1` selects the original terrain implementation and `2` selects
-  the continuous terrain without watershed habitats. The version is saved per planet.
-  Version `3` connects temperate water rivers to wet banks, marsh/swamp transitions,
-  underground waterways, and occasional sinkholes. This requires rivers, water oceans,
-  pressure above 25, and temperature from 250 through 450 K. Disabling `caves`
-  also disables underground waterways and sinkholes.
-  `gravity` scales river incision using `3 + 5 * sqrt(clamp(gravity, 0.15, 4))`
-  blocks at the channel center, plus local sediment variation. Higher gravity narrows
-  the bank transition and deepens the bed; it does not relocate the river network.
-  Forest and swamp palettes gain riparian transitions; other surface palettes retain
-  their own biome selection. Rootwood favors wet ground, while bluewood occupies
-  drier slopes. Young growth, old trees, dead snags, and fallen logs use their existing
-  wood, leaf, and plant blocks and normal harvest behavior. Rootwood has broad,
-  low crowns with hanging roots; bluewood has stepped, rising branch crowns.
-  Riverbanks blend silt and rooted soil into exposed gravel according to slope,
-  moisture, and local patches. Reeds line the water, sedges and groundcover extend
-  inland, and aquatic fronds and floating leaves favor shallow margins.
-  Moist low floodplains contain shallow pools and muddy islands. Rootwood stands
-  favor raised islands, with open sedge patches and floating leaves around shallow
-  water. These transitions taper out before uplands and preserve main-channel incision.
-  Generation version `4` adds volcanic fissure channels and broad, roofed lava
+  Each planet keeps its selected profile.
+
+  On planets with rivers, water oceans, pressure above 25, and temperatures from
+  250 through 450 K, riverbanks give way to marshes and swamps. With `caves`
+  enabled, underground waterways and occasional sinkholes connect to these rivers.
+
+  **River gravity.** Higher gravity cuts deeper riverbeds and narrows the transition
+  to the banks. River routes stay fixed. Depth at the channel center is
+  `3 + 5 * sqrt(clamp(gravity, 0.15, 4))` blocks, plus local sediment variation.
+
+  Forest and swamp riverbanks grow reeds along the water and sedges farther inland.
+  Rootwood favors wet islands and floodplains, while bluewood grows on drier slopes.
+
+  Volcanic terrain has fissure channels and broad, roofed lava
   tubes. Channels deepen with gravity; tubes obey `caves` and use the configured
   ocean fluid below sea level. The `arid` profile forms terraced plateaus and dry
   gullies with mineral/dripstone caves. `auto` selects it for new terrestrial
   planets whose palette consists only of `adv_rocketry:hotdryrock`; mixed palettes
-  keep their usual profile. Saved generation versions retain their terrain rules.
-  Version `5` adds elongated Stormland ridges and sheltered valleys, plus lunar
-  basins with raised rims and dry rilles. Dark lunar biomes favor basin floors when
-  present in the palette. New lunar planets at pressure 25 or below have no ocean
+  keep their usual profile.
+
+  Stormlands have long ridges and sheltered valleys. Lunar terrain has dry rilles
+  and basins with raised rims. Dark lunar biomes favor basin floors when
+  present in the palette. Lunar planets at pressure 25 or below have no ocean
   fluid. `storm` is selected automatically for exclusively Stormland terrestrial
   palettes with pressure above 25 and temperature at most 450 K. Mixed palettes
   retain their normal terrain; explicit profiles remain available in datapacks.
-  Version `6` gives `fractured` terrain three irregular island layers, tapered
-  undersides, and broken shelves. Higher gravity makes the islands thicker;
-  low gravity produces thinner shelves. Cavities respect `caves`, while gaps
+
+  The `fractured` profile forms three layers of islands with tapered undersides
+  and broken shelves. Island thickness increases with gravity. Cavities respect `caves`, while gaps
   between islands remain part of the terrain. These planets have no ocean fluid.
   Habitat depth follows each island layer so exposed lower shelves retain surface
-  biomes. Island elevations use `sea_level` clamped to 48–120 to fit the world height.
-  Version `7` adds broad chambers at three elevations to `cavern` terrain, with
-  uneven floors, pillars, and connecting passages. Higher gravity lowers chamber
+  biomes. Island elevations use `sea_level` clamped to 48 to 120 to fit the world height.
+
+  The `cavern` profile forms broad chambers at three elevations, with uneven
+  floors, pillars, and connecting passages. Higher gravity lowers chamber
   ceilings. Moisture varies vertically so lush, root, fungal, and dripstone
   habitats can occupy different levels. `caves: false` disables these cavities.
-  Version `8` selects `glacial` for exclusively Crystal Chasms terrestrial palettes
+
+  `auto` selects `glacial` for exclusively Crystal Chasms terrestrial palettes
   below 250 K and above pressure 25. Explicit `glacial` profiles are also supported.
   Broad valleys cut snowy uplands, coastal shelves overhang shallow water, and
-  gravity deepens crevasses. With caves enabled, crevasses meet subglacial passages.
-  Disabling caves retains surface crevasses and shelves but removes those passages.
+  gravity deepens crevasses. Only planets with caves enabled have subglacial passages beneath the crevasses.
   Mixed palettes retain their usual terrain profile.
   Ocean Spires form tapered, leaning outcrops anchored to natural seabeds, with
   submerged and exposed variants. Placement rejects obstacles before changing any
@@ -242,13 +233,12 @@ position `x` and `z`, `black_hole`, `companions` (each with `temperature`,
   and cave shapes; biome features use the installed mod's definitions. Custom
   surface rules injected outside the noise-settings registry remain mod-dependent.
   Ocean habitats recognize Minecraft, common `c:`, and AR `planet_biomes/ocean`,
-  `deep_ocean`, and `shallow_ocean` biome tags. New biome sources restrict oceans
+  `deep_ocean`, and `shallow_ocean` biome tags. Ocean habitats are restricted
   to water-bearing temperate planets and submerged continental basins: at least
   3 blocks of water, with deep habitats starting at 24 blocks and shallow habitats
-  ending there. Ocean-only palettes receive a declared land fallback. Serialized
-  sources without `ocean_habitats` omit these new placement constraints.
-  Geophilic's changes participate through the loaded vanilla biome definitions;
-  overlapping datapacks resolve through their normal priority, not a feature merge.
+  ending there. Ocean-only palettes receive a declared land fallback.
+  Geophilic changes the vanilla biome definitions that planets draw from. When datapacks
+  override the same definition, the higher-priority pack supplies the whole definition.
   Lithostitched-registered biomes participate through the same registry and tags.
   Dimension-scoped injectors retain their original targets; AR does not retarget
   Overworld-only injections to planets or import their terrain routing.
@@ -275,8 +265,8 @@ position `x` and `z`, `black_hole`, `companions` (each with `temperature`,
   `{"entity": "minecraft:sheep", "weight": 100, "min": 2, "max": 4}`, with an
   optional `data` compound for the spawned mob.
 
-Version 2 uses AR-owned density fields with continents, ridges, warped channels,
-noise chambers and tunnels, plus native carvers. Caves default to enabled.
+Planet terrain uses AR's density fields for continents, ridges, warped channels,
+chambers and tunnels, alongside native carvers. Caves default to enabled.
 `caves: false` disables both
 underground carving and automatic cave-biome selection. Wet temperate planets
 retain vanilla lush and dripstone caves alongside root, fungal and mineral caves.
@@ -286,16 +276,7 @@ and stop at the cave layer. Fractured islands and enclosed caverns omit rivers.
 Terraforming resolves biomes at each vertical quart cell rather than flattening
 an entire column into its surface biome.
 
-Tholin and Rime are shipped destinations around Sol. Tholin uses `hydrocarbon` with
-a packed-ice crust and `ocean_block: "adv_rocketry:liquid_methane"`. Its dunes flank
-branching dry channels leading into regional lake basins. Liquid methane can be
-collected with a bucket and flows downhill. The separate `adv_rocketry:methane`
-fluid is the gaseous phase. Rime uses `ice_shell` with intersecting regions of
-paired ridges and tilted ice slabs. Look for broken terrain and drill below it
-for localized brine lenses with calcite floors. The lenses use the first block in the
-`adv_rocketry:subsurface_brine` block tag, which ships with `adv_rocketry:brine`; a pack
-can replace the tag to fill them with another mod's brine. Both definitions use
-`caves: false` to keep the crust intact around the liquid deposits.
+Several custom worlds ship as presets. You can use them in your pack or disable them.
 
 The seven companion biome IDs are `alien_river`, `root_caverns`,
 `fungal_caverns`, `mineral_caves`, `lava_tubes`, `lunar_tubes`, and
@@ -303,9 +284,7 @@ The seven companion biome IDs are `alien_river`, `root_caverns`,
 surface palettes but remain available for explicit definitions. Generation is
 seeded per planet and independent of replacement Overworld/Nether noise graphs.
 
-The planet whose `dimension` is `minecraft:overworld` is Earth. A planet with no
-`dimension` uses its own id, so `adv_rocketry:luna` is the `adv_rocketry:luna`
-dimension. `icon` takes a name from `adv_rocketry:textures/planets/` or a full
+If you omit `dimension`, the planet uses its own ID as its dimension ID. `icon` takes a name from `adv_rocketry:textures/planets/` or a full
 texture path.
 
 New definitions join an existing world at the next startup, and a planet keeps
@@ -340,7 +319,7 @@ An optional `sky` object in a planet definition controls its cosmetic layers:
 }
 ```
 
-Every field is optional. `profile` defaults to `auto`, derived from pressure,
+Every field is optional. The default `profile`, `auto`, uses pressure,
 terrain, planet temperature and local biome temperature. Explicit profiles are
 `clear`, `temperate`, `dense`, `frozen` and `ash`. Existing `sky_color`,
 `fog_color` and `color_override` still determine the atmospheric palette.
@@ -348,13 +327,13 @@ terrain, planet temperature and local biome temperature. Explicit profiles are
 Cloud coverage defaults to automatic (`-1`); values from `0` to `1` set its
 baseline. Zero disables clouds even in rain. Weather increases nonzero coverage
 and darkens the layers. Cloud color accepts `#RRGGBB` or an RGB integer; omitted
-or `-1` uses the profile's tint. Height defaults to 192 (range 64â€“512); clouds
-fade out over the next 96 blocks during ascent. Speed defaults to 0.35 (0â€“4),
-and direction to 45 degrees (0â€“360). Seed is an integer controlling stable
+or `-1` uses the profile's tint. Height defaults to 192 (range 64 to 512); clouds
+fade out over the next 96 blocks during ascent. Speed defaults to 0.35 (0 to 4),
+and direction to 45 degrees (0 to 360). Seed is an integer controlling stable
 variation. Heights and pressure jointly determine atmospheric visibility.
 
-Haze, sunset and stars default to 1 (range 0â€“2). Aurora and nebula default to 0
-(range 0â€“1). Auroras require atmosphere and darkness, independently of rings.
+Haze, sunset and stars default to 1 (range 0 to 2). Aurora and nebula default to 0
+(range 0 to 1). Auroras require atmosphere and darkness, independently of rings.
 Nebula and galactic-band orientation is shared within a star system. Airless worlds have no
 atmospheric clouds or auroras. All numeric settings reject non-finite values.
 These settings persist with the planet and synchronize to clients; existing
@@ -379,8 +358,8 @@ warning and use the available vanilla-program fallback.
 climate. A profile names a `pressure` (`super_high`, `high`, `normal`, `low`,
 `none`), a `temperature` (`too_hot`, `hot`, `normal`, `cold`, `frigid`,
 `snowball`) or both, and an `ores` list of
-`{"block", "min_height", "max_height", "size", "count"}`. A profile matching
-both beats one matching one. A planet's own `ores` list overrides all profiles.
+`{"block", "min_height", "max_height", "size", "count"}`. A profile that matches both pressure and temperature takes precedence over one
+that matches only one of them. A planet's own `ores` list overrides all profiles.
 
 ## Asteroids
 
@@ -390,11 +369,11 @@ both beats one matching one. A planet's own `ores` list overrides all profiles.
 from the `asteroid.<namespace>.<id>` translation key.
 
 `required_artifacts` is an optional list of item ids or `#tags`, each with an optional `count`,
-in the same shape as a planet's `warp_artifacts`. An Observatory only lists the asteroid in a scan,
-and only programs a chip for it, while its artifact slots hold every one of them. The artifacts are
-checked, not used up. The artifact slots appear in the Observatory only when some asteroid names a
-requirement, and they accept only items an asteroid asks for: the screen shows each artifact held
-plus one free slot, and scrolls once there are more than seven.
+in the same shape as a planet's `warp_artifacts`. The Observatory needs all the required artifacts in its slots
+to find the asteroid in a scan or program a chip for it. You can reuse the artifacts.
+The slots appear when at least one asteroid requires an artifact and accept only items that an
+asteroid calls for. The screen shows the stored artifacts plus one free slot. Scroll to see more
+than seven slots.
 
 ## Multiblocks
 
@@ -448,12 +427,12 @@ They reload with client resources and do not change server gameplay. Supported I
 | Field | Default | Bounds |
 |---|---|---|
 | `enabled` | `true` | Boolean |
-| `color` | `7401434` (cyan RGB) | Integer, 0Ã¢â‚¬â€œ16777215 |
-| `opacity` | `0.65` | 0Ã¢â‚¬â€œ1 |
-| `speed` | `1.0` | 0Ã¢â‚¬â€œ4 |
-| `segments` | `32` | 8Ã¢â‚¬â€œ64 |
+| `color` | `7401434` (cyan RGB) | Integer, 0 to 16777215 |
+| `opacity` | `0.65` | 0 to 1 |
+| `speed` | `1.0` | 0 to 4 |
+| `segments` | `32` | 8 to 64 |
 
-Color, opacity and speed apply to procedural visuals; audio currently uses `enabled`.
+Color, opacity and speed control the visual effects. For audio, use `enabled`.
 The solar array pulses its green output indicators and sends a cyan sweep along the
 connecting bar while generating power. Its profile color controls the bar; reduced
 motion freezes both animations, and disabling advanced VFX removes the overlays.
@@ -469,20 +448,19 @@ Shift-scroll still selects a layer.
 
 ### Starfields and galactic light
 
-`star_density` defaults to 1 (range 0–4). At the default, detail levels 0/1/2
-use 10,000/24,000/48,000 stars across the entire sphere, with extra density in
-the galactic plane. `stars` controls visibility independently of density.
-`twinkle` defaults to 0.6 and `distortion` to 0.5 (both range 0–1).
+`star_density` defaults to 1 (range 0 to 4). At that density, the sky contains 10,000 stars at low detail,
+24,000 at medium and 48,000 at high. Stars cluster along the galactic plane. `stars` controls visibility independently of density.
+`twinkle` defaults to 0.6 and `distortion` to 0.5 (both range 0 to 1).
 Distortion and chromatic scintillation fade with atmosphere; reduced motion
 freezes both effects. Twinkle remains subtle in vacuum.
 
-`galaxy` defaults to 0.65 (range 0–2) and controls the dusty galactic band;
+`galaxy` defaults to 0.65 (range 0 to 2) and controls the dusty galactic band;
 `nebula` adds diffuse blue/violet clouds. Detail 0 or disabled advanced VFX
 omits these diffuse layers while retaining the starfield.
 
 Defined non-black-hole systems appear along their relative map X/Z directions,
-with color from stellar temperature and apparent brightness scaled by size
-and distance. Coincident systems are omitted. The band core points toward the
+with color set by stellar temperature. Size and distance determine how bright
+they look. Systems at the observer's map position are hidden. The band core points toward the
 map's system centroid. The shared plane is tilted for presentation. Dust lanes,
 arm-like clouds and background stars are procedural decoration: the map does
 not define a three-dimensional physical galaxy. Cached geometry rebuilds when
