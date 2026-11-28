@@ -2,71 +2,37 @@
 
 ![Advanced Rocketry Beyond logo](metadata/ar_logo_transparent.png)
 
-Advanced Rocketry for Minecraft 1.21.1 on NeoForge. Build rockets, explore
-generated star systems, set up space stations and run industry in orbit.
+Advanced Rocketry Beyond carries the original Advanced Rocketry forward on NeoForge. You still design and fly your own rockets. Beyond gives you new worlds to explore and new ways to plan missions, build machines, and find leaks aboard your station.
 
-## Features
+## Planets worth landing on
 
-- **Rockets:** assemble rockets from engines, tanks, seats and guidance on a
-  launch pad, fuel them, and fly between planets, moons and stations. Uncrewed
-  rockets run asteroid mining and gas giant collection missions.
-- **Planets:** star systems with planet and moon dimensions, each with its own
-  gravity, atmosphere, temperature, sky, biomes, craters, volcanoes, geodes and
-  ores.
-- **Life support:** modular space suits, oxygen tanks, jetpacks and visors.
-  Oxygen vents pressurize sealed rooms, and airtight doors keep the air in.
-- **Space stations:** pack a build into a module, launch it to orbit, and grow
-  it with docking ports. Stations can warp between planets and have gravity,
-  altitude and orientation controls. Space elevators connect them to the ground.
-- **Satellites:** solar power beamed to microwave receivers, research data,
-  ore mapping and biome changing.
-- **Machines:** ten processing multiblocks (lathe, rolling machine,
-  crystallizer, electrolyzer, chemical reactor, cutting machine, precision
-  assembler, precision laser etcher, centrifuge, electric arc furnace), plus the
-  orbital laser drill, observatory, railgun, atmosphere terraformer, black hole
-  generator, area gravity controller and more.
-- **Automation:** energy cables, fluid pipes and item conduits with per-face
-  modes, redstone control and filters.
-- **Holographic projector:** previews any multiblock in the world, one layer at a
-  time, and lists the materials it needs.
+Set down on the ice fields of Rime, explore an ocean world, or pick out a landing spot among the floating islands of a fractured planet. Gravity shapes the terrain, and a cave can have an ecosystem all its own. Look for mineral blooms underground or collect jointed reeds along a riverbank. You can cultivate both back home. Spin a harvest of mineral blooms in a centrifuge for quartz, or turn the reeds into paper.
 
-## Requirements
+From orbit, you can see cloud bands and auroras along the curve of a planet. Down on the surface, volcanic fields and caves have their own ambient sounds.
 
-- Minecraft 1.21.1
-- NeoForge 21.1.209 or newer
-- Optional: [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) for recipe
-  views, [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) for machine
-  status tooltips, and [GuideME](https://www.curseforge.com/minecraft/mc-mods/guideme)
-  for the in-game Field Guide.
+## Life aboard a station
 
-## Customizing
+Launch station modules from the ground and join them at docking ports. Drift through the finished station in zero gravity, or fit a gravity controller so you can walk around your workshop. A space elevator gives you a way back to the surface between launches.
 
-Planets, stars, asteroids, ore profiles, multiblock layouts, processing recipes,
-tags and data maps all load from datapacks. See [DATAPACKS.md](DATAPACKS.md).
-Gameplay settings are in the server config.
+Sliding airlocks keep pressurized rooms sealed. If a room loses air, your Seal Detector shows a trail to the gap in the hull. Your suit's oxygen supply also works underwater when you wear the helmet and chestplate.
 
-## Building
+When you're ready to move the station, pick a destination on the Warp Controller. You can watch the stars streak past and see how much of the trip is left.
 
-Requires Java 21.
+## Missions and orbital industry
 
-```
-./gradlew build
-```
+Send uncrewed rockets to mine asteroids or scoop gas from gas giants. The Observatory can program asteroid mining chips automatically, and cargo loaders and unloaders handle the freight between flights. With Just Enough Items (JEI), you can check what an asteroid might yield, which gases a planet supplies, and what fuel your rocket takes.
 
-The build runs the dedicated-server GameTests. Test classes and fixture datapacks are excluded from the mod jar.
+Satellites can map ore and beam solar power down to a receiver. An Orbital Laser Drill lets you mine from your station. Back on the ground, you can use an Atmosphere Terraformer to change the air on a planet.
 
-For the optional biome integration suite, point `biomeCompatMods` at a directory containing compatible NeoForge jars for Biomes O' Plenty, Terralith, Incendium, Nullscape, NauTec, Geophilic and their dependencies.
+## Building with a blueprint
 
-```
-./gradlew runGameTestServer -PbiomeCompatMods=/path/to/biome-test-mods
-```
+The Holo Projector shows the whole machine where you plan to build it. Step through the layers, check which materials you need, and spot a misplaced block by its red outline. The optional GuideME Field Guide covers everything from assembling your first rocket to fitting a warp core.
+
+Machines have new faces and sounds, the hovercraft has a visible seat, and the glass in a sliding airlock lets you see who's on the other side. Launch pad blocks now form a single border around the pad, even around gaps you leave in the concrete.
 
 ## Credits
 
-Block, item and space suit art by xMausie: the machine and controller faces,
-the item and fluid ports, oxygen vent, structure block, generators, liquid tank,
-seat, wireless transceiver, airlock door, cable items, space suit helmet and
-hovercraft.
+Block, item, and space suit art by xMausie, including the machines, airlocks, and hovercraft.
 
 ## License
 
