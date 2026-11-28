@@ -71,6 +71,7 @@ public final class SpaceElevatorLogic {
         first.elevatorPosition = second.getBlockPos().asLong();
         second.elevatorDimension = firstLevel.dimension().location().toString();
         second.elevatorPosition = first.getBlockPos().asLong();
+        first.elevatorStation = second.elevatorStation = station.id;
         first.setChanged();
         second.setChanged();
         sync(first);
@@ -93,21 +94,48 @@ public final class SpaceElevatorLogic {
     }
 
     public static void unlink(OrbitalBlockEntity controller) {
-        OrbitalBlockEntity other = partner(controller);
-        if (other != null) {
-            other.elevatorDimension = "";
-            other.elevatorPosition = 0;
-            other.setChanged();
-            sync(other);
+        if (!(controller.getLevel() instanceof ServerLevel level) || controller.elevatorDimension.isEmpty()) return;
+        GalaxyData galaxy = GalaxyData.get(level.getServer());
+        String local = endpoint(
+                level.dimension().location().toString(),
+                controller.getBlockPos().asLong());
+        String remote = endpoint(controller.elevatorDimension, controller.elevatorPosition);
+        ResourceLocation id = ResourceLocation.tryParse(controller.elevatorDimension);
+        ServerLevel destination =
+                id == null ? null : level.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, id));
+        BlockPos remotePos = BlockPos.of(controller.elevatorPosition);
+        Station station = galaxy.stations.get(controller.elevatorStation);
+        if (station == null) {
+            // Older saves stored the space endpoint but no station id.
+            BlockPos spacePos = StationLogic.inSpace(galaxy, level) ? controller.getBlockPos() : remotePos;
+            station = StationLogic.at(galaxy.stations.values(), spacePos);
         }
-        if (controller.getLevel() instanceof ServerLevel level) {
-            GalaxyData galaxy = GalaxyData.get(level.getServer());
-            OrbitalBlockEntity space = StationLogic.inSpace(galaxy, level) ? controller : other;
-            if (space != null && space.getLevel() != null) {
-                Station station = StationLogic.at(galaxy, space.getLevel(), space.getBlockPos());
-                if (station != null) anchor(galaxy, station, false);
-            }
-        }
+        if (station != null) anchor(galaxy, station, false);
+        galaxy.pendingElevatorUnlinks.put(remote, local);
+        galaxy.setDirty();
+        if (destination != null
+                && destination.hasChunkAt(remotePos)
+                && destination.getBlockEntity(remotePos) instanceof OrbitalBlockEntity other)
+            applyPending(other, destination);
+        clearLink(controller);
+    }
+
+    private static String endpoint(String dimension, long position) {
+        return dimension + "/" + position;
+    }
+
+    static void applyPending(OrbitalBlockEntity controller, ServerLevel level) {
+        GalaxyData galaxy = GalaxyData.get(level.getServer());
+        String expected = galaxy.pendingElevatorUnlinks.remove(endpoint(
+                level.dimension().location().toString(),
+                controller.getBlockPos().asLong()));
+        if (expected == null) return;
+        galaxy.setDirty();
+        if (expected.equals(endpoint(controller.elevatorDimension, controller.elevatorPosition))) clearLink(controller);
+    }
+
+    private static void clearLink(OrbitalBlockEntity controller) {
+        controller.elevatorStation = 0;
         controller.elevatorDimension = "";
         controller.elevatorPosition = 0;
         controller.setChanged();

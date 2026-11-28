@@ -32,6 +32,7 @@ public final class GalaxyData extends SavedData {
     public final Map<ResourceLocation, Integer> planetIds = new LinkedHashMap<>();
     public final Map<Integer, Planet> planets = new LinkedHashMap<>();
     public final Map<Long, Satellite> satellites = new LinkedHashMap<>();
+    public final Map<String, String> pendingElevatorUnlinks = new LinkedHashMap<>();
     public final Map<Long, Station> stations = new LinkedHashMap<>();
     public final Map<Long, Mission> miningMissions = new LinkedHashMap<>();
     public final Map<ResourceLocation, Set<Long>> beacons = new LinkedHashMap<>();
@@ -287,6 +288,9 @@ public final class GalaxyData extends SavedData {
         CompoundTag stationTags = new CompoundTag();
         stations.forEach((id, station) -> stationTags.put(Long.toString(id), station.save()));
         tag.put("stations", stationTags);
+        CompoundTag unlinks = new CompoundTag();
+        pendingElevatorUnlinks.forEach(unlinks::putString);
+        tag.put("elevator_unlinks", unlinks);
         CompoundTag missionTags = new CompoundTag();
         miningMissions.forEach((id, mission) -> missionTags.put(Long.toString(id), mission.save()));
         tag.put("mining_missions", missionTags);
@@ -329,6 +333,8 @@ public final class GalaxyData extends SavedData {
             satellite.id = Long.parseLong(key);
             galaxy.satellites.put(satellite.id, satellite);
         });
+        CompoundTag unlinks = tag.getCompound("elevator_unlinks");
+        for (String key : unlinks.getAllKeys()) galaxy.pendingElevatorUnlinks.put(key, unlinks.getString(key));
         CompoundTag stations = tag.getCompound("stations");
         stations.getAllKeys()
                 .forEach(key -> galaxy.stations.put(Long.parseLong(key), Station.load(stations.getCompound(key))));

@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,11 +32,12 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class FormedMachineParts {
     private static final Map<Level, Index> LEVELS = Collections.synchronizedMap(new WeakHashMap<>());
 
-    private record Part(BlockPos controller, Multiblock.Placed cell) {}
+    private record Part(BlockPos controller, Multiblock.Placed cell, VoxelShape warpShape) {}
 
     private record Footprint(Multiblock definition, Direction facing, Map<BlockPos, Part> parts) {}
 
     private static final class Index {
+        private final Map<BlockPos, VoxelShape> shapes = new ConcurrentHashMap<>();
         private final Map<BlockPos, Footprint> machines = new HashMap<>();
         private final Map<BlockPos, Map<BlockPos, Part>> owners = new HashMap<>();
     }
@@ -78,7 +80,13 @@ public final class FormedMachineParts {
         Map<BlockPos, Part> parts = new HashMap<>();
         for (Multiblock.Placed cell : definition.place(origin, facing)) {
             if (cell.pos().equals(origin)) continue;
-            Part part = new Part(origin, cell);
+            Part part = new Part(
+                    origin,
+                    cell,
+                    entity instanceof OrbitalBlockEntity core && core.warpCore()
+                            ? WarpCoreLogic.partShape(core, cell.pos())
+                            : null);
+            if (part.warpShape != null) index.shapes.putIfAbsent(cell.pos(), part.warpShape);
             parts.put(cell.pos(), part);
             index.owners
                     .computeIfAbsent(cell.pos(), ignored -> new LinkedHashMap<>())
@@ -98,7 +106,14 @@ public final class FormedMachineParts {
         if (previous == null) return;
         for (BlockPos pos : previous.parts.keySet()) {
             Map<BlockPos, Part> owners = index.owners.get(pos);
-            owners.remove(origin);
+            Part removed = owners.remove(origin);
+            if (removed.warpShape != null) {
+                var replacement = owners.values().stream()
+                        .filter(part -> part.warpShape != null)
+                        .findFirst();
+                if (replacement.isPresent()) index.shapes.put(pos, replacement.get().warpShape);
+                else index.shapes.remove(pos);
+            }
             if (owners.isEmpty()) index.owners.remove(pos);
         }
     }
@@ -141,9 +156,8 @@ public final class FormedMachineParts {
     }
 
     public static VoxelShape warpPartShape(Level level, BlockPos pos) {
-        if (controllerAt(level, pos) instanceof OrbitalBlockEntity orbital && orbital.warpCore())
-            return WarpCoreLogic.partShape(orbital, pos);
-        return null;
+        Index index = LEVELS.get(level);
+        return index == null ? null : index.shapes.get(pos);
     }
 
     public static void interact(PlayerInteractEvent.RightClickBlock event) {

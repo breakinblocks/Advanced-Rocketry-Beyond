@@ -1164,6 +1164,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.orbital.no_targets", "No known destinations");
         add("gui.adv_rocketry.orbital.no_biome_catalog_entries", "No biome catalog entries");
         add("gui.adv_rocketry.orbital.none", "None");
+        add("gui.adv_rocketry.orbital.next_target", "Next Target");
         add("gui.adv_rocketry.orbital.observe", "Observe");
         add("gui.adv_rocketry.orbital.pause_resume", "Pause / resume");
         add("gui.adv_rocketry.orbital.previous", "Previous");

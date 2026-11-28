@@ -73,6 +73,14 @@ public final class OrbitalBlockEntity extends BlockEntity implements MenuProvide
     public int horizonBonus;
     public String elevatorDimension = "";
     public long elevatorPosition;
+    long elevatorStation;
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (spaceElevator() && level instanceof ServerLevel server) SpaceElevatorLogic.applyPending(this, server);
+    }
+
     public int areaGravity = 15;
     public int areaRadius = 15;
     public int areaDirection = Direction.DOWN.ordinal();
@@ -449,6 +457,7 @@ public final class OrbitalBlockEntity extends BlockEntity implements MenuProvide
         tag.putLong("asteroid_seed", observation.seed);
         tag.putString("elevator_dimension", elevatorDimension);
         tag.putLong("elevator_position", elevatorPosition);
+        tag.putLong("elevator_station", elevatorStation);
         tag.putInt("area_gravity", areaGravity);
         tag.putInt("area_radius", areaRadius);
         tag.putInt("area_direction", areaDirection);
@@ -512,6 +521,7 @@ public final class OrbitalBlockEntity extends BlockEntity implements MenuProvide
         observation.seed = tag.getLong("asteroid_seed");
         elevatorDimension = tag.getString("elevator_dimension");
         elevatorPosition = tag.getLong("elevator_position");
+        elevatorStation = tag.getLong("elevator_station");
         areaGravity = tag.contains("area_gravity") ? tag.getInt("area_gravity") : 15;
         areaRadius = tag.contains("area_radius") ? tag.getInt("area_radius") : 15;
         areaDirection = tag.contains("area_direction")
