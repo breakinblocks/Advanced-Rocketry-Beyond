@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Spread large Oxygen Vent room checks across server ticks to reduce lag when a hull is breached or repaired
 - New art by xMausie for many blocks: the Coal Generator, Fuel Generator, Liquid Tank, Seat and Wireless Transceiver have new models, and the Carbon Scrubber, Fueling Station, Guidance Computer, Monitoring Station, Observatory, Oxygen Charger, Rocket Builder, Rocket Item Loader and Unloader, Satellite Hatch, Station Altitude Controller, Station Builder, Suit Workstation and Warp Controller have new textures on every side. The Item Input and Output ports, Oxygen Vent and Structure Block have new connected textures, and the Structure Block is now an open frame you can see through. The Airlock Door, space suit helmet, hovercraft and the energy cable, fluid pipe and item conduit items are redrawn too, and the Airlock Door has a glass window
 - JEI has Asteroid Mining, Gas Giant Harvesting and Rocket Propellant pages. Asteroid pages show each asteroid's expected yield per mission, its ore share, mass and mission time, and any required artifacts. Gas pages show which gas giants carry each gas, by gravity and chance, and the harvest time per intake. Propellant pages show each fluid's fuel value for each tank and engine type. All three read the server's data, so datapack changes show up (FTBTesting/Testing-Issues#5242)
 - The Oxygen Charger also fills chestplates from other mods that hold oxygen, such as the NauTec Diving Chestplate
@@ -18,6 +19,10 @@
 
 ### Fixed
 
+- Fixed a server shutdown stall when saving formed machines
+- Fixed Space Elevators leaving a station anchored when the other end of the tether was unloaded
+- Fixed rockets launching toward a different planet when their selected destination was invalid
+- Fixed the missing Next Target label in the Observatory
 - A space suit helmet and chestplate with oxygen in the tanks now let you breathe underwater, using the suit's oxygen instead of letting you drown
 - Rockets no longer block clicks on the blocks around them. Their hitbox now fits the rocket's own blocks instead of the whole launch pad area it was built on
 - Launching a rocket from a station in another star system no longer fails with "Interstellar travel requires a warp-capable station" when no destination was picked
