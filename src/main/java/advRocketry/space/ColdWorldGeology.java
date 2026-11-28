@@ -1,7 +1,9 @@
 package advRocketry.space;
 
+import advRocketry.ModTags;
 import advRocketry.processing.ProcessingFluids;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -55,7 +57,12 @@ final class ColdWorldGeology {
 
     static void finishIce(ChunkAccess chunk, long seed, int sea) {
         var cursor = new BlockPos.MutableBlockPos();
-        var brine = ProcessingFluids.DEFINITIONS.get("brine").block.get().defaultBlockState();
+        var brine = BuiltInRegistries.BLOCK
+                .getTag(ModTags.SUBSURFACE_BRINE)
+                .flatMap(set -> set.stream().findFirst())
+                .map(holder -> holder.value().defaultBlockState())
+                .orElseGet(() ->
+                        ProcessingFluids.DEFINITIONS.get("brine").block.get().defaultBlockState());
         for (int dx = 0; dx < 16; dx++) {
             for (int dz = 0; dz < 16; dz++) {
                 int x = chunk.getPos().getMinBlockX() + dx, z = chunk.getPos().getMinBlockZ() + dz;

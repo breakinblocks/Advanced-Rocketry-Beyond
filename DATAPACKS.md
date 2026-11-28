@@ -292,7 +292,9 @@ branching dry channels leading into regional lake basins. Liquid methane can be
 collected with a bucket and flows downhill. The separate `adv_rocketry:methane`
 fluid is the gaseous phase. Rime uses `ice_shell` with intersecting regions of
 paired ridges and tilted ice slabs. Look for broken terrain and drill below it
-for localized `adv_rocketry:brine` lenses with calcite floors. Both definitions use
+for localized brine lenses with calcite floors. The lenses use the first block in the
+`adv_rocketry:subsurface_brine` block tag, which ships with `adv_rocketry:brine`; a pack
+can replace the tag to fill them with another mod's brine. Both definitions use
 `caves: false` to keep the crust intact around the liquid deposits.
 
 The seven companion biome IDs are `alien_river`, `root_caverns`,

@@ -51,6 +51,7 @@ final class ModTagContent {
                 .values()
                 .forEach(block -> tags.value(
                         tags.key("minecraft:mineable/pickaxe"), BuiltInRegistries.BLOCK.getKey(block.get())));
+        tags.values(ModTags.SUBSURFACE_BRINE, "adv_rocketry:brine");
         tags.values(ModTags.CLAY_DEPOSIT_HOSTS, "adv_rocketry:alluvial_silt");
         tags.values(ModTags.CALCITE_DEPOSIT_HOSTS, "adv_rocketry:mineral_crust");
         tags.values(ModTags.GLASS_DEPOSIT_HOSTS, "adv_rocketry:strike_glass");
