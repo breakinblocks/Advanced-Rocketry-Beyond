@@ -8,10 +8,11 @@ import advRocketry.life.client.LeakMarker;
 import advRocketry.processing.ProcessingFluids;
 import advRocketry.util.ClientSync;
 import advRocketry.util.MachineEnergy;
-import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -169,26 +171,70 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
         return elapsed < 0 || level.getGameTime() >= fallbackScan || dirty && elapsed >= RESCAN_DELAY;
     }
 
-    private void scanRoom() {
-        var parents = new Long2ByteOpenHashMap();
-        LongOpenHashSet leaked = new LongOpenHashSet();
-        SealedRooms.Scan found = null;
-        SealedRooms.Scan worst = null;
-        BoundingBox box = null;
-        var reader = new SealedRooms.Reader(level);
-        for (BlockPos origin : neighbors) {
-            SealedRooms.Scan scan = SealedRooms.scan(reader, origin, worldPosition, parents, leaked);
-            if (scan.explored() != null) box = box == null ? scan.explored() : box.encapsulate(scan.explored());
-            if (!scan.room().isEmpty()) {
-                found = scan;
+    private Discovery discovery;
+    long lastScanRequest;
+
+    void abandonScan() {
+        discovery = null;
+        dirty = true;
+    }
+
+    private static final class Discovery {
+        final SealedRooms.Reader reader;
+        final List<LongSet> leaks = new ArrayList<>(6);
+        int face;
+        SealedRooms.FaceScan current;
+        SealedRooms.Scan worst;
+        BoundingBox explored;
+
+        Discovery(Level level) {
+            reader = new SealedRooms.Reader(level);
+        }
+    }
+
+    boolean scanning() {
+        return discovery != null;
+    }
+
+    boolean invalidateScan(long chunk) {
+        if (discovery == null || !discovery.reader.touched(chunk)) return false;
+        discovery = null;
+        dirty = true;
+        return true;
+    }
+
+    int advanceScan(int budget) {
+        if (discovery == null) discovery = new Discovery(level);
+        var job = discovery;
+        int remaining = budget;
+        while (remaining > 0) {
+            if (job.current == null)
+                job.current = new SealedRooms.FaceScan(
+                        job.reader,
+                        neighbors[job.face],
+                        worldPosition,
+                        AdvancedRocketryConfig.oxygenVentSize(),
+                        AdvancedRocketryConfig.oxygenVentVolumeBased(),
+                        job.leaks);
+            remaining -= job.current.advance(remaining);
+            var scan = job.current.result;
+            if (scan == null) break;
+            job.explored = job.explored == null ? scan.explored() : job.explored.encapsulate(scan.explored());
+            if (scan.leaked()) {
+                if (job.worst == null || rank(scan) > rank(job.worst)) job.worst = scan;
+                job.leaks.add(job.current.room);
+            }
+            if (!scan.room().isEmpty() || ++job.face == neighbors.length) {
+                leak = scan.room().isEmpty() && job.worst != null ? job.worst.leak() : null;
+                checkedSky = job.reader.checkedSky();
+                watchedChunks = job.reader.watchedChunks();
+                assignRoom(scan.room(), job.explored);
+                discovery = null;
                 break;
             }
-            if (scan.leaked() && (worst == null || rank(scan) > rank(worst))) worst = scan;
+            job.current = null;
         }
-        leak = found == null && worst != null ? worst.leak() : null;
-        checkedSky = reader.checkedSky();
-        watchedChunks = reader.watchedChunks();
-        assignRoom(found == null ? new LongOpenHashSet() : found.room(), box);
+        return budget - remaining;
     }
 
     private static long rank(SealedRooms.Scan scan) {
@@ -196,6 +242,8 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
     }
 
     private void forgetRoom() {
+        discovery = null;
+        SealedRooms.cancel(this);
         SealedRooms.remove(this);
         watchedChunks = LongSets.EMPTY_SET;
         room = EMPTY_ROOM;
@@ -238,8 +286,12 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
         int power = (int) Math.ceil((1 + scrubbers * 10) * AdvancedRocketryConfig.oxygenVentPowerMultiplier());
         boolean powered = energy.getEnergyStored() >= power && !level.hasNeighborSignal(worldPosition);
         if (powered) {
-            if (scanDue()) scanRoom();
-        } else if (roomKnown) forgetRoom();
+            if (discovery != null || scanDue()) SealedRooms.advance(this);
+        } else {
+            SealedRooms.cancel(this);
+            discovery = null;
+            if (roomKnown) forgetRoom();
+        }
         int consumption = (int) Math.ceil(room.size()
                 * Math.max(.01 - scrubbers * .005, 0)
                 * AdvancedRocketryConfig.oxygenVentConsumptionMultiplier());
@@ -317,6 +369,8 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
 
     @Override
     public void setRemoved() {
+        SealedRooms.cancel(this);
+        discovery = null;
         SealedRooms.remove(this);
         super.setRemoved();
     }

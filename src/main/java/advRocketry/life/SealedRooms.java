@@ -15,6 +15,8 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -40,6 +42,47 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 /** Bounded original vent flood-fill: unloaded chunks and open boundaries are leaks. */
 public final class SealedRooms {
     private static final Map<Level, VentIndex> VENTS = new WeakHashMap<>();
+    private static final Map<Level, ScanQueue> SCANS = new WeakHashMap<>();
+    static final int CELLS_PER_TICK = 4096;
+
+    private static final class ScanQueue {
+        final LinkedHashSet<OxygenBlockEntity> vents = new LinkedHashSet<>();
+        long tick = Long.MIN_VALUE;
+        int remaining;
+    }
+
+    static void advance(OxygenBlockEntity vent) {
+        Level level = vent.getLevel();
+        var queue = SCANS.computeIfAbsent(level, ignored -> new ScanQueue());
+        long now = level.getGameTime();
+        vent.lastScanRequest = now;
+        // A block entity can stop ticking at simulation distance before its chunk unloads.
+        while (!queue.vents.isEmpty() && now - queue.vents.getFirst().lastScanRequest > 1) {
+            queue.vents.removeFirst().abandonScan();
+        }
+        queue.vents.add(vent);
+        if (queue.tick != level.getGameTime()) {
+            queue.tick = level.getGameTime();
+            queue.remaining = CELLS_PER_TICK;
+        }
+        if (queue.vents.getFirst() != vent || queue.remaining == 0) return;
+        queue.remaining -= vent.advanceScan(queue.remaining);
+        if (!vent.scanning()) queue.vents.remove(vent);
+    }
+
+    static void cancel(OxygenBlockEntity vent) {
+        var queue = SCANS.get(vent.getLevel());
+        if (queue != null) queue.vents.remove(vent);
+    }
+
+    private static void invalidateScan(LevelAccessor level, long chunk) {
+        var queue = SCANS.get(level);
+        if (queue != null && !queue.vents.isEmpty()) {
+            var vent = queue.vents.getFirst();
+            if (vent.invalidateScan(chunk)) queue.vents.addLast(vent);
+        }
+    }
+
     private static final Set<Holder<GameEvent>> BLOCK_EVENTS = Set.of(
             GameEvent.BLOCK_OPEN,
             GameEvent.BLOCK_CLOSE,
@@ -63,7 +106,10 @@ public final class SealedRooms {
     }
 
     public static void unload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel) VENTS.remove(event.getLevel());
+        if (event.getLevel() instanceof ServerLevel) {
+            VENTS.remove(event.getLevel());
+            SCANS.remove(event.getLevel());
+        }
     }
 
     private static final class VentIndex {
@@ -137,6 +183,7 @@ public final class SealedRooms {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         long chunk = event.getChunk().getPos().toLong();
         level.getServer().execute(() -> {
+            invalidateScan(level, chunk);
             var vents = candidates(level, chunk);
             if (vents != null) for (var vent : vents) vent.chunkChanged(loaded);
         });
@@ -144,7 +191,9 @@ public final class SealedRooms {
 
     private static void changed(LevelAccessor level, BlockPos pos) {
         if (level.isClientSide()) return;
-        var vents = candidates(level, ChunkPos.asLong(pos));
+        long chunk = ChunkPos.asLong(pos);
+        invalidateScan(level, chunk);
+        var vents = candidates(level, chunk);
         if (vents != null) for (var vent : vents) vent.blockChanged(pos);
     }
 
@@ -157,20 +206,18 @@ public final class SealedRooms {
     }
 
     public static Set<BlockPos> scan(Level level, BlockPos origin, BlockPos center) {
-        return positions(scan(new Reader(level), origin, center, new Long2ByteOpenHashMap(), new LongOpenHashSet())
-                .room());
+        return scan(
+                level,
+                origin,
+                center,
+                AdvancedRocketryConfig.oxygenVentSize(),
+                AdvancedRocketryConfig.oxygenVentVolumeBased());
     }
 
     static Set<BlockPos> scan(Level level, BlockPos origin, BlockPos center, int radius, boolean volumeBased) {
-        return positions(scan(
-                        new Reader(level),
-                        origin,
-                        center,
-                        radius,
-                        volumeBased,
-                        new Long2ByteOpenHashMap(),
-                        new LongOpenHashSet())
-                .room());
+        FaceScan scan = new FaceScan(new Reader(level), origin, center, radius, volumeBased, List.of());
+        scan.advance(Integer.MAX_VALUE);
+        return positions(scan.result.room());
     }
 
     static Set<BlockPos> positions(LongSet keys) {
@@ -179,117 +226,103 @@ public final class SealedRooms {
         return result;
     }
 
-    static Scan scan(Reader reader, BlockPos origin, BlockPos center, Long2ByteOpenHashMap parent, LongSet leaked) {
-        return scan(
-                reader,
-                origin,
-                center,
-                AdvancedRocketryConfig.oxygenVentSize(),
-                AdvancedRocketryConfig.oxygenVentVolumeBased(),
-                parent,
-                leaked);
-    }
+    static final class FaceScan {
+        final Reader reader;
+        final BlockPos center;
+        final boolean volumeBased;
+        final int maximumVolume;
+        final double radiusSquared;
+        final long start;
+        final LongOpenHashSet room = new LongOpenHashSet();
+        final Long2ByteOpenHashMap parent = new Long2ByteOpenHashMap();
+        final LongArrayFIFOQueue pending = new LongArrayFIFOQueue();
+        final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        final List<LongSet> knownLeaks;
+        int minX, minY, minZ, maxX, maxY, maxZ, visited;
+        Scan result;
 
-    private static Scan scan(
-            Reader reader,
-            BlockPos origin,
-            BlockPos center,
-            int radius,
-            boolean volumeBased,
-            Long2ByteOpenHashMap parent,
-            LongSet leaked) {
-        long start = origin.asLong();
-        if (leaked.contains(start)) return new Scan(new LongOpenHashSet(), null, origin, null, 0);
-        // Zero means undiscovered, -1 marks the origin, and 1 through 6 encode a step back.
-        if (parent.putIfAbsent(start, (byte) -1) != 0) return new Scan(new LongOpenHashSet(), null, null, null, 0);
-        int maximumVolume = (int) (4d / 3d * Math.PI * radius * radius * radius);
-        double radiusSquared = (double) radius * radius;
-        Level level = reader.level;
-        LongOpenHashSet room = new LongOpenHashSet();
-        boolean hasPriorLeak = !leaked.isEmpty();
-        LongArrayFIFOQueue pending = new LongArrayFIFOQueue();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        pending.enqueue(start);
-        int minX = origin.getX(), minY = origin.getY(), minZ = origin.getZ();
-        int maxX = minX, maxY = minY, maxZ = minZ;
-        int visited = 0;
-        while (!pending.isEmpty()) {
-            long key = pending.dequeueLong();
-            visited++;
-            cursor.set(key);
-            int x = cursor.getX(), y = cursor.getY(), z = cursor.getZ();
-            minX = Math.min(minX, x);
-            minY = Math.min(minY, y);
-            minZ = Math.min(minZ, z);
-            maxX = Math.max(maxX, x);
-            maxY = Math.max(maxY, y);
-            maxZ = Math.max(maxZ, z);
-            LevelChunk chunk = level.isInWorldBounds(cursor) ? reader.chunk(x >> 4, z >> 4) : null;
-            boolean escaped = chunk == null;
-            if (!escaped) {
-                BlockState state = chunk.getBlockState(cursor);
-                if (reader.seals(cursor, state)) continue;
-                escaped = !volumeBased && cursor.distSqr(center) > radiusSquared || reader.openAbove(chunk, x, y, z);
-            }
-            if (!escaped) {
-                room.add(key);
-                escaped = volumeBased && room.size() > maximumVolume;
-            }
-            if (escaped)
-                return leaked(
-                        reader,
-                        room,
-                        leaked,
-                        pending,
-                        parent,
-                        start,
-                        key,
-                        new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ),
-                        visited);
-            for (Direction direction : DIRECTIONS) {
-                long neighbor = BlockPos.offset(key, direction);
-                byte back = (byte) (1 + direction.getOpposite().ordinal());
-                if (hasPriorLeak && leaked.contains(neighbor)) {
-                    parent.put(neighbor, back);
-                    return leaked(
-                            reader,
-                            room,
-                            leaked,
-                            pending,
-                            parent,
-                            start,
-                            neighbor,
-                            new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ),
-                            visited);
+        FaceScan(
+                Reader reader,
+                BlockPos origin,
+                BlockPos center,
+                int radius,
+                boolean volumeBased,
+                List<LongSet> knownLeaks) {
+            this.reader = reader;
+            this.center = center;
+            this.volumeBased = volumeBased;
+            this.knownLeaks = knownLeaks;
+            maximumVolume = (int) (4d / 3d * Math.PI * radius * radius * radius);
+            radiusSquared = (double) radius * radius;
+            start = origin.asLong();
+            parent.put(start, (byte) -1);
+            pending.enqueue(start);
+            minX = maxX = origin.getX();
+            minY = maxY = origin.getY();
+            minZ = maxZ = origin.getZ();
+        }
+
+        int advance(int budget) {
+            int before = visited;
+            Level level = reader.level;
+            while (!pending.isEmpty() && visited - before < budget) {
+                long key = pending.dequeueLong();
+                visited++;
+                cursor.set(key);
+                int x = cursor.getX(), y = cursor.getY(), z = cursor.getZ();
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                minZ = Math.min(minZ, z);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+                maxZ = Math.max(maxZ, z);
+                LevelChunk chunk = level.isInWorldBounds(cursor) ? reader.chunk(x >> 4, z >> 4) : null;
+                boolean escaped = chunk == null;
+                if (!escaped) {
+                    BlockState state = chunk.getBlockState(cursor);
+                    if (reader.seals(cursor, state)) continue;
+                    escaped =
+                            !volumeBased && cursor.distSqr(center) > radiusSquared || reader.openAbove(chunk, x, y, z);
                 }
-                if (parent.putIfAbsent(neighbor, back) == 0) pending.enqueue(neighbor);
+                if (!escaped) {
+                    room.add(key);
+                    escaped = volumeBased && room.size() > maximumVolume;
+                }
+                if (escaped || knownLeak(key)) {
+                    room.add(key);
+                    result = new Scan(new LongOpenHashSet(), bounds(), BlockPos.of(key), gap(key), visited);
+                    return visited - before;
+                }
+                for (Direction direction : DIRECTIONS) {
+                    long neighbor = BlockPos.offset(key, direction);
+                    byte back = (byte) (1 + direction.getOpposite().ordinal());
+                    if (parent.putIfAbsent(neighbor, back) == 0) pending.enqueue(neighbor);
+                }
             }
+            if (pending.isEmpty()) result = new Scan(room, bounds(), null, null, visited);
+            return visited - before;
         }
-        return new Scan(room, new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ), null, null, visited);
-    }
 
-    private static Scan leaked(
-            Reader reader,
-            LongOpenHashSet room,
-            LongSet leaked,
-            LongArrayFIFOQueue pending,
-            Long2ByteOpenHashMap parent,
-            long start,
-            long escape,
-            BoundingBox explored,
-            int visited) {
-        // Queued cells have not been classified. Another vent face may reach this leak through one.
-        while (!pending.isEmpty()) parent.remove(pending.dequeueLong());
-        leaked.addAll(room);
-        leaked.add(escape);
-        LongArrayList path = new LongArrayList();
-        long step = escape;
-        while (true) {
-            path.add(step);
-            if (step == start || !parent.containsKey(step)) break;
-            step = BlockPos.offset(step, DIRECTIONS[parent.get(step) - 1]);
+        private BoundingBox bounds() {
+            return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
         }
-        return new Scan(new LongOpenHashSet(), explored, BlockPos.of(escape), gap(reader, path), visited);
+
+        private boolean knownLeak(long key) {
+            for (int i = 0; i < knownLeaks.size(); i++) if (knownLeaks.get(i).contains(key)) return true;
+            return false;
+        }
+
+        private BlockPos gap(long escape) {
+            LongArrayList path = new LongArrayList();
+            long step = escape;
+            // The marker searches near the escape. Keep its diagnostic work bounded on long tunnels.
+            while (path.size() < 256) {
+                path.add(step);
+                if (step == start) break;
+                step = BlockPos.offset(step, DIRECTIONS[parent.get(step) - 1]);
+            }
+            return SealedRooms.gap(reader, path);
+        }
     }
 
     private static BlockPos gap(Reader reader, LongArrayList path) {
@@ -330,6 +363,10 @@ public final class SealedRooms {
 
         Reader(Level level) {
             this.level = level;
+        }
+
+        boolean touched(long chunk) {
+            return chunks.containsKey(chunk);
         }
 
         boolean checkedSky() {

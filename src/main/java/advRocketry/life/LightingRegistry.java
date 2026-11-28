@@ -8,7 +8,11 @@ import advRocketry.Main;
 import advRocketry.ModTags;
 import advRocketry.processing.MachinePorts;
 import advRocketry.space.GalaxyData;
+import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.ArrayDeque;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +36,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Original combustion-independent thermite light and station lamp. */
@@ -73,12 +79,18 @@ public final class LightingRegistry {
                         THERMITE_TORCH.get(), THERMITE_WALL_TORCH.get(), new Item.Properties(), Direction.DOWN));
     }
 
+    private record AirLoss(LongIterator cells, LongSet remaining) {}
+
+    private static final Map<ServerLevel, ArrayDeque<AirLoss>> AIR_LOSS = new WeakHashMap<>();
+
     private LightingRegistry() {}
 
     public static void register(IEventBus bus) {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         bus.addListener(LightingRegistry::creative);
+        NeoForge.EVENT_BUS.addListener(LightingRegistry::advanceAirLoss);
+        NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, event -> AIR_LOSS.remove(event.getLevel()));
         NeoForge.EVENT_BUS.addListener(LightingRegistry::placed);
         NeoForge.EVENT_BUS.addListener(LightingRegistry::drops);
     }
@@ -137,9 +149,36 @@ public final class LightingRegistry {
         if (previous.isEmpty()) return;
         var planet = GalaxyData.get(level.getServer()).planet(level);
         if (planet.oxygen && planet.atmosphere > 25) return;
+        var loss = new AirLoss(previous.iterator(), remaining);
+        if (previous.size() <= 256) processAirLoss(level, loss, 256);
+        else AIR_LOSS.computeIfAbsent(level, ignored -> new ArrayDeque<>()).addLast(loss);
+    }
+
+    private static void advanceAirLoss(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        var queue = AIR_LOSS.get(level);
+        if (queue == null) return;
+        var planet = GalaxyData.get(level.getServer()).planet(level);
+        if (planet.oxygen && planet.atmosphere > 25) {
+            AIR_LOSS.remove(level);
+            return;
+        }
+        int budget = SealedRooms.CELLS_PER_TICK;
+        while (budget > 0 && !queue.isEmpty()) {
+            var loss = queue.getFirst();
+            budget -= processAirLoss(level, loss, budget);
+            if (!loss.cells.hasNext()) queue.removeFirst();
+        }
+        if (queue.isEmpty()) AIR_LOSS.remove(level);
+    }
+
+    private static int processAirLoss(ServerLevel level, AirLoss loss, int budget) {
         var cursor = new BlockPos.MutableBlockPos();
-        for (var keys = previous.iterator(); keys.hasNext(); ) {
-            long key = keys.nextLong();
+        LongSet remaining = loss.remaining;
+        int visited = 0;
+        while (visited < budget && loss.cells.hasNext()) {
+            long key = loss.cells.nextLong();
+            visited++;
             if (remaining.contains(key)) continue;
             var pos = cursor.set(key);
             if (!level.hasChunkAt(pos)) continue;
@@ -152,6 +191,7 @@ public final class LightingRegistry {
                 Block.popResource(level, pos, new ItemStack(state.getBlock()));
             } else extinguish(level, pos.immutable(), state);
         }
+        return visited;
     }
 
     private static void drops(BlockDropsEvent event) {
