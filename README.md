@@ -1,5 +1,7 @@
 # Advanced Rocketry Beyond
 
+![Advanced Rocketry Beyond logo](metadata/ar_logo_transparent.png)
+
 Advanced Rocketry for Minecraft 1.21.1 on NeoForge. Build rockets, explore
 generated star systems, set up space stations and run industry in orbit.
 
