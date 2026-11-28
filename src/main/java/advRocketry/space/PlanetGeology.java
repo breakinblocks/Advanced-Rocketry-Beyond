@@ -5,7 +5,9 @@ public final class PlanetGeology {
     private PlanetGeology() {}
 
     public static boolean enabled(int version, String profile) {
-        return profile.equals("glacial")
+        return profile.equals("ice_shell")
+                || profile.equals("hydrocarbon")
+                || profile.equals("glacial")
                 || profile.equals("arid")
                 || profile.equals("storm")
                 || version >= 4 && profile.equals("volcanic")
@@ -20,6 +22,8 @@ public final class PlanetGeology {
     }
 
     public static double height(long seed, String profile, int sea, double gravity, double x, double z) {
+        if (profile.equals("ice_shell")) return ColdWorldGeology.iceHeight(seed, sea, x, z);
+        if (profile.equals("hydrocarbon")) return ColdWorldGeology.hydrocarbonHeight(seed, sea, x, z);
         if (profile.equals("glacial")) return PlanetGlaciers.height(seed, sea, gravity, x, z);
         if (profile.equals("cavern")) return 280;
         if (profile.equals("fractured")) return PlanetFractures.height(seed, sea, gravity, x, z);

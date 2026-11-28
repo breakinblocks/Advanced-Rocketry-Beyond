@@ -12,6 +12,22 @@ final class ModProcessingRecipes extends ModRecipeHelpers {
     private ModProcessingRecipes() {}
 
     static void build(RecipeOutput output) {
+        processing(
+                output,
+                "processing/condense_methane",
+                "chemical_reactor",
+                100,
+                20,
+                List.of(fluid("adv_rocketry:methane", 1000)),
+                List.of(fluid("adv_rocketry:liquid_methane", 1000)));
+        processing(
+                output,
+                "processing/vaporize_methane",
+                "chemical_reactor",
+                50,
+                10,
+                List.of(fluid("adv_rocketry:liquid_methane", 1000)),
+                List.of(fluid("adv_rocketry:methane", 1000)));
         for (String material : List.of("silicon", "steel", "titanium", "titanium_aluminide", "titanium_iridium")) {
             processing(
                     output,

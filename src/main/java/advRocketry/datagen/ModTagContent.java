@@ -366,6 +366,8 @@ final class ModTagContent {
         tags.optional("adv_rocketry:planet_biomes/airless", "#minecraft:is_end");
         tags.values(
                 "adv_rocketry:planet_biomes/excluded",
+                "adv_rocketry:hydrocarbon_dunes",
+                "adv_rocketry:tidal_ice",
                 "adv_rocketry:alien_river",
                 "adv_rocketry:root_caverns",
                 "adv_rocketry:fungal_caverns",

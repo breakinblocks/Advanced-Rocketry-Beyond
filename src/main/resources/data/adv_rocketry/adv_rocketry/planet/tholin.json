@@ -1,0 +1,21 @@
+{
+  "name": "Tholin",
+  "star": "adv_rocketry:sol",
+  "terrain": "terrestrial",
+  "noise_profile": "hydrocarbon",
+  "sea_level": 60,
+  "filler_block": "minecraft:packed_ice",
+  "ocean_block": "adv_rocketry:liquid_methane",
+  "temperature": 94,
+  "atmosphere": 150,
+  "oxygen": false,
+  "gravity": 0.14,
+  "orbital_distance": 760,
+  "sky_color": "#b3844a",
+  "fog_color": "#9b7349",
+  "color_override": true,
+  "caves": false,
+  "biomes": [
+    "adv_rocketry:hydrocarbon_dunes"
+  ]
+}

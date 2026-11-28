@@ -171,6 +171,8 @@ public final class PlanetTerrain extends NoiseBasedChunkGenerator {
     public void buildSurface(WorldGenRegion level, StructureManager structures, RandomState random, ChunkAccess chunk) {
         if (planet.terrain == TerrainType.SPACE) return;
         super.buildSurface(level, structures, random, chunk);
+        if (PlanetLandforms.profile(planet).equals("ice_shell"))
+            ColdWorldGeology.finishIce(chunk, seed, planet.seaLevel);
         if (planet.generationVersion >= 2) {
             PlanetDecorations.generate(
                     chunk,

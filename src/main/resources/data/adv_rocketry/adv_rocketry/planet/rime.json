@@ -1,0 +1,21 @@
+{
+  "name": "Rime",
+  "star": "adv_rocketry:sol",
+  "terrain": "moon",
+  "noise_profile": "ice_shell",
+  "sea_level": 63,
+  "filler_block": "minecraft:packed_ice",
+  "ocean_block": "minecraft:air",
+  "temperature": 102,
+  "atmosphere": 0,
+  "oxygen": false,
+  "gravity": 0.134,
+  "orbital_distance": 525,
+  "sky_color": "#090e19",
+  "fog_color": "#162134",
+  "color_override": true,
+  "caves": false,
+  "biomes": [
+    "adv_rocketry:tidal_ice"
+  ]
+}

@@ -201,6 +201,10 @@ final class ModLanguage extends LanguageProvider {
         add("item.adv_rocketry.helium3_bucket", "Helium-3 Bucket");
         add("item.adv_rocketry.ammonia_bucket", "Ammonia Bucket");
         add("item.adv_rocketry.methane_bucket", "Methane Bucket");
+        add("item.adv_rocketry.liquid_methane_bucket", "Liquid Methane Bucket");
+        add("biome.adv_rocketry.tidal_ice", "Tidal Ice");
+        add("biome.adv_rocketry.hydrocarbon_dunes", "Hydrocarbon Dunes");
+        add("item.adv_rocketry.brine_bucket", "Brine Bucket");
         add("item.adv_rocketry.rocket_fuel_bucket", "Rocket Fuel Bucket");
         add("item.adv_rocketry.enriched_lava_bucket", "Enriched Lava Bucket");
         add("item.adv_rocketry.hovercraft", "Hovercraft");
@@ -395,6 +399,8 @@ final class ModLanguage extends LanguageProvider {
         add("block.adv_rocketry.launch_pad", "Launch Pad");
         add("block.adv_rocketry.liquid_tank", "Liquid Tank");
         add("block.adv_rocketry.methane", "Methane");
+        add("block.adv_rocketry.liquid_methane", "Liquid Methane");
+        add("block.adv_rocketry.brine", "Brine");
         add("block.adv_rocketry.microwave_receiver", "Microwave Receiver");
         add("block.adv_rocketry.mining_drill", "Mining Drill");
         add("block.adv_rocketry.monitoring_station", "Monitoring Station");
@@ -449,6 +455,8 @@ final class ModLanguage extends LanguageProvider {
         add("fluid_type.adv_rocketry.helium3", "Helium3");
         add("fluid_type.adv_rocketry.ammonia", "Ammonia");
         add("fluid_type.adv_rocketry.methane", "Methane");
+        add("fluid_type.adv_rocketry.liquid_methane", "Liquid Methane");
+        add("fluid_type.adv_rocketry.brine", "Brine");
         add("fluid_type.adv_rocketry.rocket_fuel", "Rocket Fuel");
         add("fluid_type.adv_rocketry.enriched_lava", "Enriched Lava");
     }

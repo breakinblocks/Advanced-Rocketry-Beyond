@@ -62,7 +62,7 @@ public final class PlanetNoise {
                 List.of(),
                 p.seaLevel,
                 !p.breathable(),
-                p.atmosphere > 0 && !dryLunar && !profile.equals("fractured"),
+                p.atmosphere > 0 && !dryLunar && !profile.equals("fractured") && !profile.equals("hydrocarbon"),
                 false,
                 false);
     }
@@ -107,6 +107,12 @@ public final class PlanetNoise {
                     SurfaceRules.verticalGradient(
                             "adv_rocketry:bedrock", VerticalAnchor.bottom(), VerticalAnchor.aboveBottom(5)),
                     state(Blocks.BEDROCK)));
+        String profile = PlanetLandforms.profile(p);
+        if (profile.equals("ice_shell") || profile.equals("hydrocarbon")) {
+            var ground = profile.equals("ice_shell") ? Blocks.BLUE_ICE : BiomeMaterials.block("dark_regolith");
+            rules.add(SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, state(ground)));
+            return SurfaceRules.sequence(rules.toArray(SurfaceRules.RuleSource[]::new));
+        }
         if (PlanetLandforms.profile(p).equals("glacial"))
             rules.add(SurfaceRules.ifTrue(
                     SurfaceRules.yBlockCheck(VerticalAnchor.absolute(p.seaLevel - 12), 0),

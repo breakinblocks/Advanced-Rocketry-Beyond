@@ -12,6 +12,8 @@ item_ids:
 
 Combines items and fluids into fuels, chemicals and advanced materials. Supply different fluids through separate inputs and clear every output. It also applies Airtight Seal to ordinary armor; see [Armor sealing](armor_sealing.md).
 
+Pump liquid methane from Tholin into a Fluid Input Hatch to vaporize it. Feeding methane gas into an empty reactor instead condenses it for liquid storage. Each batch transfers 1,000 mB to a Fluid Output Hatch. Keep the input and output tanks separate when piping the reactor.
+
 Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
 
 ## Build example

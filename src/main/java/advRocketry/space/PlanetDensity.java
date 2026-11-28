@@ -40,8 +40,18 @@ public record PlanetDensity(
         this(seed, profile, sea, channels, caves, field, watersheds, gravity, false);
     }
 
-    public static final Codec<String> PROFILE_CODEC =
-            names("temperate", "volcanic", "lunar", "fractured", "cavern", "arid", "storm", "glacial", "oceanic");
+    public static final Codec<String> PROFILE_CODEC = names(
+            "temperate",
+            "volcanic",
+            "lunar",
+            "fractured",
+            "cavern",
+            "arid",
+            "storm",
+            "glacial",
+            "oceanic",
+            "ice_shell",
+            "hydrocarbon");
 
     private static Codec<String> names(String... allowed) {
         return Codec.STRING.validate(value -> List.of(allowed).contains(value)

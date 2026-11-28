@@ -148,20 +148,24 @@ public final class PlanetBiomeSource extends BiomeSource {
             String profile = PlanetLandforms.profile(planet);
             List<Holder<Biome>> caves = new ArrayList<>();
             if (planet.caves) {
-                List<String> names = profile.equals("lunar") || planet.atmosphere <= 25
-                        ? List.of("adv_rocketry:lunar_tubes", "adv_rocketry:mineral_caves")
-                        : profile.equals("volcanic")
-                                ? List.of("adv_rocketry:lava_tubes", "adv_rocketry:mineral_caves")
-                                : profile.equals("arid")
-                                        ? List.of("adv_rocketry:mineral_caves", "minecraft:dripstone_caves")
-                                        : profile.equals("glacial") || planet.temperature < 250
-                                                ? List.of("adv_rocketry:subglacial_caves", "adv_rocketry:mineral_caves")
-                                                : List.of(
-                                                        "adv_rocketry:root_caverns",
-                                                        "minecraft:lush_caves",
-                                                        "adv_rocketry:fungal_caverns",
-                                                        "minecraft:dripstone_caves",
-                                                        "adv_rocketry:mineral_caves");
+                List<String> names = profile.equals("ice_shell")
+                        ? List.of("adv_rocketry:subglacial_caves")
+                        : profile.equals("lunar") || planet.atmosphere <= 25
+                                ? List.of("adv_rocketry:lunar_tubes", "adv_rocketry:mineral_caves")
+                                : profile.equals("volcanic")
+                                        ? List.of("adv_rocketry:lava_tubes", "adv_rocketry:mineral_caves")
+                                        : profile.equals("arid")
+                                                ? List.of("adv_rocketry:mineral_caves", "minecraft:dripstone_caves")
+                                                : profile.equals("glacial") || planet.temperature < 250
+                                                        ? List.of(
+                                                                "adv_rocketry:subglacial_caves",
+                                                                "adv_rocketry:mineral_caves")
+                                                        : List.of(
+                                                                "adv_rocketry:root_caverns",
+                                                                "minecraft:lush_caves",
+                                                                "adv_rocketry:fungal_caverns",
+                                                                "minecraft:dripstone_caves",
+                                                                "adv_rocketry:mineral_caves");
                 for (String name : names)
                     registry.getHolder(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(name)))
                             .ifPresent(caves::add);
@@ -188,6 +192,8 @@ public final class PlanetBiomeSource extends BiomeSource {
                             && !profile.equals("volcanic")
                             && !profile.equals("fractured")
                             && !profile.equals("cavern")
+                            && !profile.equals("ice_shell")
+                            && !profile.equals("hydrocarbon")
                             && !profile.equals("arid")
                             && !profile.equals("oceanic")
                     ? registry.getHolder(ResourceKey.create(Registries.BIOME, BiomeMaterials.id("alien_river")))

@@ -170,7 +170,7 @@ position `x` and `z`, `black_hole`, `companions` (each with `temperature`,
   `structure_sets` lists the structure sets a planet with `structures` may generate, by id or as a
   `#` tag. An empty or missing list keeps every installed set, so a planet that lists none behaves as before.
   `noise_profile` accepts `auto`, `temperate`, `volcanic`, `lunar`, `fractured`,
-  `cavern`, `arid`, `storm`, `glacial`, or `oceanic`. `auto` derives a profile from terrain, pressure, temperature,
+  `cavern`, `arid`, `storm`, `glacial`, `oceanic`, `hydrocarbon`, or `ice_shell`. `auto` derives a profile from terrain, pressure, temperature,
   and an exclusively hot-dry-rock palette. `oceanic` keeps the whole seabed at least six blocks under
   `sea_level`, with ridged trenches, and lets ocean biomes cover the planet; `auto` never picks it.
   The selected profile is stored with the planet. `generation_version` defaults
@@ -285,6 +285,15 @@ lava/lunar tube habitats. River biomes follow the same channel field as terrain
 and stop at the cave layer. Fractured islands and enclosed caverns omit rivers.
 Terraforming resolves biomes at each vertical quart cell rather than flattening
 an entire column into its surface biome.
+
+Tholin and Rime are shipped destinations around Sol. Tholin uses `hydrocarbon` with
+a packed-ice crust and `ocean_block: "adv_rocketry:liquid_methane"`. Its dunes flank
+branching dry channels leading into regional lake basins. Liquid methane can be
+collected with a bucket and flows downhill. The separate `adv_rocketry:methane`
+fluid is the gaseous phase. Rime uses `ice_shell` with intersecting regions of
+paired ridges and tilted ice slabs. Look for broken terrain and drill below it
+for localized `adv_rocketry:brine` lenses with calcite floors. Both definitions use
+`caves: false` to keep the crust intact around the liquid deposits.
 
 The seven companion biome IDs are `alien_river`, `root_caverns`,
 `fungal_caverns`, `mineral_caves`, `lava_tubes`, `lunar_tubes`, and

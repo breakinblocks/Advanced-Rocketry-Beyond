@@ -53,7 +53,10 @@ public final class ProcessingFluids {
                     () -> name.equals("enriched_lava")
                             ? new EnrichedLavaFluidType(propertiesFor(name))
                             : new FluidType(propertiesFor(name)));
-            boolean gas = !name.equals("rocket_fuel") && !name.equals("enriched_lava");
+            boolean gas = !name.equals("rocket_fuel")
+                    && !name.equals("enriched_lava")
+                    && !name.equals("liquid_methane")
+                    && !name.equals("brine");
             source = FLUIDS.register(
                     name,
                     () -> gas ? new RisingGasFluid(properties(), true) : new BaseFlowingFluid.Source(properties()));
@@ -91,6 +94,8 @@ public final class ProcessingFluids {
         define("helium", 0xffe1d4ae);
         define("helium3", 0xffd5c7a3);
         define("ammonia", 0xffb4bed6);
+        define("liquid_methane", 0xff456775);
+        define("brine", 0xff699caa);
         define("methane", 0xff9ab8c2);
         define("rocket_fuel", 0xffe5d884);
         define("enriched_lava", 0xffffffff);
@@ -142,6 +147,9 @@ public final class ProcessingFluids {
                     .supportsBoating(false)
                     .pathType(PathType.LAVA)
                     .adjacentPathType(PathType.LAVA);
+        if (name.equals("liquid_methane"))
+            return properties.density(450).temperature(94).canExtinguish(false);
+        if (name.equals("brine")) return properties.density(1150).temperature(260);
         if (name.equals("rocket_fuel")) return properties.density(800).lightLevel(2);
         return properties
                 .density(-1000)

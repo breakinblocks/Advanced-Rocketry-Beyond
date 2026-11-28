@@ -216,7 +216,9 @@ public record PlanetDefinition(
                                                         "arid",
                                                         "storm",
                                                         "glacial",
-                                                        "oceanic")
+                                                        "oceanic",
+                                                        "ice_shell",
+                                                        "hydrocarbon")
                                                 .contains(value)
                                         ? DataResult.success(value)
                                         : DataResult.error(() -> "Unknown terrain profile: " + value))

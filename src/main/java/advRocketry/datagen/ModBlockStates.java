@@ -631,6 +631,8 @@ final class ModBlockStates extends ModBlockStateHelpers {
         states("lens_block", NONE, "", "block/lens_block");
         states("liquid_tank", NONE, "", "block/liquid_tank");
         states("methane", NONE, "", "minecraft:block/water");
+        states("liquid_methane", NONE, "", "minecraft:block/water");
+        states("brine", NONE, "", "minecraft:block/water");
         states("microwave_receiver", NONE, "", "block/microwave_receiver");
         states("mining_drill", FACING_HORIZONTAL_ONLY, "", "block/mining_drill");
         states("monitoring_station", HORIZONTAL, "", "block/monitoring_station");

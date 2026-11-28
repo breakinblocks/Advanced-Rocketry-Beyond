@@ -20,6 +20,8 @@
       "id": "#c:is_underground",
       "required": false
     },
+    "adv_rocketry:hydrocarbon_dunes",
+    "adv_rocketry:tidal_ice",
     "adv_rocketry:alien_river",
     "adv_rocketry:root_caverns",
     "adv_rocketry:fungal_caverns",

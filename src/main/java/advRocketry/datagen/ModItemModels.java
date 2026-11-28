@@ -202,6 +202,8 @@ final class ModItemModels extends ModItemModelHelpers {
         model("item/liquid_tank", "block/liquid_tank", null, true);
         model("item/mass_detector", "minecraft:item/generated", null, true, "layer0", "item/satelliteprimaryfunction2");
         bucket("item/methane_bucket", "adv_rocketry:methane");
+        bucket("item/liquid_methane_bucket", "adv_rocketry:liquid_methane");
+        bucket("item/brine_bucket", "adv_rocketry:brine");
         model("item/microwave_receiver", "block/microwave_receiver", null, true);
         model(
                 "item/microwave_transmitter",
