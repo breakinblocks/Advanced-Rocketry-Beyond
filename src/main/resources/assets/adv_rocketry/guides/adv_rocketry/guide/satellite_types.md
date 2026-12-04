@@ -15,7 +15,7 @@ item_ids:
 
 # Satellite types and terminals
 
-Choose an optical sensor for distance data, a composition sensor for composition data or a mass detector for mass data. Give the satellite power to collect the data and storage to hold it.
+Choose an Optical Sensor for distance data, a Composition Sensor for composition data, or a Mass Detector for mass data. Give the satellite power to take readings and storage to hold them.
 
 Put its programmed chip in a Satellite Terminal in the same planetary system. Transfer the results to portable Item Data Storage units to take them to a research machine.
 

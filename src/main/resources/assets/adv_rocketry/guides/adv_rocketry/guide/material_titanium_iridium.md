@@ -17,7 +17,7 @@ item_ids:
 
 # Titanium Iridium
 
-Make titanium-iridium alloy for advanced machine parts and structures. Check whether your recipe takes an ingot, a rod, a gear or a sheet before processing the batch.
+Make titanium-iridium alloy for advanced machine parts and structures. Check whether your recipe takes an ingot, a rod, a gear, or a sheet before processing the batch.
 
 ## Crafting
 

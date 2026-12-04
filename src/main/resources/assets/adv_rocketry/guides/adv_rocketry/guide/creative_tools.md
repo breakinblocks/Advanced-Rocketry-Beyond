@@ -10,6 +10,6 @@ item_ids:
 
 # Creative testing equipment
 
-Use the Creative Power Input to test a build in Creative. In Survival, power it with a Coal Generator, solar panels or another FE source.
+Use the Creative Power Input to test a build in Creative. In Survival, power it with a Coal Generator, solar panels, or another FE source.
 
 [Back to Planets and equipment](worlds.md)

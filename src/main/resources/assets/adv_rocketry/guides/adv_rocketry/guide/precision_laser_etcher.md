@@ -10,7 +10,7 @@ item_ids:
 
 # Precision Laser Etcher
 
-The vacuum laser etches circuit plates. Leave the interior air spaces open. If a recipe shows a reusable lens, put it in the input. You'll get it back after etching.
+The Vacuum Laser etches circuit plates. Leave the interior air spaces open. If the recipe lists a reusable lens, put it in the input before you start. You can use it again for the next batch.
 
 Check the laser's position and the [ports](construction.md) one layer at a time with the projector.
 
@@ -38,7 +38,7 @@ Check the laser's position and the [ports](construction.md) one layer at a time 
   <BoxAnnotation min="0 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Machine Structure</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Power Input Plug, Motor and Output Hatch.
+North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Power Input Plug, Motor, and Output Hatch.
 
 ### Example materials
 

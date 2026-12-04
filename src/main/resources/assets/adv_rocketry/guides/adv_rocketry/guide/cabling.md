@@ -1,6 +1,6 @@
 ---
 navigation:
-  title: Cables, pipes and conduits
+  title: Cables, pipes, and conduits
   icon: adv_rocketry:energy_cable
   position: 25
   parent: automation.md
@@ -10,7 +10,7 @@ item_ids:
   - adv_rocketry:item_conduit
 ---
 
-# Cables, pipes and conduits
+# Cables, pipes, and conduits
 
 Right-click a cable to configure its six faces. **Extract** pulls from the adjacent machine, **Insert** sends to it, and **Disabled** disconnects that face, even from another cable. New faces start on Insert. Set the one touching your source to Extract.
 
@@ -32,17 +32,17 @@ Use the first row to change connection modes, then choose a face with the direct
 
 **Filter off** lets the shared filter decide what passes. An **Allowlist** passes matching entries and blocks everything when empty. A **Denylist** blocks matching entries. **Exact** checks the type and its components. **Identity** checks only the item or fluid type. To enter a tag, type the slot number and tag, such as `1=c:ingots/iron`, then press **Tag**. Hover over a paper entry to read its tag.
 
-Higher **Priority** destinations receive items first. Anything left over goes to lower priorities. Within a priority group, the source can use legacy order, nearest, furthest, random or round robin. Distance counts pipe hops. Source-side round robin picks a new preferred destination each operation. The shared item round-robin control distributes individual items.
+Higher **Priority** destinations receive items first. Anything left over goes to lower priorities. Within a priority group, the source can use legacy order, nearest, furthest, random, or round robin. Distance counts pipe hops. Source-side round robin picks a new preferred destination each operation. The shared item round-robin control distributes individual items.
 
 On the selected face, **Pull** sets the redstone condition for extraction and **Push** sets it for insertion. **Cap** cycles from one unit per extraction through larger amounts up to the network's normal maximum. **Channel** cycles between uncolored (-1) and 16 dye channels. Two pipes join only when their channels match, so an uncolored pipe can't bridge colors. Click a pipe with a dye to set its channel or use a tagged wrench to toggle the face between disconnected and Insert.
 
-## Retry delays, sensors and overflow
+## Retry delays, sensors, and overflow
 
-Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids or 4 for energy. Moving anything resets the delay. Changes to the configuration or a connection's capabilities wake the source. Adding stock to an outside inventory can leave it waiting until the next retry. Item pipes normally check once a second.
+Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids, or 4 for energy. Moving anything resets the delay. Changes to the configuration or a connection's capabilities wake the source. Adding stock to an outside inventory can leave it waiting until the next retry. Item pipes normally check once a second.
 
 With **Sensor on**, a successful transfer at this endpoint sends redstone strength 15 to adjacent blocks for 20 ticks. Keep the signal off the endpoint's own Pull/Push wiring unless you want it to control the next transfer.
 
-Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and insertion redstone condition still apply. Jade shows the channel, priority, last transfer amount, retry state and disposal setting without scanning inventories.
+Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and insertion redstone condition still apply. Jade shows the channel, priority, last transfer amount, retry state, and disposal setting without scanning inventories.
 
 ## Storage and crafting
 
@@ -54,9 +54,9 @@ Place withdrawn ingredients in the crafting grid and take the result with a norm
 
 ## Fluid locks and buffers
 
-Sneak-right-click a fluid pipe with a **filled bucket** to lock its connected, loaded network to that fluid. You keep the bucket and any fluid already in the pipes stays as it is.
+To lock the connected, loaded pipe network to one fluid, sneak and right-click a fluid pipe with a **filled bucket**. You keep the bucket. Any fluid already in the pipes stays there.
 
-Sneak-right-click with an **empty bucket** to void all fluid buffers in that loaded network. This leaves connected machine tanks and the fluid lock unchanged. Use **Clear fluid lock** in the menu to remove the lock.
+With an **empty bucket**, the same action discards all the fluid buffered in the loaded network. Fluid in connected machines stays in their tanks, and the network keeps its lock. To remove the lock, select **Clear fluid lock** in the menu.
 
 If two branches have incompatible locks or fluids in their buffers, the joined network stops transferring. Check both branches before reconnecting them.
 

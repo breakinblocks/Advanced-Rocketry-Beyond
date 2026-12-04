@@ -11,11 +11,11 @@ item_ids:
 
 # Space Elevator
 
-Build one elevator on the planet and a second on a station orbiting that planet. You'll pair their controllers with a Linker.
+A Space Elevator carries a capsule between a planet and a station orbiting it. Build an elevator at each end and pair their controllers with a Linker.
 
 Before linking, use the [station controllers](station_controls.md) to set altitude between **177 and 181**, all rotation velocities to **zero**, and X/Z tilt within **10.8 degrees** of level. The station must be unanchored.
 
-Linking the elevators anchors the station. Supply FE through the frame's plugs. A capsule trip costs **50,000 FE**. Use the elevator controls to travel in the capsule. Before warping or changing orbit, sneak-use the controller with a Linker to release the anchor.
+Linking the elevators anchors the station. Supply FE through the frame's plugs. A capsule trip costs **50,000 FE**. Use the elevator controls to travel in the capsule. Before warping or changing orbit, sneak and use the Linker on the controller to release the anchor.
 
 ## Build example
 
@@ -60,7 +60,7 @@ Linking the elevators anchors the station. Supply FE through the frame's plugs. 
   <BoxAnnotation min="3 0 9" max="6 1 10" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Prismarine Slab</BoxAnnotation>
 </GameScene>
 
-North-facing build: **9 × 1 × 10 blocks** (width × height × depth), **68 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug and Motor.
+North-facing build: **9 × 1 × 10 blocks** (width × height × depth), **68 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug and Motor.
 
 ### Example materials
 

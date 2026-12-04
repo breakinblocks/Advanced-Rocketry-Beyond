@@ -10,9 +10,9 @@ item_ids:
 
 # Area Gravity Controller
 
-Build a cross of Advanced Machine Structures around the Power Input Plug. Place the controller on the plug, supply FE and set the direction and strength of the pull.
+The Area Gravity Controller pulls nearby entities in the direction you set. Build a cross of Advanced Machine Structures around the Power Input Plug, place the controller on the plug, and supply FE.
 
-The pull affects entities near the controller. Clear a landing area before testing a sideways or upward pull.
+Start with a clear landing area while you adjust the strength, especially if you're pulling things sideways or upward.
 
 ## Build example
 
@@ -27,7 +27,7 @@ The pull affects entities near the controller. Clear a landing area before testi
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Advanced Machine Structure</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 3 blocks** (width × height × depth), **6 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug.
+North-facing build: **3 × 2 × 3 blocks** (width × height × depth), **6 blocks** in total. The controller is outlined in teal and the Power Input Plug in gold.
 
 ### Example materials
 

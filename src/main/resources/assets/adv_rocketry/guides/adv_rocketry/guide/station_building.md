@@ -12,9 +12,9 @@ item_ids:
 
 # Deploy and expand a station
 
-Build your station module on launch pads inside the Station Builder's scan area. Pack the module, load it into a rocket's Satellite Hatch and launch the rocket to deploy it.
+Build your station module on launch pads inside the Station Builder's scan area. Pack the module, load it into a rocket's Satellite Hatch, and launch the rocket to deploy it.
 
-The station keeps its place in its own space cell. Use a programmed Station ID Chip to visit again. Set up landing pads, power and a sealed habitat.
+Your deployed module keeps its own place in space. Use a programmed Station ID Chip to come back. Set up landing pads, power, and a sealed habitat.
 
 To add a module, give its Docking Port the same label as the receiving port. Leave room at the station for the incoming module. On deployment, horizontal ports rotate to line up and vertical ports need to face one another.
 

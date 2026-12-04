@@ -21,7 +21,7 @@ item_ids:
 
 Put on the full suit before you enter an airless area. Your breathing oxygen comes from the pressure tanks in the chestpiece, so a helmet alone won't protect you.
 
-Put the chestpiece in the Suit Workstation and fit compatible pressure tanks. Stand on an Oxygen Charger supplied with oxygen to fill them. You can use the charger to fill jetpack tanks with hydrogen, too.
+Fit armor modules at the Suit Workstation. For breathing oxygen, put the chestpiece in the workstation and install compatible pressure tanks. Stand on an Oxygen Charger supplied with oxygen to fill them. The charger can also fill jetpack tanks with hydrogen.
 
 Check the suit HUD before you leave. Pack spare oxygen for exploring and getting home, even if you're planning to build a habitat.
 

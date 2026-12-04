@@ -27,7 +27,7 @@ Use the projector to line up the saw assembly and [ports](construction.md).
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Power Input Plug</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Output Hatch, Motor and Power Input Plug.
+North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Motor, and Power Input Plug.
 
 ### Example materials
 

@@ -10,7 +10,7 @@ item_ids:
 
 # Astrobody Data Processor
 
-Put a programmed Asteroid Chip in the Input Hatch and supply the processor with FE. Load the Data Buses with composition, distance and mass data, then turn on the research channels you want to use.
+The processor researches Asteroid Chips for mining missions. Put a programmed chip in the Input Hatch and supply FE. Load the Data Buses with composition, distance, and mass data, then turn on the channels you want to research.
 
 Check the menu to see which channel still needs data. Extra mass data won't fill a missing distance or composition requirement. Take the researched chip from the output and fit it in your [mining rocket](asteroid_mining.md).
 
@@ -29,7 +29,7 @@ Check the menu to see which channel still needs data. Extra mass data won't fill
   <BoxAnnotation min="0 0 1" max="3 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Data Bus</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Input Hatch, Output Hatch and Data Bus.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Input Hatch, Output Hatch, and Data Bus.
 
 ### Example materials
 

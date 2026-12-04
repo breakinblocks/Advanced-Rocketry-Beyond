@@ -15,23 +15,23 @@ item_ids:
 
 # Sealed habitats
 
-Seal the walls, floor and ceiling, then supply an Oxygen Vent inside with oxygen and FE. Keep your suit on until the vent confirms the room has breathable air.
+Seal the walls, floor, and ceiling, then supply an Oxygen Vent inside with oxygen and FE. Keep your suit on until the vent confirms the room has breathable air.
 
 Check suspect blocks with the Seal Detector. A gap or an open door can break the seal. Fit Airlock Doors at entrances and check the server's room-size limit if the vent still can't seal the room.
 
 Put a Carbon Scrubber and cartridges beside the vent if oxygen is running low. The scrubber reduces oxygen use but draws more power. Your server sets how quickly the cartridges wear out.
 
-Place **four Pipe Sealers around a one-block opening**. An energy cable, fluid pipe or item conduit can pass through the middle. Removing any part of the frame breaks the seal.
+Place **four Pipe Sealers around a one-block opening**. An energy cable, fluid pipe, or item conduit can pass through the middle. Removing any part of the frame breaks the seal.
 
-Confirm air with the [Atmosphere Analyzer](atmospheres.md). Keep backup oxygen before opening walls or changing pipe routes.
+Confirm air with the [Atm Analyzer](atmospheres.md). Keep backup oxygen before opening walls or changing pipe routes.
 
 ## Finding a leak
 
 If the vent stays idle and shows a room volume of 0, the room has a leak. Here's how to find the gap.
 
 - **Look at the vent.** Jade shows the leak's coordinates under the room volume.
-- **Hold a Seal Detector or an Atmosphere Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.
-- **Sneak and use the Seal Detector or Atmosphere Analyzer on the vent.** Chat gives the gap's coordinates and the block there, for example an open Airlock Door, a missing wall block or a pipe without a full Pipe Sealer frame.
+- **Hold a Seal Detector or an Atm Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.
+- **Sneak and use the Seal Detector or Atm Analyzer on the vent.** Chat gives you the gap's coordinates and identifies the block. Look for an open Airlock Door, a missing wall block, or a pipe without a full Pipe Sealer frame.
 
 Fix the gap and the vent rescans within a second. A large opening, such as a missing wall section, is marked at its edge, so look around the marker for the rest of the hole.
 

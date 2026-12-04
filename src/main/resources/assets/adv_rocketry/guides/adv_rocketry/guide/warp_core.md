@@ -36,7 +36,7 @@ Choose a destination at the controller or planet selector. Check the cost and re
   <BoxAnnotation min="0 0 2" max="3 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Titanium Block</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **23 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch.
+North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **23 blocks** in total. The controller is outlined in teal and the Input Hatch in gold.
 
 ### Example materials
 

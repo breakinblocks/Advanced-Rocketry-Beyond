@@ -10,7 +10,7 @@ item_ids:
 
 # Precision Assembler
 
-Feed the parts for a circuit or precision component into the item inputs. The example has two item inputs, one item output and a power input. If a recipe needs more inventory space, the flexible positions in the lower casing accept additional service ports.
+Feed the parts for a circuit or precision component into the item inputs. The example has two item inputs, one item output, and a power input. If a recipe needs more inventory space, the flexible positions in the lower casing accept additional service ports.
 
 Use the projector to find the permitted [ports](construction.md) on the lower layer.
 
@@ -39,7 +39,7 @@ Use the projector to find the permitted [ports](construction.md) on the lower la
   <BoxAnnotation min="1 0 2" max="3 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Motor</BoxAnnotation>
 </GameScene>
 
-North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Output Hatch, Power Input Plug, Copper Coil and Motor.
+North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Power Input Plug, Copper Coil, and Motor.
 
 ### Example materials
 

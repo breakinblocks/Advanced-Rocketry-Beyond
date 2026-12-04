@@ -18,7 +18,7 @@ item_ids:
 
 # Steel
 
-Make steel in the Electric Arc Furnace for frames and mechanical parts. The recipes below include the steel fan, gears and rods.
+Make steel in the Electric Arc Furnace for frames and mechanical parts. The recipes below include the steel fan, gears, and rods.
 
 ## Crafting
 

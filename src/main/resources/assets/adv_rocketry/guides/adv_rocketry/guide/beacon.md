@@ -11,9 +11,9 @@ item_ids:
 
 # Beacons and finding locations
 
-Cap the beacon column with a redstone block to mark this spot on the planet.
+A beacon marks a spot you can find again from elsewhere on the planet. Cap the column with a redstone block to activate it.
 
-Hold a Beacon Finder to see the distance and direction to the nearest beacon. In a compatible helmet it shows directional markers. It can only find a landing pad if there's a beacon there, so mark your base before you leave the rocket.
+Hold a Beacon Finder for the distance and direction to the nearest beacon, or install it in a compatible helmet for directional markers. To find your landing pad again, put a beacon there before you leave.
 
 ## Build example
 

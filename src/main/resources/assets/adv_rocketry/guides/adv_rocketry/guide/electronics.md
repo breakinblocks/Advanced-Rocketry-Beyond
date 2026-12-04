@@ -21,9 +21,9 @@ item_ids:
 
 # Circuits and precision parts
 
-Grow silicon boules, cut them into wafers and etch circuit plates in the Precision Laser Etcher. Combine the plates with the remaining parts in the Precision Assembler.
+Grow silicon boules, cut them into wafers, and etch circuit plates in the Precision Laser Etcher. Combine the plates with the remaining parts in the Precision Assembler.
 
-Match the circuit to the equipment you're building. Basic, tracking and advanced circuits have different uses, and an item I/O board can't stand in for a fluid I/O board. Leave any reusable lens the recipe calls for in the machine's input.
+Match the circuit to the equipment you're building. Basic, tracking, and advanced circuits have different uses, and an item I/O board can't stand in for a fluid I/O board. Leave any reusable lens the recipe calls for in the machine's input.
 
 Pick the product before starting a batch. Power equipment uses solar cells, while cutting assemblies take saw blades.
 

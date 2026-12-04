@@ -16,7 +16,7 @@ item_ids:
 
 # Iridium
 
-You'll need iridium for advanced coils, pressure tanks and alloys. Ordinary iridium ore doesn't generate by default. Check which sources your server offers before going mining.
+You'll need iridium for advanced coils, pressure tanks, and alloys. Ordinary iridium ore doesn't generate by default. Check which sources your server offers before going mining.
 
 ## Crafting
 

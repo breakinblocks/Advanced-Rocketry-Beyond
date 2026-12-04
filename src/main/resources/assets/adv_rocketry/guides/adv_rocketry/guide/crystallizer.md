@@ -10,7 +10,7 @@ item_ids:
 
 # Crystallizer
 
-Make the upper bath from quartz crucibles to grow silicon boules and other crystals. Supply the items and fluids in the recipe, and fit hatches for its outputs. Put finished silicon boules through the Cutting Machine for wafers.
+Silicon boules and other crystals grow in the Crystallizer's upper bath. Build the bath from quartz crucibles, supply the recipe's items and fluids, and fit hatches for its outputs. Cut finished boules into wafers in the Cutting Machine.
 
 Check each bath layer with the projector and connect the [ports](construction.md) to the matching supplies.
 
@@ -29,7 +29,7 @@ Check each bath layer with the projector and connect the [ports](construction.md
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Output Hatch, Input Hatch, Fluid Output Hatch, Power Input Plug and Fluid Input Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Gold identifies the Output Hatch, Input Hatch, Fluid Output Hatch, Power Input Plug, and Fluid Input Hatch.
 
 ### Example materials
 

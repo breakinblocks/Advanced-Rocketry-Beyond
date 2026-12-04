@@ -12,7 +12,7 @@ item_ids:
 
 # Observatory
 
-Leave the telescope a clear view of the sky. The service rim accepts energy inputs and Data Buses, and the example uses both.
+Use the Observatory to select an asteroid for a mining mission. The telescope needs a clear view of the sky. Its service rim accepts energy inputs and Data Buses, both shown in the example.
 
 Supply distance data to find asteroids, then choose a target. While the telescope is open, spend **500 FE** to program its chip. For a better estimate of the cargo, add composition and mass data.
 
@@ -22,14 +22,14 @@ Research the chip in the [Astrobody Data Processor](astrobody_data_processor.md)
 
 Put an **Observatory Auto-Programmer** in the Auto slot and select a target. Once a second the Observatory can program a blank asteroid chip in the Chip slot for the usual 500 FE and data cost. Pipes and hoppers can insert blank asteroid chips and take programmed chips from the Out slot.
 
-A mining rocket comes home with a blank chip. A Rocket Guidance port beside the pad can push that chip into an adjacent pipe or chest. Feed a programmed chip into the port to load it straight into the docked rocket. To automate the return trip, connect the machines in this order.
+A mining rocket comes home with a blank chip. A Guidance Access Hatch beside the pad can push that chip into an adjacent pipe or chest. Feed a programmed chip into the hatch to load it straight into the docked rocket. For repeat flights, connect the machines in this order.
 
-1. The Guidance port sends the returned blank chip to the Observatory.
-2. The Observatory programs it and a pipe carries it back into the Guidance port.
+1. Send the returned blank chip from the Guidance Access Hatch to the Observatory.
+2. Pipe the programmed chip from the Observatory back to the Guidance Access Hatch.
 3. A Rocket Item Unloader empties the cargo and a Fueling Station refuels the rocket.
-4. Combine their redstone signals (cargo empty, fuel full, Guidance port no longer empty) into the Rocket Monitoring Station, which launches on a rising signal.
+4. Combine the signals for empty cargo, full fuel, and a chip in the Guidance Access Hatch. Send the result to the Monitoring Station, which launches the rocket when the signal turns on.
 
-If your pack requires an artifact to find an asteroid, leave it in an Observatory artifact slot while you search. You keep the artifact. The menu shows all the artifacts it holds plus one empty slot. Scroll when there are more than seven slots.
+Some asteroids only show up while you have the right artifact in the Observatory. Leave it in an artifact slot while you search. You keep the artifact. The menu shows all the artifacts it holds plus one empty slot. Scroll when there are more than seven slots.
 
 ## Build example
 
@@ -83,7 +83,7 @@ If your pack requires an artifact to find an asteroid, leave it in an Observator
   <BoxAnnotation min="1 0 4" max="4 1 5" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Data Bus</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **73 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Output Hatch, Power Input Plug, Data Bus and Motor.
+North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **73 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Power Input Plug, Data Bus, and Motor.
 
 ### Example materials
 

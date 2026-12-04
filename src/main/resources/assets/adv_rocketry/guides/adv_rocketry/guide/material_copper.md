@@ -14,7 +14,7 @@ item_ids:
 
 # Copper
 
-Smelt ordinary Overworld copper ore for the ingots you'll use in wiring, coils and early machine parts.
+Smelt ordinary Overworld copper ore for the ingots you'll use in wiring, coils, and early machine parts.
 
 ## Crafting
 

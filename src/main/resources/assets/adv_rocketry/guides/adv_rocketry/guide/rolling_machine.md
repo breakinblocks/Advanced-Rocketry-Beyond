@@ -10,7 +10,7 @@ item_ids:
 
 # Rolling Machine
 
-Roll ingots into plates, then roll plates into sheets. Check the recipe for water. If it lists an amount, pipe that much into the fluid input or the machine won't start.
+The Rolling Machine turns ingots into plates and plates into sheets. If the recipe lists water, pipe that amount into the fluid input. The machine waits until it has enough.
 
 Use the projector to find the [ports](construction.md) for the metal and water in the frame.
 
@@ -37,7 +37,7 @@ Use the projector to find the [ports](construction.md) for the metal and water i
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Steel Block</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Input Hatch, Motor, Fluid Input Hatch and Output Hatch.
+North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Input Hatch, Motor, Fluid Input Hatch, and Output Hatch.
 
 ### Example materials
 

@@ -11,7 +11,7 @@ item_ids:
 
 # Microwave power
 
-Fit a satellite with a Microwave Transmitter, power modules and storage. Keep the programmed chip when you deploy it.
+Fit a satellite with a Microwave Transmitter, power modules, and storage. Keep the programmed chip when you deploy it.
 
 Build a **5×5 panel layout** with standalone Solar Panels. Solar Array Panels won't work here. Put the satellite's chip in the receiver to draw from its stored energy and supply FE to adjacent machines.
 

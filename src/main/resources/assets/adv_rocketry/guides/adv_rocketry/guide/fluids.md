@@ -30,7 +30,7 @@ Reserve oxygen for breathing and for engines that need oxidizer. Use hydrogen fo
 
 Tholin has surface lakes of liquid methane. Pump it into a Chemical Reactor to make methane gas, or feed gas into the reactor to refill a liquid tank. On Rime, brine collects in buried pockets under tilted ice slabs.
 
-One bucket holds 1,000 mB. The [Electrolyzer](electrolyzer.md), [Chemical Reactor](chemical_reactor.md) and [Centrifuge](centrifuge.md) recipes give the amount for each batch.
+One bucket holds 1,000 mB. The [Electrolyzer](electrolyzer.md), [Chemical Reactor](chemical_reactor.md), and [Centrifuge](centrifuge.md) recipes give the amount for each batch.
 
 ## Crafting
 

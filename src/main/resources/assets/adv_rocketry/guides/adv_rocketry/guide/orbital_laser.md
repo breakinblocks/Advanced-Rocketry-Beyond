@@ -12,7 +12,7 @@ item_ids:
 
 Build the laser on a station and leave the shaft and marked air spaces clear. It sends what it mines from the planet below to its output hatches.
 
-Each operation costs **10,000 FE** by default. In void-drill mode the laser draws from the configured ore table and falls back to cobblestone. In terrain mode it digs a **3×3 shaft** on the planet and collects the drops.
+Each operation costs **10,000 FE** by default. In void-drill mode the laser picks ore from your server's list, with cobblestone as the fallback. In terrain mode it digs a **3×3 shaft** on the planet and collects the drops.
 
 Check the coordinates before starting a terrain job. You'll leave a shaft there. Give the output hatches room and check your server's settings if a planet is off limits or the cost or output differs.
 
@@ -91,7 +91,7 @@ Check the coordinates before starting a terrain job. You'll leave a shaft there.
   <BoxAnnotation min="1 0 8" max="4 1 9" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Vacuum Laser</BoxAnnotation>
 </GameScene>
 
-North-facing build: **11 × 3 × 9 blocks** (width × height × depth), **122 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug and Output Hatch.
+North-facing build: **11 × 3 × 9 blocks** (width × height × depth), **122 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug and Output Hatch.
 
 ### Example materials
 

@@ -14,7 +14,7 @@ Put dilithium in the formed Warp Core's Input Hatch and power the Warp Controlle
 
 Transit time depends on the fuel cost. Wait until the station arrives to use services that need the destination's orbit. If a space elevator has anchored the station, unlink it before starting the jump.
 
-By default you can see destinations without researching them. If your server requires discovery, use distance, mass and composition data to search for planets or import a programmed Planet ID Chip. The station keeps its discoveries. Your server sets the search odds.
+By default you can see destinations without researching them. If your server requires discovery, use distance, mass, and composition data to search for planets or import a programmed Planet ID Chip. The station keeps its discoveries. Your server sets the search odds.
 
 Keep life support powered during travel.
 

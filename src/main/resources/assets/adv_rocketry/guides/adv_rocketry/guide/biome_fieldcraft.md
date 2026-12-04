@@ -62,18 +62,18 @@ Use bone meal on a planted specimen to grow **one nearby offspring**. Leave spac
 
 | Plant group | Support for new growth |
 | --- | --- |
-| Ferns, seedlings, groundcover, foliage, reeds, sedges and cave blossoms | Suitable soil, moss or mud |
+| Ferns, seedlings, groundcover, foliage, reeds, sedges, and cave blossoms | Suitable soil, moss, or mud |
 | Hanging roots and luminous seed clusters | Supported ceiling positions |
 | Shelf fungi | The same wall plane |
 | Floating leaves | Water below |
 | Aquatic fronds | A water source over a supported bed |
-| Vent growth, ember curls, storm blades and spark mushrooms | Magma, cooling crust or weathered basalt |
-| Mineral blooms | Mineral crust, calcite or amethyst blocks |
+| Vent growth, ember curls, storm blades, and spark mushrooms | Magma, cooling crust, or weathered basalt |
+| Mineral blooms | Mineral crust, calcite, or amethyst blocks |
 | Salt shrubs | Sand or alluvial silt |
 
-The table gives the default supports. Servers can change the materials for heat plants, mineral blooms and salt shrubs. The support still has to be sturdy.
+The table gives the default supports. Servers can change the materials for heat plants, mineral blooms, and salt shrubs. The support still has to be sturdy.
 
-You can compost small plants, leaves and saplings, with two exceptions. Heat and mineral plants won't compost.
+You can compost small plants, leaves, and saplings, with two exceptions. Heat and mineral plants won't compost.
 
 ## Process your harvest
 
@@ -82,9 +82,9 @@ Use one plant species per batch. The table gives the default yields, which your 
 | Input | Method | Output |
 | --- | --- | --- |
 | 3 jointed reeds | Hand crafting | 1 string |
-| 3 jointed reeds, marsh sedge or hanging roots | Cutting Machine | 2 string |
+| 3 jointed reeds, marsh sedge, or hanging roots | Cutting Machine | 2 string |
 | 3 jointed reeds or marsh sedge | Craft in a horizontal row | 3 paper |
-| 4 luminous seed clusters, cave blossoms or spark mushrooms | Centrifuge | 1 glowstone dust |
+| 4 luminous seed clusters, cave blossoms, or spark mushrooms | Centrifuge | 1 glowstone dust |
 | 4 mineral blooms | Centrifuge | 1 quartz |
 | 4 alluvial silt | Centrifuge | 4 clay balls |
 | 1 strike glass | Furnace | 1 glass |
@@ -95,7 +95,7 @@ All small plant species also have dye recipes. See the [Centrifuge](centrifuge.m
 
 Follow the water's edge to find fallen foliage, and look on fallen logs for fungi. Wet rootwood tends to have young reeds and sedges nearby. Look for ferns on drier ground and leaf litter around fallen alien wood.
 
-Where the planet generates habitat deposits, look for clay in exposed alluvial silt, calcite in mineral-cave crust and magma in volcanic cooling crust. Fused glass can form in Stormland strike glass. Bring **Silk Touch** to take it home.
+Where the planet generates habitat deposits, look for clay in exposed alluvial silt, calcite in mineral-cave crust, and magma in volcanic cooling crust. Fused glass can form in Stormland strike glass. Bring **Silk Touch** to take it home.
 
 Servers can extend these deposits to suitable biomes from other mods or disable individual deposit types.
 

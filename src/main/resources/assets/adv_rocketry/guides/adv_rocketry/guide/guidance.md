@@ -15,7 +15,7 @@ item_ids:
 
 Put a programmed chip in the Guidance Computer. A Planet ID Chip selects a planet. A Station ID Chip selects a station, and the rocket controls let you choose an available pad there.
 
-Crouch-use a Station ID Chip to manage named return locations on each planet. Its protected **Last** entry records where you left from. Keep a programmed chip handy when traveling between bases.
+Use a Station ID Chip while sneaking to manage named return locations on each planet. Its protected **Last** entry records where you left from. Keep a programmed chip handy when traveling between bases.
 
 Landing Pads register named station landing spots. A programmed Linker can override the departure rocket's return coordinates at a pad.
 

@@ -10,11 +10,11 @@ item_ids:
 
 # Atmosphere Terraformer
 
-Build the twelve-layer frame on the planet you want to change. Put the linked Biome Changer Remote in the controller while its biome-changing satellite orbits that planet. Pipe nitrogen and oxygen into the fluid inputs.
+The terraformer changes atmospheric pressure on the planet where you build its twelve-layer frame. Leave a biome-changing satellite in orbit around that planet and put its linked Biome Changer Remote in the controller. Pipe nitrogen and oxygen into the fluid inputs.
 
-At the default settings a cycle takes **18,000 ticks** at **1,000 FE/t**. Your server can change the cycle time and gas consumption. Check the controller's status if you're missing gas, a satellite link or part of the frame.
+At the default settings a cycle takes **18,000 ticks** at **1,000 FE/t**. Your server can change the cycle time and gas consumption. Check the controller's status if you're missing gas, a satellite link, or part of the frame.
 
-Keep your suit on and use the Atmosphere Analyzer to watch the pressure change. Ore generation still uses the planet's original pressure classification.
+Keep your suit on and use the Atm Analyzer to watch the pressure change. Ore generation still uses the planet's original pressure classification.
 
 ## Build example
 
@@ -291,7 +291,7 @@ Keep your suit on and use the Atmosphere Analyzer to watch the pressure change. 
   <BoxAnnotation min="9 0 15" max="10 1 16" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Concrete</BoxAnnotation>
 </GameScene>
 
-North-facing build: **17 × 12 × 17 blocks** (width × height × depth), **840 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug and Fluid Input Hatch.
+North-facing build: **17 × 12 × 17 blocks** (width × height × depth), **840 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug and Fluid Input Hatch.
 
 ### Example materials
 

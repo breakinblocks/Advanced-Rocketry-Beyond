@@ -10,7 +10,7 @@ item_ids:
 
 # Hovercraft
 
-Place the hovercraft and take its single seat. Use your movement keys to steer and apply forward thrust. The ascent and descent controls change your height. Check Controls for your bindings.
+Take the hovercraft's single seat to fly it. Place it on the ground and use your movement keys to steer and apply forward thrust. Look in Controls for the ascent and descent bindings.
 
 Wear life support if you're flying in a hostile atmosphere. To pick up the hovercraft after a local trip, strike it yourself.
 

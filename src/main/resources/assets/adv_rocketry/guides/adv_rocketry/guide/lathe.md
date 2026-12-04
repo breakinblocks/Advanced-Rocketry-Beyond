@@ -10,7 +10,7 @@ item_ids:
 
 # Lathe
 
-Feed metal ingots into the lathe's item input and leave space for the rods and shaped components in its output. You'll use the rods in motors, tools and advanced parts.
+Feed metal ingots into the lathe's item input and leave space for the rods and shaped components in its output. You'll use the rods in motors, tools, and advanced parts.
 
 Check the [ports](construction.md) with the projector as you place the lathe's layers.
 
@@ -27,7 +27,7 @@ Check the [ports](construction.md) with the projector as you place the lathe's l
   <BoxAnnotation min="0 0 0" max="1 1 1" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **4 × 2 × 1 blocks** (width × height × depth), **7 blocks** in total. The teal outline marks the controller. Gold marks Motor, Input Hatch, Power Input Plug and Output Hatch.
+North-facing build: **4 × 2 × 1 blocks** (width × height × depth), **7 blocks** in total. The controller is outlined in teal. Gold identifies the Motor, Input Hatch, Power Input Plug, and Output Hatch.
 
 ### Example materials
 

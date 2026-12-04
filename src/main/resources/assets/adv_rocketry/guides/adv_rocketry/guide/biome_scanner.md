@@ -10,9 +10,9 @@ item_ids:
 
 # Biome Scanner
 
-Build the scanner on a station. Place it over the motor, dish and redstone-block base, and leave the shaft clear.
+From a station, the Biome Scanner shows which biomes you'll find on the planet below. Mount it over the motor, dish, and redstone-block base. Leave the shaft clear.
 
-Use the scanner to see which biomes the planet below has before exploring or changing a biome. To prospect for ore, you'll need a surface ore scan.
+Check the results before exploring or choosing a biome to change. To prospect for ore, you'll need a surface ore scan.
 
 ## Build example
 
@@ -37,7 +37,7 @@ Use the scanner to see which biomes the planet below has before exploring or cha
   <BoxAnnotation min="2 1 3" max="3 2 4" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Structure Tower</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 4 × 5 blocks** (width × height × depth), **24 blocks** in total. The teal outline marks the controller. Gold marks Motor.
+North-facing build: **5 × 4 × 5 blocks** (width × height × depth), **24 blocks** in total. The controller is outlined in teal and the Motor in gold.
 
 ### Example materials
 

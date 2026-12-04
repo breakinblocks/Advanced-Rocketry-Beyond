@@ -31,7 +31,7 @@ Run power from the output plugs to your machines. If generation is low, check th
   <BoxAnnotation min="0 0 3" max="3 1 4" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Solar Array Panel</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 1 × 4 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Power Output Plug.
+North-facing build: **3 × 1 × 4 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal and the Power Output Plug in gold.
 
 ### Example materials
 

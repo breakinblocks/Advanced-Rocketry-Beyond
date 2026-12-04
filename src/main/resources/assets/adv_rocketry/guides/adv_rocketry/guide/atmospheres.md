@@ -11,7 +11,7 @@ item_ids:
 
 # Atmosphere checks
 
-Use the Atmosphere Analyzer to check the air you're standing in. It reports the atmosphere class, pressure and whether you can breathe there. Take a fresh reading when you step outside a sealed room.
+Use the Atm Analyzer to check the air you're standing in. It reports the atmosphere class, pressure, and whether you can breathe there. Take a fresh reading when you step outside a sealed room.
 
 Choose an atmosphere class on the Atmosphere Detector. It sends a redstone signal when the air beside it matches. Test it in the room you're monitoring.
 

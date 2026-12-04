@@ -7,6 +7,6 @@ navigation:
 
 # Planets and equipment
 
-Check the air and gravity before you head out for ores, gases or unfamiliar biomes. What you'll find depends on the planet and your server's world settings.
+Check the air and gravity before you head out for ores, gases, or unfamiliar biomes. What you'll find depends on the planet and your server's world settings.
 
 <SubPages icons={true} />

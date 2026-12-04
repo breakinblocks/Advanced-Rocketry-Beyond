@@ -10,7 +10,7 @@ item_ids:
 
 # Centrifuge
 
-Leave room in the item and fluid outputs before you separate a batch. For enriched lava, the centrifuge rolls against your server's weighted ore list. A percentage is the chance on each roll, so a batch can finish without that ore.
+The centrifuge separates fluids into usable products. When you run enriched lava through it, each roll draws from your server's ore list. The percentage beside an ore is its chance on a single roll. Leave room for every possible item and fluid output.
 
 Use the projector to place each layer, then connect your tanks and storage to the [ports](construction.md).
 
@@ -47,7 +47,7 @@ Use the projector to place each layer, then connect your tanks and storage to th
   <BoxAnnotation min="0 0 2" max="1 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The teal outline marks the controller. Gold marks Fluid Output Hatch, Power Input Plug, Fluid Input Hatch, Motor and Output Hatch.
+North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The controller is outlined in teal. Gold identifies the Fluid Output Hatch, Power Input Plug, Fluid Input Hatch, Motor, and Output Hatch.
 
 ### Example materials
 

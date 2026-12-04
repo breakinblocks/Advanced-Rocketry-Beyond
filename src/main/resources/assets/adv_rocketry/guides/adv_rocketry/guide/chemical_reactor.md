@@ -10,7 +10,7 @@ item_ids:
 
 # Chemical Reactor
 
-Feed each fluid through its own input and leave room in every output. The reactor combines items and fluids into fuels, chemicals and advanced materials. It can also seal ordinary armor with **Airtight Seal**. See [Armor sealing](armor_sealing.md).
+The Chemical Reactor makes fuels, chemicals, and advanced materials from items and fluids. Feed each fluid through its own input and leave room in every output. The reactor also applies **Airtight Seal** to ordinary armor. See [Armor sealing](armor_sealing.md).
 
 Pump liquid methane from Tholin into a Fluid Input Hatch to make methane gas. To condense the gas for storage, start with an empty reactor and feed it methane gas. Either recipe sends 1,000 mB per batch to a Fluid Output Hatch. Keep the input tank separate from the output tank.
 
@@ -33,7 +33,7 @@ Use the projector to check which [ports](construction.md) go in each layer.
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 blocks** in total. The teal outline marks the controller. Gold marks Fluid Input Hatch, Input Hatch, Power Input Plug, Motor, Fluid Output Hatch and Output Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 blocks** in total. The controller is outlined in teal. Gold identifies the Fluid Input Hatch, Input Hatch, Power Input Plug, Motor, Fluid Output Hatch, and Output Hatch.
 
 ### Example materials
 

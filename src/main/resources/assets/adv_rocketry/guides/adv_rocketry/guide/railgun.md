@@ -10,7 +10,7 @@ item_ids:
 
 # Railgun cargo transport
 
-Build an eleven-layer railgun at each end of the route and pair them with a Linker. Both ends must be in the same planetary system to send item stacks.
+A pair of Railguns sends item stacks between two sites in the same planetary system. Build an eleven-layer frame at each end of the route, then pair the controllers with a Linker.
 
 Feed items and FE to the sending railgun, and leave space at the receiver. If a stack won't launch, check the minimum stack size and redstone setting. Connect the local conduits to the hatches and keep both ends loaded.
 
@@ -112,7 +112,7 @@ Feed items and FE to the sending railgun, and leave space at the receiver. If a 
   <BoxAnnotation min="3 0 8" max="6 1 9" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Prismarine Slab</BoxAnnotation>
 </GameScene>
 
-North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 blocks** in total. The teal outline marks the controller. Gold marks Copper Coil, Input Hatch, Output Hatch, Motor and Power Input Plug.
+North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 blocks** in total. The controller is outlined in teal. Gold identifies the Copper Coil, Input Hatch, Output Hatch, Motor, and Power Input Plug.
 
 ### Example materials
 

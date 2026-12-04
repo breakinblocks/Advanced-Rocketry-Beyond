@@ -11,7 +11,7 @@ item_ids:
 
 # Coal Generator
 
-Put furnace fuel in the generator by hand or through an item conduit. It produces **80 FE/t**, holds **10,000 FE** and powers machines beside it. Run energy cables to machines farther away.
+Put furnace fuel in the generator by hand or through an item conduit. It produces **80 FE/t**, holds **10,000 FE**, and powers machines beside it. Run energy cables to machines farther away.
 
 Thermite burns for **6,000 ticks** in the generator or a furnace. High-power machinery may need stored energy or more than one generator.
 

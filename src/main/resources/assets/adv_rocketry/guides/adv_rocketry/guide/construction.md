@@ -26,16 +26,16 @@ item_ids:
 
 # Construction and ports
 
-Sneak-use the **Holographic Projector** to pick a structure and check its material list. Use it on a controller to preview that machine. To place the preview elsewhere, click any face of a block. The bottom layer appears on top of the block. The projector shows all layers at first. Sneak-scroll to inspect them one at a time.
+The **Holographic Projector** shows where each block goes before you build. Use it while sneaking to choose a structure and check its materials. Use it on a controller to preview that machine. To preview it elsewhere, click any face of a block. The bottom layer appears on top. You'll see all layers at first. Scroll while sneaking to inspect one at a time.
 
 Face the controller outward. Each guide example faces north. Rotate its scene to see the back, or use the projector when building in another direction. Teal outlines the controller. Gold identifies working parts such as motors or hatches. The scene shows the separate blocks before the finished shell covers them. Leave the marked air spaces empty. The projector lists allowed substitutions and extensions. Material counts on each page cover the layout shown.
 
-- **Input and Output Hatches:** supply ingredients and remove products.
-- **Fluid Input and Output Hatches:** supply and collect fluids. Different fluids may need separate hatches.
-- **Power Input Plug:** feeds FE into processing machines. Connect generators to Power Output Plugs.
-- **Machine Structure:** fits the casing positions that accept it. Check the projector before swapping in Advanced Machine Structure, blast brick or a specialized part.
+- **Input and Output Hatches**: send ingredients into the Input Hatch and collect finished items from the Output Hatch.
+- **Fluid Input and Output Hatches**: pipe fluids in or out. Different fluids may need separate hatches.
+- **Power Input Plug**: feeds FE into processing machines. Draw power from generators through their Power Output Plugs.
+- **Machine Structure**: fits the casing positions that accept it. Check the projector before swapping in Advanced Machine Structure, blast brick, or a specialized part.
 
-Open the controller to check the frame, its attached ports and the current job. Connect pipes and cables to the hatches and plugs themselves.
+Open the controller to check the frame, its attached ports, and the current job. Connect pipes and cables to the hatches and plugs themselves.
 
 Use enough flexible positions for the recipe's inputs and outputs. Even a product with a small chance to drop needs room. Fit [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
 

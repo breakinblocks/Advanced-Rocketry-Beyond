@@ -10,7 +10,7 @@ item_ids:
 
 # Electrolyzer
 
-Run water through the Electrolyzer to split it into hydrogen and oxygen for fuel and life support. Leave room for both gases. If the oxygen hatch fills, hydrogen production stops too.
+Run water through the Electrolyzer for hydrogen and oxygen. Keep room for both gases as you fill your fuel and life-support supplies. If the oxygen hatch fills, hydrogen production stops too.
 
 Use the projector to place the [ports](construction.md) and pipe each gas to its own storage.
 
@@ -30,7 +30,7 @@ Use the projector to place the [ports](construction.md) and pipe each gas to its
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Copper Coil, Fluid Output Hatch and Fluid Input Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Copper Coil, Fluid Output Hatch, and Fluid Input Hatch.
 
 ### Example materials
 

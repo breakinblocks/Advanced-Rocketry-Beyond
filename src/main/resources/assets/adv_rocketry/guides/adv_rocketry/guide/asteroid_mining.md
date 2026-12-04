@@ -10,9 +10,9 @@ item_ids:
 
 # Asteroid mining missions
 
-Choose an asteroid at the Observatory and research its chip. Fit an **uncrewed rocket** with a Mining Drill, the programmed chip and room for cargo.
+An **uncrewed rocket** can bring home ore from an asteroid. Choose the asteroid at the Observatory, research its chip, and fit the rocket with the programmed chip, a Mining Drill, and room for cargo.
 
-Scan, assemble, fuel and launch the rocket. Its target and your server's settings determine how long the trip takes and how much cargo comes back. A mission already in flight keeps the asteroid definition it launched with.
+Scan, assemble, fuel, and launch the rocket. Its target and your server's settings determine how long the trip takes and how much cargo comes back. A mission already in flight keeps the asteroid definition it launched with.
 
 Unload the cargo and check that you've got a programmed chip and enough fuel before the next launch.
 

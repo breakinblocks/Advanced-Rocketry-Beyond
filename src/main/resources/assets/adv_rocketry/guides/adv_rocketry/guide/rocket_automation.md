@@ -20,7 +20,7 @@ Fit the rocket with cargo hatches for the items or fluids you want to move. Whil
 
 Put a programmed planet chip in the Guidance Access Hatch to change the destination in the packed Guidance Computer. You can leave the rocket assembled.
 
-Use a Linker on the ground equipment, then on the rocket or assembler. To break the link, sneak-use the linked equipment. A Monitoring Station shows fuel and flight status and launches the rocket on a **redstone rising edge**.
+Use a Linker on the ground equipment, then on the rocket or assembler. To unlink the equipment, sneak and use the Linker on it again. A Monitoring Station shows fuel and flight status and launches the rocket on a **redstone rising edge**.
 
 Use a Satellite Hatch to carry a built satellite or packed station module. Keep the payload's programmed chip, and let the loaders finish before sending the launch pulse.
 

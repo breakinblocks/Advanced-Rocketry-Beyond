@@ -28,17 +28,17 @@ item_ids:
 
 # Planet surfaces and resources
 
-Check the air before you leave the rocket. Temperature, gravity and biomes vary by planet. The planet's world definition and settings also determine which ores, craters, volcanoes and geodes you'll find.
+Check the air before you leave the rocket. Temperature, gravity, and biomes vary by planet. The planet's world definition and settings also determine which ores, craters, volcanoes, and geodes you'll find.
 
 On Luna, look for turf and basalt. Crystal chasms and ocean spires have their own materials. In alien forests, gather Lightwood saplings for tall, branching trees with glowing planks. Stormland has charred trunks and electric mushrooms.
 
 Geodes have a hard shell around an ore-lined cavity. In a crater, check the rim and central peak as well as the bowl for deposits. Keep dilithium for warp travel.
 
-By default the Overworld has tin, aluminum, titanium and dilithium, as well as vanilla copper. Iridium ore generation is **disabled by default**. Check processing recipes and orbital sources for it.
+By default the Overworld has tin, aluminum, titanium, and dilithium, as well as vanilla copper. Iridium ore generation is **disabled by default**. Check processing recipes and orbital sources for it.
 
-Pack oxygen, return fuel and suitable tools. Use [beacons](beacon.md) to mark important sites.
+Pack oxygen, return fuel, and suitable tools. Use [beacons](beacon.md) to mark important sites.
 
-See [Biome fieldcraft](biome_fieldcraft.md) for plant cultivation, harvested materials and habitat deposits.
+See [Biome fieldcraft](biome_fieldcraft.md) for plant cultivation, harvested materials, and habitat deposits.
 
 ## Crafting
 
