@@ -39,7 +39,7 @@ Use the projector to find the permitted [ports](construction.md) on the lower la
   <BoxAnnotation min="1 0 2" max="3 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Motor</BoxAnnotation>
 </GameScene>
 
-North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Power Input Plug, Copper Coil, and Motor.
+North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The controller is outlined in teal. The item hatches and Power Input Plug are outlined in gold.
 
 ### Example materials
 
@@ -60,9 +60,10 @@ North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 bloc
 
 <RecipeFor id="adv_rocketry:precision_assembler" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="precision_assembler" kind="processing" />
+<MachineRecipes machine="precision_assembler" item="adv_rocketry:tracking_circuit" kind="processing" />
+
+<MachineRecipes machine="precision_assembler" item="adv_rocketry:atm_analyzer" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

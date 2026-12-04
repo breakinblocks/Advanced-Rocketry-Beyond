@@ -29,7 +29,7 @@ Check each bath layer with the projector and connect the [ports](construction.md
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Gold identifies the Output Hatch, Input Hatch, Fluid Output Hatch, Power Input Plug, and Fluid Input Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Use the gold outlines to find the hatches around the crystal bath.
 
 ### Example materials
 
@@ -48,7 +48,6 @@ North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 bloc
 ### Crystallizer
 
 <RecipeFor id="adv_rocketry:crystallizer" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 ## Processing recipes
 

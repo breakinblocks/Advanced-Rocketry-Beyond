@@ -17,17 +17,6 @@ item_ids:
 
 Grow silicon boules in the Crystallizer, slice them into wafers, and etch the wafers for circuit assembly. A machine that takes a wafer won't accept a boule in its place.
 
-## Crafting
-
-### Silicon Ingot
-
-<RecipeFor id="adv_rocketry:silicon_ingot" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Silicon Nugget
-
-<RecipeFor id="adv_rocketry:silicon_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 ## Processing Silicon Boule
 
 <MachineRecipes item="adv_rocketry:silicon_boule" kind="processing" />
@@ -35,10 +24,6 @@ Grow silicon boules in the Crystallizer, slice them into wafers, and etch the wa
 ## Processing Silicon Ingot
 
 <MachineRecipes item="adv_rocketry:silicon_ingot" kind="processing" />
-
-## Processing Silicon Plate
-
-<MachineRecipes item="adv_rocketry:silicon_plate" kind="processing" />
 
 ## Processing Silicon Wafer
 

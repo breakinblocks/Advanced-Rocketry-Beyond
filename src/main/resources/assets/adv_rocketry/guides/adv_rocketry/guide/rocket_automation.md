@@ -16,7 +16,7 @@ item_ids:
 
 # Rocket cargo and control
 
-Fit the rocket with cargo hatches for the items or fluids you want to move. While it's stationary, loaders and unloaders can reach its packed inventories and tanks. Connect item conduits or fluid pipes to the ground equipment.
+Fit cargo hatches to the rocket. While it's stationary, a loader can fill the packed inventory or tanks, and an unloader can empty them. Run the item conduit or fluid pipe to the matching ground equipment.
 
 Put a programmed planet chip in the Guidance Access Hatch to change the destination in the packed Guidance Computer. You can leave the rocket assembled.
 
@@ -26,21 +26,9 @@ Use a Satellite Hatch to carry a built satellite or packed station module. Keep 
 
 ## Crafting
 
-### Rocket Item Loader
-
-<RecipeFor id="adv_rocketry:rocket_item_loader" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Rocket Item Unloader
 
 <RecipeFor id="adv_rocketry:rocket_item_unloader" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Rocket Fluid Loader
-
-<RecipeFor id="adv_rocketry:rocket_fluid_loader" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Rocket Fluid Unloader
-
-<RecipeFor id="adv_rocketry:rocket_fluid_unloader" fallbackText="No crafting recipe is enabled for this item on this server." />
 
 ### Guidance Access Hatch
 
@@ -49,10 +37,5 @@ Use a Satellite Hatch to carry a built satellite or packed station module. Keep 
 ### Monitoring Station
 
 <RecipeFor id="adv_rocketry:monitoring_station" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Satellite Hatch
-
-<RecipeFor id="adv_rocketry:satellite_hatch" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Rockets and travel](rockets.md)

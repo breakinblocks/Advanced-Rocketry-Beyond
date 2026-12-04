@@ -22,9 +22,10 @@ For powered plate production, use a [Rolling Machine](rolling_machine.md).
 
 <RecipeFor id="adv_rocketry:plate_press" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="plate_press" kind="processing" />
+<MachineRecipes machine="plate_press" item="adv_rocketry:iron_plate" kind="processing" />
+
+<MachineRecipes machine="plate_press" item="adv_rocketry:copper_plate" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

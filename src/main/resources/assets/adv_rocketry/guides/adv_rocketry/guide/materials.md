@@ -7,6 +7,6 @@ navigation:
 
 # Materials and components
 
-Choose the material, then match the form your recipe calls for. Sheets, plates, rods, and gears aren't interchangeable. Each page shows the server's active recipes, including amounts, fluids, and any reusable ingredients you'll need.
+Look up the exact part you need. A plate won't fit a recipe that asks for a sheet. The material pages show a few common parts. In JEI, open a part's recipes to see how to make it, or its uses to see what to make next.
 
 <SubPages icons={true} />

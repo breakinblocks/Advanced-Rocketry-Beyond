@@ -33,7 +33,7 @@ Use the projector to check which [ports](construction.md) go in each layer.
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 blocks** in total. The controller is outlined in teal. Gold identifies the Fluid Input Hatch, Input Hatch, Power Input Plug, Motor, Fluid Output Hatch, and Output Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 blocks** in total. The controller is outlined in teal. Look for the gold fluid hatches when connecting your tanks.
 
 ### Example materials
 
@@ -53,9 +53,8 @@ North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 bloc
 
 <RecipeFor id="adv_rocketry:chemical_reactor" fallbackText="No crafting recipe is enabled for this item on this server." />
 
+## Rocket fuel
 
-## Processing recipes
-
-<MachineRecipes machine="chemical_reactor" kind="processing" />
+By default, a batch takes 10 mB each of hydrogen and oxygen and produces 20 mB of rocket fuel. In JEI, open the Chemical Reactor category to check the amounts for your server or find its other reactions.
 
 [Back to Manufacturing](manufacturing.md)

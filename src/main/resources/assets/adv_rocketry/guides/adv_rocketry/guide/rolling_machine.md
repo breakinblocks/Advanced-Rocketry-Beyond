@@ -37,7 +37,7 @@ Use the projector to find the [ports](construction.md) for the metal and water i
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Steel Block</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Input Hatch, Motor, Fluid Input Hatch, and Output Hatch.
+North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 blocks** in total. The controller is outlined in teal. Look for the gold Fluid Input Hatch when connecting water.
 
 ### Example materials
 
@@ -58,9 +58,10 @@ North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 bloc
 
 <RecipeFor id="adv_rocketry:rolling_machine" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="rolling_machine" kind="processing" />
+<MachineRecipes machine="rolling_machine" item="adv_rocketry:iron_plate" kind="processing" />
+
+<MachineRecipes machine="rolling_machine" item="adv_rocketry:iron_sheet" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

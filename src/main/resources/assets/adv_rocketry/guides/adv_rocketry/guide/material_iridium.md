@@ -16,30 +16,7 @@ item_ids:
 
 # Iridium
 
-You'll need iridium for advanced coils, pressure tanks, and alloys. Ordinary iridium ore doesn't generate by default. Check which sources your server offers before going mining.
-
-## Crafting
-
-### Iridium Block
-
-<RecipeFor id="adv_rocketry:iridium_block" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Iridium Ingot
-
-<RecipeFor id="adv_rocketry:iridium_ingot" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Iridium Nugget
-
-<RecipeFor id="adv_rocketry:iridium_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Iridium Rod
-
-<RecipeFor id="adv_rocketry:iridium_rod" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
-## Processing Iridium Dust
-
-<MachineRecipes item="adv_rocketry:iridium_dust" kind="processing" />
+Save iridium for advanced coils or pressure tanks. Ordinary iridium ore doesn't generate by default. Check your server's sources before you go mining.
 
 ## Processing Iridium Plate
 

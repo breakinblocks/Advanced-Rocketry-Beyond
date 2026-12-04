@@ -37,9 +37,4 @@ Fuel the rocket and choose a destination before launch. For an uncrewed flight, 
 
 <RecipeFor id="adv_rocketry:guidance_computer" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Seat
-
-<RecipeFor id="adv_rocketry:seat" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 [Back to Rockets and travel](rockets.md)

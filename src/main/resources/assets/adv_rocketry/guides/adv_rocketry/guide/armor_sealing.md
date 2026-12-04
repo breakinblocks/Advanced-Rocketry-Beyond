@@ -12,8 +12,10 @@ You can wear ordinary armor in a hostile atmosphere once the Chemical Reactor gi
 
 The reactor keeps the components already on your armor. Wear a full sealed set and refill the chestpiece at an Oxygen Charger. The server sets how much oxygen it can hold and must have oxygen mechanics enabled for these recipes to work.
 
-The recipes below include compatible armor from other mods in your game.
+The iron helmet and chestplate below show where the extra tank comes in. To check a piece from another mod, open its uses in JEI and look for an Airtight Seal recipe in the Chemical Reactor.
 
-<MachineRecipes machine="chemical_reactor" kind="sealing" />
+<MachineRecipes machine="chemical_reactor" item="minecraft:iron_helmet" kind="sealing" />
+
+<MachineRecipes machine="chemical_reactor" item="minecraft:iron_chestplate" kind="sealing" />
 
 [Back to Life support](life_support.md)

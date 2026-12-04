@@ -16,7 +16,7 @@ item_ids:
 
 # Suit upgrades
 
-Use the Suit Workstation to fit each module to a compatible piece of armor.
+Fit modules at the Suit Workstation. Pick the effect you need below, then check the module's recipe in JEI.
 
 - **Jetpack**: fill the chest tanks with hydrogen. Press **X** to turn the jetpack on or off, then hold jump for thrust.
 - **Hover Upgrade**: fit this module to your helmet, then press **Sneak + X** to select hover mode. It slows your descent and uses fuel while you hover.
@@ -34,11 +34,6 @@ You can change the default jetpack binding in Controls. Keep oxygen for breathin
 
 <RecipeFor id="adv_rocketry:jetpack" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
-## Processing Anti-Fog Visor
-
-<MachineRecipes item="adv_rocketry:atmosphere_upgrade" kind="processing" />
-
 ## Processing Hover Upgrade
 
 <MachineRecipes item="adv_rocketry:hover_upgrade" kind="processing" />
@@ -46,13 +41,5 @@ You can change the default jetpack binding in Controls. Keep oxygen for breathin
 ## Processing Flight Speed Control Upgrade
 
 <MachineRecipes item="adv_rocketry:flight_speed_upgrade" kind="processing" />
-
-## Processing Padded Landing Boots
-
-<MachineRecipes item="adv_rocketry:padded_boots_upgrade" kind="processing" />
-
-## Processing Bionic Leg Upgrade
-
-<MachineRecipes item="adv_rocketry:legs_upgrade" kind="processing" />
 
 [Back to Life support](life_support.md)

@@ -38,7 +38,7 @@ Check the laser's position and the [ports](construction.md) one layer at a time 
   <BoxAnnotation min="0 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Machine Structure</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Power Input Plug, Motor, and Output Hatch.
+North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 blocks** in total. The controller is outlined in teal. Look for the item hatches and Power Input Plug in gold.
 
 ### Example materials
 
@@ -59,7 +59,6 @@ North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 bloc
 ### Precision Laser Etcher
 
 <RecipeFor id="adv_rocketry:precision_laser_etcher" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 ## Processing recipes
 

@@ -8,7 +8,7 @@ navigation:
 
 # Your first spaceflight
 
-1. Mine iron, copper, redstone, tin, and aluminum. Build a [Plate Press](plate_press.md) for early plates.
+1. Build a [Plate Press](plate_press.md) for your first metal plates. Iron and copper are useful starting materials. Keep the tin, aluminum, and redstone you find for the workshop.
 2. Make a [Coal Generator](coal_generator.md), Power Input Plugs, and hatches. Use the [projector](construction.md) to build a [Lathe](lathe.md), [Rolling Machine](rolling_machine.md), and [Electric Arc Furnace](electric_arc_furnace.md).
 3. Grow silicon boules and cut them into wafers, then etch and assemble [circuits](electronics.md) for rocket equipment and [space suits](suits.md).
 4. Build an [Electrolyzer](electrolyzer.md) and [Chemical Reactor](chemical_reactor.md). Reserve oxygen for breathing and prepare the [propellant](propellants.md) your engines accept.

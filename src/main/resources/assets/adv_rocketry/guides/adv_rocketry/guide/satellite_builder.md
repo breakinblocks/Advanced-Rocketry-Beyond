@@ -61,29 +61,8 @@ North-facing build: **1 × 2 × 1 blocks** (width × height × depth), **2 block
 
 <RecipeFor id="adv_rocketry:satellite_builder" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Satellite
-
-<RecipeFor id="adv_rocketry:satellite" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Satellite Id Chip
 
 <RecipeFor id="adv_rocketry:satellite_id_chip" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Battery
-
-<RecipeFor id="adv_rocketry:battery" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Advanced Battery
-
-<RecipeFor id="adv_rocketry:advanced_battery" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Basic Satellite Solar Panel
-
-<RecipeFor id="adv_rocketry:basic_satellite_solar_panel" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Large Satellite Solar Panel
-
-<RecipeFor id="adv_rocketry:large_satellite_solar_panel" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Satellites and research](satellites.md)

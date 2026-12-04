@@ -18,18 +18,9 @@ Use the Plate Press on iron blocks for your first plates. Put iron through the L
 
 ## Crafting
 
-### Iron Rod
-
-<RecipeFor id="adv_rocketry:iron_rod" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Iron Saw Blade
 
 <RecipeFor id="adv_rocketry:iron_saw_blade" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
-## Processing Iron Dust
-
-<MachineRecipes item="adv_rocketry:iron_dust" kind="processing" />
 
 ## Processing Iron Plate
 
@@ -38,9 +29,5 @@ Use the Plate Press on iron blocks for your first plates. Put iron through the L
 ## Processing Iron Rod
 
 <MachineRecipes item="adv_rocketry:iron_rod" kind="processing" />
-
-## Processing Iron Sheet
-
-<MachineRecipes item="adv_rocketry:iron_sheet" kind="processing" />
 
 [Back to Materials and components](materials.md)

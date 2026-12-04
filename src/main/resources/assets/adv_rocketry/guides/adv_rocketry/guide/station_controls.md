@@ -34,9 +34,4 @@ Stop rotation and set a safe altitude and tilt before linking a [Space Elevator]
 
 <RecipeFor id="adv_rocketry:station_orientation_controller" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Holographic Planet Selector
-
-<RecipeFor id="adv_rocketry:holographic_planet_selector" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 [Back to Space stations](stations.md)

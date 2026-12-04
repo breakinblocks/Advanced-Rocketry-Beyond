@@ -77,19 +77,9 @@ You can compost small plants, leaves, and saplings, with two exceptions. Heat an
 
 ## Process your harvest
 
-Use one plant species per batch. The table gives the default yields, which your server can change.
+Use one plant species per batch. Three jointed reeds make one string by hand or two in the [Cutting Machine](cutting_machine.md). For quartz, run four mineral blooms through the [Centrifuge](centrifuge.md).
 
-| Input | Method | Output |
-| --- | --- | --- |
-| 3 jointed reeds | Hand crafting | 1 string |
-| 3 jointed reeds, marsh sedge, or hanging roots | Cutting Machine | 2 string |
-| 3 jointed reeds or marsh sedge | Craft in a horizontal row | 3 paper |
-| 4 luminous seed clusters, cave blossoms, or spark mushrooms | Centrifuge | 1 glowstone dust |
-| 4 mineral blooms | Centrifuge | 1 quartz |
-| 4 alluvial silt | Centrifuge | 4 clay balls |
-| 1 strike glass | Furnace | 1 glass |
-
-All small plant species also have dye recipes. See the [Centrifuge](centrifuge.md) and [Cutting Machine](cutting_machine.md) for active processing recipes.
+Those are the default yields. Open a harvested plant's uses in JEI for your server's recipes, including its dye.
 
 ## Read the landscape
 

@@ -14,26 +14,7 @@ item_ids:
 
 # Copper
 
-Smelt ordinary Overworld copper ore for the ingots you'll use in wiring, coils, and early machine parts.
-
-## Crafting
-
-### Copper Nugget
-
-<RecipeFor id="adv_rocketry:copper_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Copper Rod
-
-<RecipeFor id="adv_rocketry:copper_rod" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
-## Processing Copper Dust
-
-<MachineRecipes item="adv_rocketry:copper_dust" kind="processing" />
-
-## Processing Copper Plate
-
-<MachineRecipes item="adv_rocketry:copper_plate" kind="processing" />
+Smelt ordinary Overworld copper for wiring and coils. Feed copper sheets into the Rolling Machine when you need a coil.
 
 ## Processing Copper Rod
 

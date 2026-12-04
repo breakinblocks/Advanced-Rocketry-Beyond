@@ -26,7 +26,7 @@ Liquid Tanks hold **16,000 mB per block** and share fluid in vertical stacks. Br
 
 Supply the Fluid Pump with FE to drain connected source blocks into its 16-bucket buffer. It sends fluid to adjacent tanks or machines that can accept it. Run [fluid pipes](cabling.md) for longer routes. Give different fluids their own networks or lock each network to one fluid.
 
-Reserve oxygen for breathing and for engines that need oxidizer. Use hydrogen for fuels and jetpacks. The terraformer takes nitrogen and oxygen. For other gases, send [collection missions](gas_mining.md) to gas giants. You can also process rocket fuel or send enriched lava to a centrifuge.
+Set aside oxygen for breathing before sending it to engines that need oxidizer. Use a separate tank for jetpack hydrogen. For gases you can't make locally, see [collection missions](gas_mining.md).
 
 Tholin has surface lakes of liquid methane. Pump it into a Chemical Reactor to make methane gas, or feed gas into the reactor to refill a liquid tank. On Rime, brine collects in buried pockets under tilted ice slabs.
 
@@ -41,6 +41,5 @@ One bucket holds 1,000 mB. The [Electrolyzer](electrolyzer.md), [Chemical Reacto
 ### Fluid Pump
 
 <RecipeFor id="adv_rocketry:fluid_pump" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Power and automation](automation.md)

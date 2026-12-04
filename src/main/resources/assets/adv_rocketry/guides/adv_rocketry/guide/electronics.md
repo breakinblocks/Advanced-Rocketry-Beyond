@@ -21,42 +21,11 @@ item_ids:
 
 # Circuits and precision parts
 
-Grow silicon boules, cut them into wafers, and etch circuit plates in the Precision Laser Etcher. Combine the plates with the remaining parts in the Precision Assembler.
+Grow a silicon boule and cut it into wafers for the Precision Laser Etcher. Once you have a basic circuit plate, cut it into Basic Circuits or put it through the Precision Assembler for a Tracking Circuit.
 
-Match the circuit to the equipment you're building. Basic, tracking, and advanced circuits have different uses, and an item I/O board can't stand in for a fluid I/O board. Leave any reusable lens the recipe calls for in the machine's input.
+Check the circuit your equipment calls for before making a batch. Item I/O boards and fluid I/O boards aren't interchangeable. Leave a reusable lens in the machine's input when the recipe calls for one.
 
-Pick the product before starting a batch. Power equipment uses solar cells, while cutting assemblies take saw blades.
-
-## Crafting
-
-### Control Circuit Board
-
-<RecipeFor id="adv_rocketry:control_circuit_board" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Item Io Circuit Board
-
-<RecipeFor id="adv_rocketry:item_io_circuit_board" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Fluid Io Circuit Board
-
-<RecipeFor id="adv_rocketry:fluid_io_circuit_board" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Basic Lens
-
-<RecipeFor id="adv_rocketry:basic_lens" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### User Interface
-
-<RecipeFor id="adv_rocketry:user_interface" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Solar Cell
-
-<RecipeFor id="adv_rocketry:solar_cell" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Carbon Brick
-
-<RecipeFor id="adv_rocketry:carbon_brick" fallbackText="No crafting recipe is enabled for this item on this server." />
-
+Look up the plate's uses in JEI before cutting the whole batch. Some equipment needs the plate intact.
 
 ## Processing Basic Circuit
 
@@ -66,28 +35,8 @@ Pick the product before starting a batch. Power equipment uses solar cells, whil
 
 <MachineRecipes item="adv_rocketry:tracking_circuit" kind="processing" />
 
-## Processing Advanced Circuit
-
-<MachineRecipes item="adv_rocketry:advanced_circuit" kind="processing" />
-
-## Processing Control Circuit Board
-
-<MachineRecipes item="adv_rocketry:control_circuit_board" kind="processing" />
-
-## Processing Item Io Circuit Board
-
-<MachineRecipes item="adv_rocketry:item_io_circuit_board" kind="processing" />
-
-## Processing Fluid Io Circuit Board
-
-<MachineRecipes item="adv_rocketry:fluid_io_circuit_board" kind="processing" />
-
 ## Processing Basic Circuit Plate
 
 <MachineRecipes item="adv_rocketry:basic_circuit_plate" kind="processing" />
-
-## Processing Advanced Circuit Plate
-
-<MachineRecipes item="adv_rocketry:advanced_circuit_plate" kind="processing" />
 
 [Back to Materials and components](materials.md)

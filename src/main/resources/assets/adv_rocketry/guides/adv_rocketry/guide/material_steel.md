@@ -18,49 +18,20 @@ item_ids:
 
 # Steel
 
-Make steel in the Electric Arc Furnace for frames and mechanical parts. The recipes below include the steel fan, gears, and rods.
+Smelt steel in the Electric Arc Furnace for machine frames. Turn some into rods or gears when you're building moving parts.
 
 ## Crafting
-
-### Steel Block
-
-<RecipeFor id="adv_rocketry:steel_block" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Steel Fan
-
-<RecipeFor id="adv_rocketry:steel_fan" fallbackText="No crafting recipe is enabled for this item on this server." />
 
 ### Steel Gear
 
 <RecipeFor id="adv_rocketry:steel_gear" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Steel Ingot
-
-<RecipeFor id="adv_rocketry:steel_ingot" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Steel Nugget
-
-<RecipeFor id="adv_rocketry:steel_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Steel Rod
-
-<RecipeFor id="adv_rocketry:steel_rod" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 ## Processing Steel Ingot
 
 <MachineRecipes item="adv_rocketry:steel_ingot" kind="processing" />
 
-## Processing Steel Plate
-
-<MachineRecipes item="adv_rocketry:steel_plate" kind="processing" />
-
 ## Processing Steel Rod
 
 <MachineRecipes item="adv_rocketry:steel_rod" kind="processing" />
-
-## Processing Steel Sheet
-
-<MachineRecipes item="adv_rocketry:steel_sheet" kind="processing" />
 
 [Back to Materials and components](materials.md)

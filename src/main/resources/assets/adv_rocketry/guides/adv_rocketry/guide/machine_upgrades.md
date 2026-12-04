@@ -33,37 +33,8 @@ Check the projector before replacing a block. Motor and coil upgrades won't work
 
 <RecipeFor id="adv_rocketry:advanced_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Enhanced Motor
-
-<RecipeFor id="adv_rocketry:enhanced_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Elite Motor
-
-<RecipeFor id="adv_rocketry:elite_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Copper Coil
-
-<RecipeFor id="adv_rocketry:block_coilcopper" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Copper Coil
-
-<RecipeFor id="adv_rocketry:copper_coil" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Gold Coil
 
 <RecipeFor id="adv_rocketry:gold_coil" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Aluminum Coil
-
-<RecipeFor id="adv_rocketry:aluminum_coil" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Titanium Coil
-
-<RecipeFor id="adv_rocketry:titanium_coil" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Iridium Coil
-
-<RecipeFor id="adv_rocketry:iridium_coil" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Manufacturing](manufacturing.md)

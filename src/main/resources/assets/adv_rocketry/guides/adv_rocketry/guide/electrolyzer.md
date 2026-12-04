@@ -30,7 +30,7 @@ Use the projector to place the [ports](construction.md) and pipe each gas to its
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Copper Coil, Fluid Output Hatch, and Fluid Input Hatch.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 blocks** in total. The controller is outlined in teal. Find the Fluid Output Hatches in gold before routing each gas to its tank.
 
 ### Example materials
 
@@ -48,7 +48,6 @@ North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 block
 ### Electrolyzer
 
 <RecipeFor id="adv_rocketry:electrolyzer" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 ## Processing recipes
 

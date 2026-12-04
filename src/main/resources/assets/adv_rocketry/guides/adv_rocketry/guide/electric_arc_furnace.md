@@ -63,7 +63,7 @@ Use the projector's bottom layer to check the [ports](construction.md) before bu
   <BoxAnnotation min="0 0 4" max="5 1 5" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Blast Brick</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **90 blocks** in total. The controller is outlined in teal. Gold identifies the Power Input Plug, Copper Coil, Input Hatch, and Output Hatch.
+North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **90 blocks** in total. The controller is outlined in teal. The Copper Coil and hatches have gold outlines.
 
 ### Example materials
 
@@ -82,9 +82,10 @@ North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **90 bloc
 
 <RecipeFor id="adv_rocketry:electric_arc_furnace" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="electric_arc_furnace" kind="processing" />
+<MachineRecipes machine="electric_arc_furnace" item="adv_rocketry:steel_ingot" kind="processing" />
+
+<MachineRecipes machine="electric_arc_furnace" item="adv_rocketry:titanium_aluminide_ingot" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

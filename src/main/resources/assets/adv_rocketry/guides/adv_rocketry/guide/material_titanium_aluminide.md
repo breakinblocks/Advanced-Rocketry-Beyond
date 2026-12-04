@@ -19,40 +19,9 @@ item_ids:
 
 Use titanium aluminide for advanced construction. To seal armor in the Chemical Reactor, first roll the alloy into sheets.
 
-## Crafting
-
-### Titanium Aluminide Block
-
-<RecipeFor id="adv_rocketry:titanium_aluminide_block" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Titanium Aluminide Gear
-
-<RecipeFor id="adv_rocketry:titanium_aluminide_gear" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Titanium Aluminide Ingot
-
-<RecipeFor id="adv_rocketry:titanium_aluminide_ingot" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Titanium Aluminide Nugget
-
-<RecipeFor id="adv_rocketry:titanium_aluminide_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Titanium Aluminide Rod
-
-<RecipeFor id="adv_rocketry:titanium_aluminide_rod" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 ## Processing Titanium Aluminide Ingot
 
 <MachineRecipes item="adv_rocketry:titanium_aluminide_ingot" kind="processing" />
-
-## Processing Titanium Aluminide Plate
-
-<MachineRecipes item="adv_rocketry:titanium_aluminide_plate" kind="processing" />
-
-## Processing Titanium Aluminide Rod
-
-<MachineRecipes item="adv_rocketry:titanium_aluminide_rod" kind="processing" />
 
 ## Processing Titanium Aluminide Sheet
 

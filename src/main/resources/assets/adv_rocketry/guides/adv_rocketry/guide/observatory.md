@@ -83,7 +83,7 @@ Some asteroids only show up while you have the right artifact in the Observatory
   <BoxAnnotation min="1 0 4" max="4 1 5" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Data Bus</BoxAnnotation>
 </GameScene>
 
-North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **73 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Power Input Plug, Data Bus, and Motor.
+North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **73 blocks** in total. The controller is outlined in teal. The gold outlines include the Data Bus and Power Input Plug.
 
 ### Example materials
 
@@ -108,6 +108,5 @@ North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **73 bloc
 ### Asteroid Chip
 
 <RecipeFor id="adv_rocketry:asteroid_chip" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Satellites and research](satellites.md)

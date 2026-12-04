@@ -17,21 +17,6 @@ item_ids:
 
 Mine tin ore and smelt it into ingots. For a recipe that calls for tin dust or plates, process the tin into that form first.
 
-## Crafting
-
-### Tin Block
-
-<RecipeFor id="adv_rocketry:tin_block" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Tin Ingot
-
-<RecipeFor id="adv_rocketry:tin_ingot" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Tin Nugget
-
-<RecipeFor id="adv_rocketry:tin_nugget" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
 ## Processing Tin Dust
 
 <MachineRecipes item="adv_rocketry:tin_dust" kind="processing" />

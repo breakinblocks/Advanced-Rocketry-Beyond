@@ -10,7 +10,7 @@ item_ids:
 
 # Centrifuge
 
-The centrifuge separates fluids into usable products. When you run enriched lava through it, each roll draws from your server's ore list. The percentage beside an ore is its chance on a single roll. Leave room for every possible item and fluid output.
+Run enriched lava through the centrifuge to recover ordinary lava and metal. Each roll draws from your server's ore list, so a batch can finish without the metal you're after. Leave room for both item and fluid outputs. JEI shows the full ore pool under uses for enriched lava.
 
 Use the projector to place each layer, then connect your tanks and storage to the [ports](construction.md).
 
@@ -47,7 +47,7 @@ Use the projector to place each layer, then connect your tanks and storage to th
   <BoxAnnotation min="0 0 2" max="1 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The controller is outlined in teal. Gold identifies the Fluid Output Hatch, Power Input Plug, Fluid Input Hatch, Motor, and Output Hatch.
+North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The controller is outlined in teal. The gold outlines include the item and fluid output hatches. Leave room to empty both.
 
 ### Example materials
 
@@ -68,9 +68,10 @@ North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 bloc
 
 <RecipeFor id="adv_rocketry:centrifuge" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="centrifuge" kind="processing" />
+<MachineRecipes machine="centrifuge" item="minecraft:iron_nugget" kind="processing" />
+
+<MachineRecipes machine="centrifuge" item="minecraft:quartz" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

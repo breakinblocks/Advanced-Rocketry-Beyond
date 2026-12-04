@@ -20,7 +20,7 @@ item_ids:
 
 # Engines and propellants
 
-Match your tanks to your engines. Monopropellant engines burn rocket fuel by default. Bipropellant engines need both fuel and oxidizer. Nuclear engines take their own propellant. Your server can change the fluids each engine accepts and how much fuel they're worth.
+Match the tanks to your engines. Monopropellant engines burn rocket fuel by default. Bipropellant engines need both fuel and oxidizer, and nuclear engines take their own propellant. Look up the engine's uses in JEI to see which fluids your server accepts and what each is worth.
 
 Read the scan and fuel display after changing the rocket. Extra tanks carry more but add mass. Extra engines add thrust and use more fuel. Gravity, destination, and server settings also affect how much you'll need.
 
@@ -34,45 +34,12 @@ Produce gases in the [Electrolyzer](electrolyzer.md) and fuel in the [Chemical R
 
 <RecipeFor id="adv_rocketry:rocket_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Advanced Rocket Motor
-
-<RecipeFor id="adv_rocketry:advanced_rocket_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Bipropellant Rocket Motor
-
-<RecipeFor id="adv_rocketry:bipropellant_rocket_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Advanced Bipropellant Rocket Motor
-
-<RecipeFor id="adv_rocketry:advanced_bipropellant_rocket_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Nuclear Rocket Motor
-
-<RecipeFor id="adv_rocketry:nuclear_rocket_motor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Fuel Tank
 
 <RecipeFor id="adv_rocketry:fuel_tank" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Bipropellant Fuel Tank
-
-<RecipeFor id="adv_rocketry:bipropellant_fuel_tank" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Oxidizer Fuel Tank
-
-<RecipeFor id="adv_rocketry:oxidizer_fuel_tank" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Nuclear Fuel Tank
-
-<RecipeFor id="adv_rocketry:nuclear_fuel_tank" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Fueling Station
 
 <RecipeFor id="adv_rocketry:fueling_station" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
-## Processing Nuclear Core
-
-<MachineRecipes item="adv_rocketry:nuclear_core" kind="processing" />
 
 [Back to Rockets and travel](rockets.md)

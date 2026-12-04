@@ -7,6 +7,6 @@ navigation:
 
 # Satellites and research
 
-Pick the satellite for the job, whether you're collecting research data, beaming power down, or changing a planet's biomes. Keep its programmed chip when you launch the payload.
+Keep the programmed chip when you launch a satellite. You'll use it to collect research data, for example, or link an orbital power supply to a receiver.
 
 <SubPages icons={true} />

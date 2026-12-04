@@ -41,18 +41,6 @@ Fix the gap and the vent rescans within a second. A large opening, such as a mis
 
 <RecipeFor id="adv_rocketry:oxygen_vent" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Carbon Scrubber
-
-<RecipeFor id="adv_rocketry:carbon_scrubber" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Carbon Scrubber Cartridge
-
-<RecipeFor id="adv_rocketry:carbon_scrubber_cartridge" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Airlock Door
-
-<RecipeFor id="adv_rocketry:airlock_door" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Pipe Sealer
 
 <RecipeFor id="adv_rocketry:pipe_sealer" fallbackText="No crafting recipe is enabled for this item on this server." />
@@ -60,10 +48,5 @@ Fix the gap and the vent rescans within a second. A large opening, such as a mis
 ### Seal Detector
 
 <RecipeFor id="adv_rocketry:seal_detector" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-
-## Processing Carbon Scrubber Cartridge
-
-<MachineRecipes item="adv_rocketry:carbon_scrubber_cartridge" kind="processing" />
 
 [Back to Life support](life_support.md)

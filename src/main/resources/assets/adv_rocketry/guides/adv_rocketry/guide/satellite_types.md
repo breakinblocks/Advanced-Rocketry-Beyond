@@ -29,18 +29,6 @@ For asteroid work, use the [Observatory](observatory.md) and [Astrobody Data Pro
 
 <RecipeFor id="adv_rocketry:satellite_terminal" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-### Optical Sensor
-
-<RecipeFor id="adv_rocketry:optical_sensor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Composition Sensor
-
-<RecipeFor id="adv_rocketry:composition_sensor" fallbackText="No crafting recipe is enabled for this item on this server." />
-
-### Mass Detector
-
-<RecipeFor id="adv_rocketry:mass_detector" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 ### Ore Mapper
 
 <RecipeFor id="adv_rocketry:ore_mapper" fallbackText="No crafting recipe is enabled for this item on this server." />
@@ -48,6 +36,5 @@ For asteroid work, use the [Observatory](observatory.md) and [Astrobody Data Pro
 ### Ore Scanner
 
 <RecipeFor id="adv_rocketry:ore_scanner" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Satellites and research](satellites.md)

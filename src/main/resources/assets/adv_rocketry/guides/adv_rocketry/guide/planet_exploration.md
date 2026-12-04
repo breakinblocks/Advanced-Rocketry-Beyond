@@ -28,7 +28,7 @@ item_ids:
 
 # Planet surfaces and resources
 
-Check the air before you leave the rocket. Temperature, gravity, and biomes vary by planet. The planet's world definition and settings also determine which ores, craters, volcanoes, and geodes you'll find.
+Check the air before you leave the rocket. Temperature and gravity vary by planet, and the world's settings determine which landforms and ore deposits you'll find.
 
 On Luna, look for turf and basalt. Crystal chasms and ocean spires have their own materials. In alien forests, gather Lightwood saplings for tall, branching trees with glowing planks. Stormland has charred trunks and electric mushrooms.
 
@@ -45,7 +45,6 @@ See [Biome fieldcraft](biome_fieldcraft.md) for plant cultivation, harvested mat
 ### Alien Planks
 
 <RecipeFor id="adv_rocketry:alien_planks" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 ## Processing Alien Planks
 

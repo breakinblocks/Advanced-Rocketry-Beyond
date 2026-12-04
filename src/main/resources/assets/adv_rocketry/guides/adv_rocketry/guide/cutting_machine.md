@@ -27,7 +27,7 @@ Use the projector to line up the saw assembly and [ports](construction.md).
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Power Input Plug</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 blocks** in total. The controller is outlined in teal. Gold identifies the Input Hatch, Output Hatch, Motor, and Power Input Plug.
+North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 blocks** in total. The controller is outlined in teal. The gold outlines show where the motor and item hatches sit beside the saw.
 
 ### Example materials
 
@@ -46,9 +46,10 @@ North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 block
 
 <RecipeFor id="adv_rocketry:cutting_machine" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-
 ## Processing recipes
 
-<MachineRecipes machine="cutting_machine" kind="processing" />
+<MachineRecipes machine="cutting_machine" item="adv_rocketry:silicon_wafer" kind="processing" />
+
+<MachineRecipes machine="cutting_machine" item="adv_rocketry:alien_planks" kind="processing" />
 
 [Back to Manufacturing](manufacturing.md)

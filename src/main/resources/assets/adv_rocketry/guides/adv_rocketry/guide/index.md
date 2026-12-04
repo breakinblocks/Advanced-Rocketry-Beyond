@@ -13,8 +13,10 @@ Craft this guide with **a book, iron ingot, copper ingot, and redstone** in any 
 
 Start with [Your first spaceflight](first_steps.md). Machine pages include rotatable construction examples and current recipes. Hover over an outline to identify the part. The [Holographic Projector](construction.md) shows the build layer by layer, including any air gaps to leave open, allowed substitutions, and extensions.
 
-The recipe panels use your server's active recipes. **1,000 mB = one bucket**. Bucket pictures identify the fluid. Read the mB amount for how much to supply. Times and power costs are base values before upgrades and server changes.
+Guide examples use your server's active recipes. **1,000 mB = one bucket**. A bucket picture identifies the fluid. Read the mB amount for the quantity, and remember that upgrades can change the base times and power costs. If you have JEI, look up an item's recipes to make it or its uses to see where it goes.
 
-Browse [Manufacturing](manufacturing.md), [Power and automation](automation.md), [Life support](life_support.md), [Rockets](rockets.md), [Stations](stations.md), [Satellites](satellites.md), [Worlds](worlds.md), and [Materials](materials.md).
+- **Set up a workshop** with [Manufacturing](manufacturing.md), [Power and automation](automation.md), and [Materials](materials.md).
+- **Prepare for launch** with [Life support](life_support.md) and [Rockets](rockets.md).
+- **Work beyond Earth** with [Stations](stations.md), [Satellites](satellites.md), and [Worlds](worlds.md).
 
 <SubPages icons={true} />

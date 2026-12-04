@@ -112,7 +112,7 @@ Feed items and FE to the sending railgun, and leave space at the receiver. If a 
   <BoxAnnotation min="3 0 8" max="6 1 9" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Prismarine Slab</BoxAnnotation>
 </GameScene>
 
-North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 blocks** in total. The controller is outlined in teal. Gold identifies the Copper Coil, Input Hatch, Output Hatch, Motor, and Power Input Plug.
+North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 blocks** in total. The controller is outlined in teal. The Copper Coil and Power Input Plug are outlined in gold.
 
 ### Example materials
 
@@ -135,6 +135,5 @@ North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 bl
 ### Railgun
 
 <RecipeFor id="adv_rocketry:railgun" fallbackText="No crafting recipe is enabled for this item on this server." />
-
 
 [Back to Space stations](stations.md)
