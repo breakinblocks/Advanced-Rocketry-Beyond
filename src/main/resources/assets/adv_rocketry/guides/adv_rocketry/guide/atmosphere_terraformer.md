@@ -10,11 +10,11 @@ item_ids:
 
 # Atmosphere Terraformer
 
-Complete the twelve-layer frame and link a biome-changing satellite. Supply nitrogen and oxygen through fluid inputs.
+Build the twelve-layer frame on the planet you want to change. Put the linked Biome Changer Remote in the controller while its biome-changing satellite orbits that planet. Pipe nitrogen and oxygen into the fluid inputs.
 
-The default process uses **1,000 FE/t** over an **18,000-tick cycle**. Servers can change duration and fluid use. Inspect status for missing gases, satellite links or frame parts.
+At the default settings a cycle takes **18,000 ticks** at **1,000 FE/t**. Your server can change the cycle time and gas consumption. Check the controller's status if you're missing gas, a satellite link or part of the frame.
 
-Keep a suit on and check the Atmosphere Analyzer as pressure changes. Terraforming retains the original pressure classification for ore-generation rules.
+Keep your suit on and use the Atmosphere Analyzer to watch the pressure change. Ore generation still uses the planet's original pressure classification.
 
 ## Build example
 
@@ -291,7 +291,7 @@ Keep a suit on and check the Atmosphere Analyzer as pressure changes. Terraformi
   <BoxAnnotation min="9 0 15" max="10 1 16" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Concrete</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **17 × 12 × 17 blocks** (width × height × depth), containing **840 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **17 × 12 × 17 blocks** (width × height × depth), **840 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug and Fluid Input Hatch.
 
 ### Example materials
 
@@ -304,8 +304,6 @@ This north-facing example is **17 × 12 × 17 blocks** (width × height × depth
 | Concrete | 335 |
 | Fuel Tank | 72 |
 | Oxygen Vent | 8 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

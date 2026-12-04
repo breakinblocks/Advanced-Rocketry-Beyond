@@ -10,9 +10,9 @@ item_ids:
 
 # Electric Arc Furnace
 
-Smelts and alloys materials in a blast-brick enclosure. Keep its interior hollow and install the shown coils and power inputs. Flexible bottom positions accept hatches; this example has two inputs and one output for alloy production.
+Build the blast-brick enclosure around a hollow interior, then install the coils and power inputs shown. The furnace smelts ores and makes alloys. Fit hatches in the flexible bottom positions. The example uses two inputs and one output for alloys.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector's bottom layer to check the [ports](construction.md) before building the walls.
 
 ## Build example
 
@@ -63,7 +63,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 4" max="5 1 5" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Blast Brick</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **5 × 5 × 5 blocks** (width × height × depth), containing **90 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **5 × 5 × 5 blocks** (width × height × depth), **90 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Copper Coil, Input Hatch and Output Hatch.
 
 ### Example materials
 
@@ -75,8 +75,6 @@ This north-facing example is **5 × 5 × 5 blocks** (width × height × depth), 
 | Input Hatch | 2 |
 | Output Hatch | 1 |
 | Electric Arc Furnace | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

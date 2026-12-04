@@ -10,11 +10,11 @@ item_ids:
 
 # Warp travel and discovery
 
-Place the controller on a station near a formed Warp Core. Supply FE and dilithium, select a reachable destination and check the displayed requirements.
+Put dilithium in the formed Warp Core's Input Hatch and power the Warp Controller on the same station. Choose a reachable destination and check the fuel shown. The controller needs 1,000 FE to start the jump.
 
-The station remains in transit for a fuel-based travel time. Wait for arrival before using destination-specific services. Unlink a space elevator before attempting to warp an anchored station.
+Transit time depends on the fuel cost. Wait until the station arrives to use services that need the destination's orbit. If a space elevator has anchored the station, unlink it before starting the jump.
 
-Destinations are visible by default. If discovery is required, research planets using distance, mass and composition data or import a programmed Planet ID Chip. Discoveries persist on the station; search odds are configurable.
+By default you can see destinations without researching them. If your server requires discovery, use distance, mass and composition data to search for planets or import a programmed Planet ID Chip. The station keeps its discoveries. Your server sets the search odds.
 
 Keep life support powered during travel.
 

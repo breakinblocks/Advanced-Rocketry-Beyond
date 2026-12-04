@@ -7,6 +7,6 @@ navigation:
 
 # Life support
 
-Prepare a complete suit and oxygen supply before entering a hostile atmosphere. Build and test a sealed habitat before removing your suit.
+Take a complete suit and a supply of oxygen into hostile atmospheres. When you've built a sealed habitat, check the air inside before taking off the suit.
 
 <SubPages icons={true} />

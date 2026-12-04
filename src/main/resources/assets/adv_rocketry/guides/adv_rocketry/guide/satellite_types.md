@@ -15,11 +15,11 @@ item_ids:
 
 # Satellite types and terminals
 
-Controller components determine the job. Optical sensors provide distance data, composition sensors provide composition data, and mass detectors provide mass data. Add adequate power and storage.
+Choose an optical sensor for distance data, a composition sensor for composition data or a mass detector for mass data. Give the satellite power to collect the data and storage to hold it.
 
-Insert a programmed chip in a Satellite Terminal. The terminal and satellite must share a planetary system. Transfer data into portable Item Data Storage units for research.
+Put its programmed chip in a Satellite Terminal in the same planetary system. Transfer the results to portable Item Data Storage units to take them to a research machine.
 
-Ore Mapper satellites support the handheld Ore Scanner. Program the matching identifier and use the scanner to inspect nearby ore density. It helps prospect; it does not mine or deliver ore.
+Pair a handheld Ore Scanner with an Ore Mapper satellite by programming the matching identifier. The scanner shows nearby ore density. You'll still need to mine what you find.
 
 For asteroid work, use the [Observatory](observatory.md) and [Astrobody Data Processor](astrobody_data_processor.md).
 

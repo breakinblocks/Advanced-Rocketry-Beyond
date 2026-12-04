@@ -10,11 +10,11 @@ item_ids:
 
 # Orbital Laser
 
-Build this on a station and keep the shown shaft and air spaces clear. It mines the planet below and delivers products to output hatches.
+Build the laser on a station and leave the shaft and marked air spaces clear. It sends what it mines from the planet below to its output hatches.
 
-The default cost is **10,000 FE per operation**. Void-drill mode uses a configured ore table with cobblestone fallback. Terrain mode excavates an actual **3×3 shaft** and collects the drops.
+Each operation costs **10,000 FE** by default. In void-drill mode the laser draws from the configured ore table and falls back to cobblestone. In terrain mode it digs a **3×3 shaft** on the planet and collects the drops.
 
-Choose valid coordinates and keep storage clear. Servers can exclude planets and change output tables or cost. Terrain mode changes the world below, so choose the target deliberately.
+Check the coordinates before starting a terrain job. You'll leave a shaft there. Give the output hatches room and check your server's settings if a planet is off limits or the cost or output differs.
 
 ## Build example
 
@@ -91,7 +91,7 @@ Choose valid coordinates and keep storage clear. Servers can exclude planets and
   <BoxAnnotation min="1 0 8" max="4 1 9" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Vacuum Laser</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **11 × 3 × 9 blocks** (width × height × depth), containing **122 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **11 × 3 × 9 blocks** (width × height × depth), **122 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug and Output Hatch.
 
 ### Example materials
 
@@ -104,8 +104,6 @@ This north-facing example is **11 × 3 × 9 blocks** (width × height × depth),
 | Lens Block | 14 |
 | Orbital Laser | 1 |
 | Vacuum Laser | 48 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

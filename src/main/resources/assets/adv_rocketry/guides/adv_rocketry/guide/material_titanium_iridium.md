@@ -17,9 +17,7 @@ item_ids:
 
 # Titanium Iridium
 
-This alloy feeds advanced components and structural recipes.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Make titanium-iridium alloy for advanced machine parts and structures. Check whether your recipe takes an ingot, a rod, a gear or a sheet before processing the batch.
 
 ## Crafting
 

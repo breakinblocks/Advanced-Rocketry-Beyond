@@ -10,9 +10,9 @@ item_ids:
 
 # Astrobody Data Processor
 
-Insert a programmed Asteroid Chip and supply FE plus composition, distance and mass data through the buses.
+Put a programmed Asteroid Chip in the Input Hatch and supply the processor with FE. Load the Data Buses with composition, distance and mass data, then turn on the research channels you want to use.
 
-Follow the menu's requirements and progress. Excess data of one type does not replace a missing type. Retrieve the researched chip from the output and install it in the [mining rocket](asteroid_mining.md).
+Check the menu to see which channel still needs data. Extra mass data won't fill a missing distance or composition requirement. Take the researched chip from the output and fit it in your [mining rocket](asteroid_mining.md).
 
 ## Build example
 
@@ -29,7 +29,7 @@ Follow the menu's requirements and progress. Excess data of one type does not re
   <BoxAnnotation min="0 0 1" max="3 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Data Bus</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), containing **12 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Input Hatch, Output Hatch and Data Bus.
 
 ### Example materials
 
@@ -41,8 +41,6 @@ This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), 
 | Output Hatch | 1 |
 | Data Bus | 3 |
 | Prismarine Slab | 5 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

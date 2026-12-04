@@ -11,9 +11,7 @@ item_ids:
 
 # Gold
 
-Gold plates and dust feed specialized recipes and components.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Check which form of gold your component needs. These recipes make gold plates and dust.
 
 ## Processing Gold Dust
 

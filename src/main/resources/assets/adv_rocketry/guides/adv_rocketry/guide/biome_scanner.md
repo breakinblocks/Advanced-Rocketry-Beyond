@@ -10,9 +10,9 @@ item_ids:
 
 # Biome Scanner
 
-Build this on a station above its motor, dish and redstone-block base. Keep the shaft unobstructed.
+Build the scanner on a station. Place it over the motor, dish and redstone-block base, and leave the shaft clear.
 
-It reads the biome catalog of the planet below. Use the results for exploration and biome-changing plans; it is not a substitute for a surface ore scan.
+Use the scanner to see which biomes the planet below has before exploring or changing a biome. To prospect for ore, you'll need a surface ore scan.
 
 ## Build example
 
@@ -37,7 +37,7 @@ It reads the biome catalog of the planet below. Use the results for exploration 
   <BoxAnnotation min="2 1 3" max="3 2 4" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Structure Tower</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **5 × 4 × 5 blocks** (width × height × depth), containing **24 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **5 × 4 × 5 blocks** (width × height × depth), **24 blocks** in total. The teal outline marks the controller. Gold marks Motor.
 
 ### Example materials
 
@@ -49,8 +49,6 @@ This north-facing example is **5 × 4 × 5 blocks** (width × height × depth), 
 | Machine Structure | 1 |
 | Structure Tower | 4 |
 | Redstone Block | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

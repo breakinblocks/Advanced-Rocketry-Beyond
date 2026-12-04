@@ -10,9 +10,9 @@ item_ids:
 
 # Railgun cargo transport
 
-Build both eleven-layer frames and pair them with a Linker. Railguns transfer item stacks within the same planetary system.
+Build an eleven-layer railgun at each end of the route and pair them with a Linker. Both ends must be in the same planetary system to send item stacks.
 
-Supply sending items and FE, and leave receiver capacity. Check minimum stack size and redstone mode: small stacks or unmet conditions wait instead of launching. Keep endpoints loaded and connect local conduits to their hatches.
+Feed items and FE to the sending railgun, and leave space at the receiver. If a stack won't launch, check the minimum stack size and redstone setting. Connect the local conduits to the hatches and keep both ends loaded.
 
 ## Build example
 
@@ -112,7 +112,7 @@ Supply sending items and FE, and leave receiver capacity. Check minimum stack si
   <BoxAnnotation min="3 0 8" max="6 1 9" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Prismarine Slab</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **9 × 11 × 9 blocks** (width × height × depth), containing **123 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **9 × 11 × 9 blocks** (width × height × depth), **123 blocks** in total. The teal outline marks the controller. Gold marks Copper Coil, Input Hatch, Output Hatch, Motor and Power Input Plug.
 
 ### Example materials
 
@@ -129,8 +129,6 @@ This north-facing example is **9 × 11 × 9 blocks** (width × height × depth),
 | Steel Block | 8 |
 | Titanium Block | 5 |
 | Prismarine Slab | 26 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

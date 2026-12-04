@@ -14,9 +14,9 @@ item_ids:
 
 # Station controls
 
-The Gravity Controller adjusts local station gravity toward a target. Test small changes safely. The Altitude Controller sets orbital distance, and the Orientation Controller sets rotation targets per axis. Orientation changes the view of space; anchored stations pause rotation.
+Set a target on the Gravity Controller to change local station gravity gradually. Try a small adjustment first. Use the Altitude Controller for orbital distance and the Orientation Controller for rotation on each axis. Rotation changes the view outside and pauses while the station is anchored.
 
-Planet Selectors browse the star system and select a warp destination. The holographic selector also offers scale and redstone controls. Target selection still needs working [warp infrastructure](warp_travel.md).
+Use a Planet Selector to browse the star system and choose a warp destination. The holographic selector also lets you change the scale and set redstone controls. To take the station there, you'll need working [warp infrastructure](warp_travel.md).
 
 Stop rotation and set a safe altitude and tilt before linking a [Space Elevator](space_elevator.md).
 

@@ -12,11 +12,11 @@ item_ids:
 
 # Solar power
 
-Standalone Solar Panels generate power according to stellar distance and atmosphere. Output can differ between planets.
+A standalone Solar Panel's output depends on the local atmosphere and the planet's distance from its star. The same panel can give a different reading on another planet.
 
-A Solar Array has a controller with a Power Output Plug on either side and rows of **three Solar Array Panels** behind it. The example has three rows; extend the strip to **21 panel rows**, making **22 blocks overall** including the controller row. Solar Array Panels are different from standalone Solar Panels.
+Build the Solar Array with a Power Output Plug on each side of its controller. Behind it, add rows of **three Solar Array Panels**. The example shows three rows. You can extend it to **21 panel rows**, or **22 blocks overall** including the controller row. The rows take Solar Array Panels. Standalone Solar Panels won't fit.
 
-Connect consumers to the output plugs, keep panels exposed to the sky, and check the controller if generation is low.
+Run power from the output plugs to your machines. If generation is low, check the controller and make sure the panels have a clear view of the sky.
 
 ## Build example
 
@@ -31,7 +31,7 @@ Connect consumers to the output plugs, keep panels exposed to the sky, and check
   <BoxAnnotation min="0 0 3" max="3 1 4" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Solar Array Panel</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 1 × 4 blocks** (width × height × depth), containing **12 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 1 × 4 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Power Output Plug.
 
 ### Example materials
 
@@ -40,8 +40,6 @@ This north-facing example is **3 × 1 × 4 blocks** (width × height × depth), 
 | Power Output Plug | 2 |
 | Solar Array | 1 |
 | Solar Array Panel | 9 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

@@ -10,9 +10,9 @@ item_ids:
 
 # Precision Laser Etcher
 
-Etches circuit plates using the vacuum laser. Keep the interior air spaces clear. Supply any reusable lens requested by the recipe: “not consumed” does not mean optional.
+The vacuum laser etches circuit plates. Leave the interior air spaces open. If a recipe shows a reusable lens, put it in the input. You'll get it back after etching.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Check the laser's position and the [ports](construction.md) one layer at a time with the projector.
 
 ## Build example
 
@@ -38,7 +38,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Machine Structure</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 3 × 3 blocks** (width × height × depth), containing **22 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **22 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Power Input Plug, Motor and Output Hatch.
 
 ### Example materials
 
@@ -53,8 +53,6 @@ This north-facing example is **3 × 3 × 3 blocks** (width × height × depth), 
 | Structure Tower | 2 |
 | Vacuum Laser | 1 |
 | Prismarine Slab | 7 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

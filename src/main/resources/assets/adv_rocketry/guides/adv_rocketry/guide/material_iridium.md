@@ -16,9 +16,7 @@ item_ids:
 
 # Iridium
 
-Iridium feeds advanced coils, pressure tanks and alloys. Ordinary ore generation is disabled by default; consult your server’s active resource routes.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+You'll need iridium for advanced coils, pressure tanks and alloys. Ordinary iridium ore doesn't generate by default. Check which sources your server offers before going mining.
 
 ## Crafting
 

@@ -10,9 +10,9 @@ item_ids:
 
 # Area Gravity Controller
 
-Place the controller above its power input and cross-shaped advanced-structure frame. Supply FE and choose the pull direction and strength.
+Build a cross of Advanced Machine Structures around the Power Input Plug. Place the controller on the plug, supply FE and set the direction and strength of the pull.
 
-It affects nearby entities rather than the whole station. Test with a clear landing area, especially when pulling sideways or upward.
+The pull affects entities near the controller. Clear a landing area before testing a sideways or upward pull.
 
 ## Build example
 
@@ -27,7 +27,7 @@ It affects nearby entities rather than the whole station. Test with a clear land
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Advanced Machine Structure</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 2 × 3 blocks** (width × height × depth), containing **6 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 2 × 3 blocks** (width × height × depth), **6 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug.
 
 ### Example materials
 
@@ -36,8 +36,6 @@ This north-facing example is **3 × 2 × 3 blocks** (width × height × depth), 
 | Area Gravity Controller | 1 |
 | Advanced Machine Structure | 4 |
 | Power Input Plug | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

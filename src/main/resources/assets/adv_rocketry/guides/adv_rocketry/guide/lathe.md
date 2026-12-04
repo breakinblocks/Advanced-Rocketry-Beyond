@@ -10,9 +10,9 @@ item_ids:
 
 # Lathe
 
-Turns metal ingots into rods and shaped components. Supply its item input and keep the output clear. Rods feed motors, tools and advanced parts.
+Feed metal ingots into the lathe's item input and leave space for the rods and shaped components in its output. You'll use the rods in motors, tools and advanced parts.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Check the [ports](construction.md) with the projector as you place the lathe's layers.
 
 ## Build example
 
@@ -27,7 +27,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 0" max="1 1 1" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Output Hatch</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **4 × 2 × 1 blocks** (width × height × depth), containing **7 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **4 × 2 × 1 blocks** (width × height × depth), **7 blocks** in total. The teal outline marks the controller. Gold marks Motor, Input Hatch, Power Input Plug and Output Hatch.
 
 ### Example materials
 
@@ -39,8 +39,6 @@ This north-facing example is **4 × 2 × 1 blocks** (width × height × depth), 
 | Motor | 1 |
 | Machine Structure | 2 |
 | Lathe | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

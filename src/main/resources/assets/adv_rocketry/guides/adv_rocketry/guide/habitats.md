@@ -15,19 +15,19 @@ item_ids:
 
 # Sealed habitats
 
-Enclose the room with sealing walls, floor and ceiling. Supply an Oxygen Vent inside with oxygen and FE. Wait for its status to confirm breathable air before removing your suit.
+Seal the walls, floor and ceiling, then supply an Oxygen Vent inside with oxygen and FE. Keep your suit on until the vent confirms the room has breathable air.
 
-Use the Seal Detector on suspect blocks. Open doors and gaps can break the seal; use Airlock Doors for entrances. The vent's allowed room size is configurable.
+Check suspect blocks with the Seal Detector. A gap or an open door can break the seal. Fit Airlock Doors at entrances and check the server's room-size limit if the vent still can't seal the room.
 
-A Carbon Scrubber beside the vent uses cartridges to reduce oxygen consumption at increased power cost. Cartridge wear can be changed by the server.
+Put a Carbon Scrubber and cartridges beside the vent if oxygen is running low. The scrubber reduces oxygen use but draws more power. Your server sets how quickly the cartridges wear out.
 
-Place **four Pipe Sealers around a one-block opening**. The center may contain an energy cable, fluid pipe or item conduit. Removing part of the frame breaks this virtual seal.
+Place **four Pipe Sealers around a one-block opening**. An energy cable, fluid pipe or item conduit can pass through the middle. Removing any part of the frame breaks the seal.
 
 Confirm air with the [Atmosphere Analyzer](atmospheres.md). Keep backup oxygen before opening walls or changing pipe routes.
 
 ## Finding a leak
 
-A vent that stays idle with a room volume of 0 has found a way out. It traces the air back to the gap it escaped through:
+If the vent stays idle and shows a room volume of 0, the room has a leak. Here's how to find the gap.
 
 - **Look at the vent.** Jade shows the leak's coordinates under the room volume.
 - **Hold a Seal Detector or an Atmosphere Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.

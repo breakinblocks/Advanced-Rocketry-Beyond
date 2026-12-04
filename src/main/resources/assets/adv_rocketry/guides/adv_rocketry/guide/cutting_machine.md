@@ -10,9 +10,9 @@ item_ids:
 
 # Cutting Machine
 
-Cuts silicon boules into wafers and processes wood. The saw blade assembly belongs in the structure. Any separate reusable ingredient still has to be present. The server may disable vanilla wood recipes.
+Use the Cutting Machine to slice silicon boules into wafers or cut wood. Build the saw blade assembly into the frame. If the recipe lists a separate reusable ingredient, put that in the input too. Your server may disable vanilla wood recipes.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to line up the saw assembly and [ports](construction.md).
 
 ## Build example
 
@@ -27,7 +27,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Power Input Plug</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 1 × 2 blocks** (width × height × depth), containing **6 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 1 × 2 blocks** (width × height × depth), **6 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Output Hatch, Motor and Power Input Plug.
 
 ### Example materials
 
@@ -39,8 +39,6 @@ This north-facing example is **3 × 1 × 2 blocks** (width × height × depth), 
 | Motor | 1 |
 | Cutting Machine | 1 |
 | Saw Blade Assembly | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

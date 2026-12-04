@@ -12,13 +12,13 @@ item_ids:
 
 # Tools and linking
 
-Use the Linker on a source and its compatible partner. Read the status message: systems have different range and planetary restrictions. Sneak-use supported endpoints to unlink.
+Use the Linker on the source first, then its compatible partner. If they won't link, read the status message. Some links have a range limit or require both ends in the same planetary system. Sneak-use a supported endpoint to unlink it.
 
 The Jackhammer quickly mines pickaxe and shovel blocks, including obsidian, dirt, and gravel. It has diamond-tier harvest strength, accepts pickaxe enchantments, and never wears out.
 
-The Basic Laser Gun holds a beam up to **50 blocks**. Keep it on one block through the charge to harvest it. Entities in front can be struck; choose a clear line of sight.
+Hold the Basic Laser Gun's beam on the same block until it finishes charging to harvest that block. The beam reaches **50 blocks** and can hit entities in its path, so check what's in front of you.
 
-Use the projector for structures and the Atmosphere Analyzer for environmental checks.
+Use the Holographic Projector to lay out structures and the Atmosphere Analyzer to check the air around you.
 
 ## Crafting
 

@@ -7,6 +7,6 @@ navigation:
 
 # Planets and equipment
 
-Explore for ores, gases and new biomes. Planet conditions depend on your world and server settings.
+Check the air and gravity before you head out for ores, gases or unfamiliar biomes. What you'll find depends on the planet and your server's world settings.
 
 <SubPages icons={true} />

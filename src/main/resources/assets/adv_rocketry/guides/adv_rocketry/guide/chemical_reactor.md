@@ -10,11 +10,11 @@ item_ids:
 
 # Chemical Reactor
 
-Combines items and fluids into fuels, chemicals and advanced materials. Supply different fluids through separate inputs and clear every output. It also applies Airtight Seal to ordinary armor; see [Armor sealing](armor_sealing.md).
+Feed each fluid through its own input and leave room in every output. The reactor combines items and fluids into fuels, chemicals and advanced materials. It can also seal ordinary armor with **Airtight Seal**. See [Armor sealing](armor_sealing.md).
 
-Pump liquid methane from Tholin into a Fluid Input Hatch to vaporize it. Feeding methane gas into an empty reactor instead condenses it for liquid storage. Each batch transfers 1,000 mB to a Fluid Output Hatch. Keep the input and output tanks separate when piping the reactor.
+Pump liquid methane from Tholin into a Fluid Input Hatch to make methane gas. To condense the gas for storage, start with an empty reactor and feed it methane gas. Either recipe sends 1,000 mB per batch to a Fluid Output Hatch. Keep the input tank separate from the output tank.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to check which [ports](construction.md) go in each layer.
 
 ## Build example
 
@@ -33,7 +33,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Output Hatch</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), containing **10 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **10 blocks** in total. The teal outline marks the controller. Gold marks Fluid Input Hatch, Input Hatch, Power Input Plug, Motor, Fluid Output Hatch and Output Hatch.
 
 ### Example materials
 
@@ -46,8 +46,6 @@ This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), 
 | Output Hatch | 1 |
 | Motor | 1 |
 | Chemical Reactor | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

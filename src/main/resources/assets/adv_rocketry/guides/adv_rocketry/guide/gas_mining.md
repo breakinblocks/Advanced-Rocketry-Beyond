@@ -11,13 +11,13 @@ item_ids:
 
 # Gas collection missions
 
-At a station orbiting a gas giant, build an uncrewed rocket with Gas Intakes and fluid cargo hatches. Packed intakes contribute their collection rating.
+Build an uncrewed rocket on a station orbiting a gas giant. Give it Gas Intakes and fluid cargo hatches. Each intake counts toward the collection rate once it's packed into the rocket.
 
-Use the Atmosphere Analyzer on the rocket to cycle the giant's gases. Launch with the intended gas selected. The timed mission fills the hatches and returns without propellant use for the gas mission.
+Use the Atmosphere Analyzer on the rocket until it shows the gas you want. Launch the rocket to collect that gas in its hatches. The mission takes time but doesn't use propellant.
 
-The Deployable Rocket Assembler scans a horizontal tower frame and launches intake rockets sideways from the station. Resolve its scan errors before assembly.
+For a sideways launch from the station, use a Deployable Rocket Assembler with a horizontal tower frame. Run its scan and fix any errors before assembly.
 
-Unload into dedicated tanks or locked networks before changing gas selection.
+Drain the returning cargo into dedicated tanks or locked pipe networks before selecting a different gas.
 
 ## Crafting
 

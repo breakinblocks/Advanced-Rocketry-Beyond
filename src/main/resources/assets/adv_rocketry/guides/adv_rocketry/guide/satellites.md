@@ -7,6 +7,6 @@ navigation:
 
 # Satellites and research
 
-Satellites supply research data, orbital power and planet services. Keep the programmed chip before deploying a payload.
+Pick the satellite for the job, whether you're collecting research data, beaming power down or changing a planet's biomes. Keep its programmed chip when you launch the payload.
 
 <SubPages icons={true} />

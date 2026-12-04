@@ -17,25 +17,25 @@ item_ids:
 
 # Build and deploy satellites
 
-Place a Power Input Plug below the builder. Insert the chosen satellite controller component, compatible power, battery and data modules, and a blank Satellite ID Chip.
+Place a Power Input Plug below the builder. Choose the controller for the satellite you want, then insert its compatible power, battery and data modules along with a blank Satellite ID Chip.
 
-Assembly takes **100 powered ticks at 10 FE/t**. The chassis retains its modules. Basic and advanced batteries add **10,000 FE** and **40,000 FE** storage respectively, in addition to base capacity.
+Assembly takes **100 powered ticks at 10 FE/t**. The modules stay in the chassis. A basic battery adds **10,000 FE** to its base storage. An advanced one adds **40,000 FE**.
 
-Basic satellite panels generate **32 energy/tick** and large panels generate **160 energy/tick**. A power satellite uses 1 energy/tick for upkeep. Its six module slots share space between generation and storage.
+A basic satellite panel generates **32 energy/tick** and a large one generates **160 energy/tick**. A power satellite uses 1 energy/tick for upkeep. Panels and storage share its six module slots.
 
 ## Horizon modules
 
-Horizon is the most expensive satellite module tier. Assemble a Microwave Transmitter with up to six Horizon modules and a blank chip. Do not mix Horizon and solar modules. Horizon satellites produce **no energy** and need no power module to assemble.
+Horizon modules are the most expensive tier. Assemble a Microwave Transmitter with a blank chip and up to six Horizon modules. Leave solar modules out of that build. A Horizon satellite produces **no energy** and doesn't need a power module for assembly.
 
-Deploy the satellite above a planet in a black-hole system. Insert its linked chip into a Black-Hole Generator on that planet, or on a station orbiting that planet. Each Horizon module adds **15%** to the generator's output: one module gives **575 FE/t**, and six give **950 FE/t**, at the default generator settings. The generator still needs its complete frame and item fuel.
+Deploy it above a planet in a black-hole system. Put its linked chip in a Black-Hole Generator on that planet or on a station orbiting it. Each Horizon module raises output by **15%**. At default settings one module gives **575 FE/t** and six give **950 FE/t**. The generator still burns items and needs its complete frame.
 
-One satellite links to one generator at a time. Copied chips do not multiply its effect. Remove the chip or break the old generator to move the link. Recovering the satellite disables the bonus; normal-star systems and mismatched orbits also disable it.
+One satellite can boost one generator at a time, even if you copy its chip. Remove the chip or break the old generator before linking a new one. The bonus stops if you recover the satellite, move to a normal-star system or leave the satellite's orbit.
 
 <RecipeFor id="adv_rocketry:horizon_satellite_module" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-Keep the programmed chip. Put the completed Satellite in a rocket's Satellite Hatch and launch it. Deployed data satellites collect over time; power and storage constrain operation.
+Keep the programmed chip and put the finished Satellite in a rocket's Satellite Hatch for launch. Once deployed, data satellites collect data over time while they have power and room to store it.
 
-The builder also copies programmed satellite, station, planet and ore-scanner identifiers onto matching blank items. Keep backups. Continue with [satellite types](satellite_types.md), [microwave power](microwave_receiver.md) or [biome changes](biome_changing.md).
+To make a backup, put a programmed satellite, station, planet or ore-scanner identifier in the builder with a matching blank. See [satellite types](satellite_types.md), [microwave power](microwave_receiver.md) and [biome changes](biome_changing.md) for uses of the linked chips.
 
 ## Build example
 
@@ -46,7 +46,7 @@ The builder also copies programmed satellite, station, planet and ore-scanner id
   <BoxAnnotation min="0 0 0" max="1 1 1" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Power Input Plug</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **1 × 2 × 1 blocks** (width × height × depth), containing **2 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **1 × 2 × 1 blocks** (width × height × depth), **2 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug.
 
 ### Example materials
 
@@ -54,8 +54,6 @@ This north-facing example is **1 × 2 × 1 blocks** (width × height × depth), 
 | --- | --- |
 | Power Input Plug | 1 |
 | Satellite Builder | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

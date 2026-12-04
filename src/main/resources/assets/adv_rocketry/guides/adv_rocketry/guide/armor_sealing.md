@@ -8,11 +8,11 @@ navigation:
 
 # Armor sealing
 
-The Chemical Reactor applies **Airtight Seal** to ordinary armor using a Pipe Sealer and titanium-aluminide sheets. Chest armor also needs an iridium pressure tank.
+Put ordinary armor in the Chemical Reactor with a Pipe Sealer and titanium-aluminide sheets to apply **Airtight Seal**. If you're sealing chest armor, add an iridium pressure tank.
 
-Existing armor components are preserved. Wear a full sealed set. Sealed chest armor stores a configurable oxygen buffer and refills on an Oxygen Charger. These recipes require the server's oxygen mechanics to be enabled.
+The reactor keeps the components already on your armor. Wear a full sealed set and refill the chestpiece at an Oxygen Charger. The server sets how much oxygen it can hold and must have oxygen mechanics enabled for these recipes to work.
 
-The list below is generated for the armor available in your game, including compatible modded armor.
+The recipes below include compatible armor from other mods in your game.
 
 <MachineRecipes machine="chemical_reactor" kind="sealing" />
 

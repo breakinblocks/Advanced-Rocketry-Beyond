@@ -12,7 +12,7 @@ item_ids:
 
 # Cables, pipes and conduits
 
-Right-click a cable to configure its six faces. **Insert** sends into an adjacent machine; **Extract** takes from it. **Disabled** disconnects that face, including other cable sections. Faces start on Insert, so set the source face to Extract.
+Right-click a cable to configure its six faces. **Extract** pulls from the adjacent machine, **Insert** sends to it, and **Disabled** disconnects that face, even from another cable. New faces start on Insert. Set the one touching your source to Extract.
 
 | Network | Rate |
 | --- | --- |
@@ -20,47 +20,47 @@ Right-click a cable to configure its six faces. **Insert** sends into an adjacen
 | Fluid | 4,000 mB/t per connected network |
 | Items | 16 items per second per connected network |
 
-Two energy inputs and two outputs can sustain **10,000 FE/t**. One output connection still accepts at most 5,000 FE/t. Connected machines may impose lower limits. Large source inventories are scanned over multiple transfer opportunities: at most 256 slots or tanks per source attempt and 2,048 per network tick. Scanning resumes where it stopped, so a large inventory may take longer to find a matching resource.
+Two energy inputs and two outputs can sustain **10,000 FE/t**. Each output connection tops out at 5,000 FE/t, and a connected machine may accept less. The network checks up to 256 slots or tanks per source attempt and 2,048 per network tick. If it hasn't found a match yet, it resumes where it stopped on the next pass.
 
-**Round robin** distributes individual items among successive accepting destinations. Fill-first fills destinations in order. Click the ghost filter with an item to match its type and components without consuming it; click with an empty cursor to clear it. The filter applies to this conduit's machine connections.
+**Round robin** sends successive items to different destinations that can accept them. Fill-first fills one destination before moving on. Click the ghost filter with an item to match its type and components. You keep the item. Click with an empty cursor to clear the filter. It applies to this conduit's machine connections.
 
 Extraction can ignore redstone, require a signal, or require no signal. Check the source endpoint if connected cables remain idle.
 
 ## Side filters and routing
 
-The first row changes connection modes. The direction buttons below it select the face to edit. Each face has nine ghost entries: click with a carried item or filled container, or drag an item or fluid from JEI. Nothing is consumed. Click an entry with an empty cursor to clear it. The single shared item slot is a shared filter; a configured side filter replaces it on that face.
+Use the first row to change connection modes, then choose a face with the direction buttons below. Each face has nine ghost entries. Click with an item or filled container, or drag an item or fluid from JEI. You keep what you used. Click an entry with an empty cursor to clear it. The single item slot filters all faces unless you set a filter on an individual face.
 
-**Filter off** accepts everything permitted by the shared filter. An enabled **Allowlist** accepts matching entries; an enabled **Denylist** rejects them. An empty allowlist blocks everything. **Exact** compares components as well as type; **Identity** compares the item or fluid type alone. To enter a tag, type a slot number and tag such as `1=c:ingots/iron`, then press **Tag**. Hover a paper entry to see its tag.
+**Filter off** lets the shared filter decide what passes. An **Allowlist** passes matching entries and blocks everything when empty. A **Denylist** blocks matching entries. **Exact** checks the type and its components. **Identity** checks only the item or fluid type. To enter a tag, type the slot number and tag, such as `1=c:ingots/iron`, then press **Tag**. Hover over a paper entry to read its tag.
 
-Higher **Priority** destinations receive first. Lower priorities receive any remainder. Source routing chooses order within a priority group: legacy order, nearest, furthest, random, or round robin. Nearest and furthest measure connected pipe hops. The shared item round-robin control distributes individual items; source-side round robin rotates the preferred destination between operations.
+Higher **Priority** destinations receive items first. Anything left over goes to lower priorities. Within a priority group, the source can use legacy order, nearest, furthest, random or round robin. Distance counts pipe hops. Source-side round robin picks a new preferred destination each operation. The shared item round-robin control distributes individual items.
 
-**Pull** controls extraction redstone on the selected face; **Push** controls insertion. **Cap** limits how much that source can extract in one operation, within the network's normal rate. It cycles from one through larger values to the normal maximum. **Channel** cycles uncolored (-1) and 16 dye channels. Only equal channels join, including uncolored: an uncolored run cannot bridge two colored runs. A dye also sets the clicked pipe's channel. A tagged wrench toggles the clicked face between disconnected and Insert.
+On the selected face, **Pull** sets the redstone condition for extraction and **Push** sets it for insertion. **Cap** cycles from one unit per extraction through larger amounts up to the network's normal maximum. **Channel** cycles between uncolored (-1) and 16 dye channels. Two pipes join only when their channels match, so an uncolored pipe can't bridge colors. Click a pipe with a dye to set its channel or use a tagged wrench to toggle the face between disconnected and Insert.
 
 ## Retry delays, sensors and overflow
 
-**Retry** is optional and starts off. When enabled, unsuccessful source attempts back off exponentially, independently on each face. The maximum interval is 80 ticks for items, 20 for fluids, and 4 for energy. Successful movement resets the delay. Configuration or capability changes wake sources; ordinary external inventory changes may wait for the next retry. Item pipes already check once per second, so the longer item delay trades recovery time for fewer failed scans.
+Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids or 4 for energy. Moving anything resets the delay. Changes to the configuration or a connection's capabilities wake the source. Adding stock to an outside inventory can leave it waiting until the next retry. Item pipes normally check once a second.
 
-**Sensor on** emits redstone strength 15 for 20 ticks after successful movement at that endpoint. Adjacent blocks can receive the signal. Keep sensor wiring separate from its own Pull/Push control when feedback is unwanted.
+With **Sensor on**, a successful transfer at this endpoint sends redstone strength 15 to adjacent blocks for 20 ticks. Keep the signal off the endpoint's own Pull/Push wiring unless you want it to control the next transfer.
 
-**Void off** is the default. Enabling **VOID ON** deliberately deletes matching overflow on an Insert face, only after eligible real receivers have been tried. Side filters and insertion redstone still apply. Disable it to retain undelivered payloads instead. Jade shows the channel, priority, recent transfer amount, retry state, and whether disposal is enabled without scanning inventories.
+Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and insertion redstone condition still apply. Jade shows the channel, priority, last transfer amount, retry state and disposal setting without scanning inventories.
 
 ## Storage and crafting
 
-Open **Storage** from an Item Conduit's menu. It lists inventories on eligible Extract faces, in pages of 36 entries. Search by name or `@mod`. Left-click a listing to withdraw up to a stack; right-click for one. Listings refresh while open, and a click checks actual available stock again. The displayed stack count is capped at 99. Large inventories are scanned over multiple ticks; the listing is limited to 4,096 distinct stacks.
+Open **Storage** on an Item Conduit to browse inventories on eligible Extract faces, 36 entries per page. Search by name or `@mod`. Left-click to withdraw up to a stack or right-click for one. The list refreshes while it's open and checks stock again when you click. It displays counts up to 99 and lists up to 4,096 distinct stacks. A large inventory can take several ticks to scan.
 
-**Deposit held** inserts the carried stack through eligible Insert faces. Source and destination filters and redstone still apply. These manual transactions are separate from automatic pipe cadence, share a limit of 256 inventory probes per tick in each open terminal, and preserve remainders. Depositing through the terminal never voids items.
+**Deposit held** sends the stack on your cursor through eligible Insert faces. Both ends still obey their filters and redstone settings. Each open terminal can check 256 inventories per tick for manual transfers, independently of automatic transfers. You keep anything that won't fit, even with voiding enabled.
 
-Place withdrawn ingredients into the crafting grid, then take the result normally. **Refill grid** pulls more of each exact ingredient already in the grid, up to a stack per occupied cell. Crafting only uses collected ingredients; recipe container remainders follow normal crafting rules. Closing returns the crafting grid to your inventory or drops what cannot fit. Shift-clicking the crafting result is disabled; take it normally. Closed terminals do no inventory scanning.
+Place withdrawn ingredients in the crafting grid and take the result with a normal click. Shift-clicking the result is disabled. **Refill grid** pulls more of the exact ingredients you placed, up to a stack per occupied cell. Crafting uses only ingredients you've collected and handles containers like ordinary crafting. Close the terminal to stop scanning and return the grid's contents to your inventory. Anything that doesn't fit drops beside you.
 
 ## Fluid locks and buffers
 
-Sneak-right-click a fluid pipe with a **filled bucket** to lock the connected loaded network to that fluid. The bucket is not consumed. The lock does not convert existing contents.
+Sneak-right-click a fluid pipe with a **filled bucket** to lock its connected, loaded network to that fluid. You keep the bucket and any fluid already in the pipes stays as it is.
 
 Sneak-right-click with an **empty bucket** to void all fluid buffers in that loaded network. This leaves connected machine tanks and the fluid lock unchanged. Use **Clear fluid lock** in the menu to remove the lock.
 
-Merged incompatible locks or buffered fluids stop transfer until resolved. Check disconnected branches before reconnecting them.
+If two branches have incompatible locks or fluids in their buffers, the joined network stops transferring. Check both branches before reconnecting them.
 
-Traveling bands indicate successful transfers. Undelivered payloads stay buffered. Routes only traverse loaded chunks and resume as connections load; they never force-load chunks. Split networks larger than **4,096 sections**.
+Traveling bands show when a transfer succeeds. Undelivered items and fluids stay buffered. A route pauses in unloaded chunks and resumes when they load. Pipes won't load chunks themselves. Split networks larger than **4,096 sections**.
 
 Use a [pipe-sealer frame](habitats.md) where cables cross a pressurized wall.
 

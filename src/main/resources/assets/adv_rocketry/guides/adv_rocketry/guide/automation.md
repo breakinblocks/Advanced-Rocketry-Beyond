@@ -7,6 +7,6 @@ navigation:
 
 # Power and automation
 
-Connect machine hatches and power plugs to storage and cables. Set the source face to **Extract** and the destination face to **Insert**.
+Connect storage to a machine's hatches or power plugs. On the cable, set the face touching the source to **Extract** and the face touching the destination to **Insert**.
 
 <SubPages icons={true} />

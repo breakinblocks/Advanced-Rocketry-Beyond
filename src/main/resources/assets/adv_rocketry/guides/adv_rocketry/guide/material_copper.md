@@ -14,9 +14,7 @@ item_ids:
 
 # Copper
 
-Copper supports wiring, coils and early components. Vanilla supplies its base ingot and Overworld ore.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Smelt ordinary Overworld copper ore for the ingots you'll use in wiring, coils and early machine parts.
 
 ## Crafting
 

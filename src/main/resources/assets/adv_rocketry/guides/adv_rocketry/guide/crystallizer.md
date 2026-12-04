@@ -10,9 +10,9 @@ item_ids:
 
 # Crystallizer
 
-Grows silicon boules and other crystals. Quartz crucibles form the upper bath. Supply the specified item and fluid inputs and use matching output hatches. Cut silicon boules into wafers in the Cutting Machine.
+Make the upper bath from quartz crucibles to grow silicon boules and other crystals. Supply the items and fluids in the recipe, and fit hatches for its outputs. Put finished silicon boules through the Cutting Machine for wafers.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Check each bath layer with the projector and connect the [ports](construction.md) to the matching supplies.
 
 ## Build example
 
@@ -29,7 +29,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 1" max="1 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), containing **12 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The teal outline marks the controller. Gold marks Output Hatch, Input Hatch, Fluid Output Hatch, Power Input Plug and Fluid Input Hatch.
 
 ### Example materials
 
@@ -42,8 +42,6 @@ This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), 
 | Output Hatch | 1 |
 | Crystallizer | 1 |
 | Quartz Crucible | 6 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

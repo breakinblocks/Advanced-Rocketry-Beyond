@@ -46,11 +46,11 @@ item_ids:
 
 # Biome fieldcraft
 
-Bring back living specimens as well as ores. Riverbanks supply reeds and silt; caves shelter luminous plants and mineral blooms. A cave can have a different biome from the surface above it.
+Look along riverbanks for reeds and silt, and underground for luminous plants and mineral blooms. Check the cave itself if you're looking for a particular biome. It can differ from the surface above.
 
 ## Harvest and replant
 
-Small plants drop themselves without special tools. Replant them on suitable support: soil for floor plants, a ceiling for hanging roots and seed clusters, and a wall for shelf fungi. Floating leaves need water below; aquatic fronds need water and a supported bed.
+You can pick small plants without special tools. Replant floor plants on soil, hanging roots and seed clusters on a ceiling, and shelf fungi on a wall. Floating leaves need water below them. Aquatic fronds also need a bed beneath the water.
 
 Rootwood and alien trees drop saplings from their leaves. Use shears or Silk Touch to collect the leaves themselves. Logs craft into four planks or yield six in a [Cutting Machine](cutting_machine.md). Use an axe to strip rootwood logs.
 
@@ -58,7 +58,7 @@ The ten planetary stone varieties work in ordinary stone tool and stone crafting
 
 ## Cultivate a patch
 
-Apply bone meal to a planted specimen to grow **one nearby offspring**. Leave empty space beside it. No valid space means no bone meal is consumed. Small plants do not spread automatically.
+Use bone meal on a planted specimen to grow **one nearby offspring**. Leave space beside the plant. If there's nowhere for the new one to grow, you keep the bone meal. Small plants don't spread on their own.
 
 | Plant group | Support for new growth |
 | --- | --- |
@@ -71,13 +71,13 @@ Apply bone meal to a planted specimen to grow **one nearby offspring**. Leave em
 | Mineral blooms | Mineral crust, calcite or amethyst blocks |
 | Salt shrubs | Sand or alluvial silt |
 
-These are the default supports. Servers can customize cultivation materials for heat plants, mineral blooms and salt shrubs; sturdy support is still required.
+The table gives the default supports. Servers can change the materials for heat plants, mineral blooms and salt shrubs. The support still has to be sturdy.
 
-Heat and mineral plants do not compost. Other small plants, tree leaves and saplings can go in a composter.
+You can compost small plants, leaves and saplings, with two exceptions. Heat and mineral plants won't compost.
 
 ## Process your harvest
 
-These are the default yields; server recipes may differ. Each batch uses one plant species.
+Use one plant species per batch. The table gives the default yields, which your server can change.
 
 | Input | Method | Output |
 | --- | --- | --- |
@@ -93,9 +93,9 @@ All small plant species also have dye recipes. See the [Centrifuge](centrifuge.m
 
 ## Read the landscape
 
-Look for short lines of fallen foliage along water edges and fungi on fallen logs. Nearby young growth changes with moisture: reeds and sedges beside wet rootwood, ferns on drier ground, and leaf litter around fallen alien wood.
+Follow the water's edge to find fallen foliage, and look on fallen logs for fungi. Wet rootwood tends to have young reeds and sedges nearby. Look for ferns on drier ground and leaf litter around fallen alien wood.
 
-Where habitat deposits generate, exposed alluvial silt can contain clay pockets. Mineral crust in mineral caves can contain calcite; volcanic cooling crust can contain magma. Stormland strike glass can contain fused glass, which needs **Silk Touch** to collect. Deposit availability depends on the planet's generation settings.
+Where the planet generates habitat deposits, look for clay in exposed alluvial silt, calcite in mineral-cave crust and magma in volcanic cooling crust. Fused glass can form in Stormland strike glass. Bring **Silk Touch** to take it home.
 
 Servers can extend these deposits to suitable biomes from other mods or disable individual deposit types.
 

@@ -10,9 +10,9 @@ item_ids:
 
 # Precision Assembler
 
-Assembles circuits and precision components. Its flexible lower casing accepts service ports. The example has two item inputs, an item output and a power input; add suitable ports where allowed for recipes needing more inventory space.
+Feed the parts for a circuit or precision component into the item inputs. The example has two item inputs, one item output and a power input. If a recipe needs more inventory space, the flexible positions in the lower casing accept additional service ports.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to find the permitted [ports](construction.md) on the lower layer.
 
 ## Build example
 
@@ -39,7 +39,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="1 0 2" max="3 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Motor</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **4 × 3 × 3 blocks** (width × height × depth), containing **34 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch, Output Hatch, Power Input Plug, Copper Coil and Motor.
 
 ### Example materials
 
@@ -53,8 +53,6 @@ This north-facing example is **4 × 3 × 3 blocks** (width × height × depth), 
 | Machine Structure | 23 |
 | Precision Assembler | 1 |
 | Glass | 2 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

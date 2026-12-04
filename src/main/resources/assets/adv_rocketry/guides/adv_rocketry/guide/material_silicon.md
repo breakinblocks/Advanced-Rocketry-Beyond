@@ -15,9 +15,7 @@ item_ids:
 
 # Silicon
 
-Grow boules in the Crystallizer, cut wafers, then etch and assemble circuits. Silicon forms are not interchangeable.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Grow silicon boules in the Crystallizer, slice them into wafers and etch the wafers for circuit assembly. A machine that takes a wafer won't accept a boule in its place.
 
 ## Crafting
 

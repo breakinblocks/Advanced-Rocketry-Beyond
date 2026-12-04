@@ -16,9 +16,7 @@ item_ids:
 
 # Aluminum
 
-Aluminum supplies lightweight structures and alloy ingredients. Mine its ore during early progression.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Mine aluminum ore early for lightweight structures. Keep some aluminum for alloys as well.
 
 ## Crafting
 

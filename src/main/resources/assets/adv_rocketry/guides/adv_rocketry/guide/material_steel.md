@@ -18,9 +18,7 @@ item_ids:
 
 # Steel
 
-Steel supplies frames and mechanical parts. Use Arc Furnace recipes for alloy production.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Make steel in the Electric Arc Furnace for frames and mechanical parts. The recipes below include the steel fan, gears and rods.
 
 ## Crafting
 

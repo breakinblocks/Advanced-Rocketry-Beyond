@@ -10,9 +10,9 @@ item_ids:
 
 # Warp Core
 
-Complete the core frame near the station's Warp Controller. Supply dilithium and FE.
+Build the core frame on the same station as your Warp Controller. Put dilithium in the core's Input Hatch to refill the station's fuel reserve. Supply FE to the Warp Controller.
 
-Select a destination at the controller or planet selector, check cost and readiness, then initiate travel. Fuel use and transit time are configurable. See [Warp travel](warp_travel.md).
+Choose a destination at the controller or planet selector. Check the cost and readiness before starting the jump. Your server can change the fuel cost and travel time. See [Warp travel](warp_travel.md).
 
 ## Build example
 
@@ -36,7 +36,7 @@ Select a destination at the controller or planet selector, check cost and readin
   <BoxAnnotation min="0 0 2" max="3 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Titanium Block</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 3 × 3 blocks** (width × height × depth), containing **23 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 3 × 3 blocks** (width × height × depth), **23 blocks** in total. The teal outline marks the controller. Gold marks Input Hatch.
 
 ### Example materials
 
@@ -46,8 +46,6 @@ This north-facing example is **3 × 3 × 3 blocks** (width × height × depth), 
 | Machine Structure | 4 |
 | Titanium Block | 17 |
 | Warp Core | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

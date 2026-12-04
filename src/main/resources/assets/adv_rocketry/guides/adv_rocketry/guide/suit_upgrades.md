@@ -16,17 +16,17 @@ item_ids:
 
 # Suit upgrades
 
-Install modules in compatible armor slots at the Suit Workstation.
+Use the Suit Workstation to fit each module to a compatible piece of armor.
 
-- **Jetpack:** uses hydrogen-filled chest tanks. Toggle with **X**, then hold jump to thrust.
-- **Hover Upgrade:** with the helmet module installed, **Sneak + X** selects hover mode. It limits descent while consuming fuel.
+- **Jetpack:** fill its chest tanks with hydrogen. Press **X** to toggle the jetpack and hold jump to thrust.
+- **Hover Upgrade:** fit this module to your helmet, then press **Sneak + X** to select hover mode. It slows your descent and uses fuel while you hover.
 - **Flight Speed Control Upgrade:** each helmet module increases horizontal jetpack speed by 2%, up to four modules.
 - **Bionic Legs:** boost sprinting.
 - **Padded Landing Boots:** prevent fall damage.
 - **Anti-Fog Visor:** clears dense planetary fog.
 - **Earthbright Visor:** restores daylight on dim or distant-star worlds.
 
-Keys can be reassigned in Controls. Hydrogen does not replace breathing oxygen.
+You can reassign the keys in Controls. Keep oxygen for breathing as well as hydrogen for the jetpack.
 
 ## Crafting
 

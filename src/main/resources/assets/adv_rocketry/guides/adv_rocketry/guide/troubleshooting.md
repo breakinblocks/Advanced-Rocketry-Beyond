@@ -10,30 +10,30 @@ navigation:
 
 ## A machine does not form
 
-Use the projector one layer at a time. Check facing, specialist casing, required air gaps, and input versus output ports. Flexible positions still have a limited list of alternatives.
+Compare the frame with the projector one layer at a time. Check the controller's facing, specialized casing, air gaps and whether each port is an input or output. A flexible position only accepts the parts the projector lists.
 
 ## A formed machine stays idle
 
-Check power, exact ingredients and fluids, reusable tools, and all outputs. Chance-based products still need space. Reopen recipe pages after a server reload.
+Check that the machine has power, the exact items and fluid amounts in the recipe, and any reusable tools. Give every possible output room, including chance products. If the server reloaded its recipes, reopen the recipe page.
 
 ## A cable transfers nothing
 
-Set the source face to Extract. Check redstone, filters, fluid locks and destination capacity. Disabled faces disconnect branches. The route must be loaded. One energy output remains limited to 5,000 FE/t.
+Set the face touching the source to Extract. Check the redstone setting, filters, fluid locks and room at the destination. A disabled face breaks the connection through it. Keep the route loaded. Each energy output tops out at 5,000 FE/t.
 
 ## A rocket will not launch
 
-Read its status. Check thrust against mass, compatible propellant and tanks, destination and fuel requirement. Finish assembly. Mining and gas missions need their specific uncrewed designs.
+Read the rocket's status. Compare thrust with mass and check the tanks, propellant, destination and fuel requirement. Finish assembly before trying to launch. Mining and gas missions each need an uncrewed rocket built for that job.
 
 ## A room has no breathable air
 
-Keep your suit on. Check oxygen, FE, doors, gaps, pipe-sealer frames and room-size limits. Use the Seal Detector and Atmosphere Analyzer.
+Keep your suit on while you check the vent's oxygen, FE and room-size limit. Look for an open door, a gap or an incomplete pipe-sealer frame with the Seal Detector and Atmosphere Analyzer.
 
 ## A station or satellite service fails
 
-Check identifiers, planetary system, power and required orbit. Elevators need safe altitude and orientation; warp cannot proceed while anchored.
+Check the identifiers, planetary system, power and orbit. A space elevator needs the correct station altitude and orientation. If you're trying to warp, unlink the elevator to release the anchor.
 
 ## Recipes differ from defaults
 
-Servers can change costs, world generation, atmosphere and recipes with datapacks. Live panels show the active collection. Ask the operator when progression differs from the standard route.
+Check the live recipe panels for your server's recipes. A datapack can change them, as well as costs, world generation and atmospheres. Ask the operator if a resource or recipe differs from the usual progression.
 
 [Back to Planets and equipment](worlds.md)

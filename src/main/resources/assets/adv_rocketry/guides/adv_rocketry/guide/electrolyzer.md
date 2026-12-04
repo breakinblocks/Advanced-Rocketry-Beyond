@@ -10,9 +10,9 @@ item_ids:
 
 # Electrolyzer
 
-Splits fluids into gases. Water processing supplies hydrogen and oxygen for fuel and life support. Both products need output capacity: a full oxygen hatch can also stop hydrogen production.
+Run water through the Electrolyzer to split it into hydrogen and oxygen for fuel and life support. Leave room for both gases. If the oxygen hatch fills, hydrogen production stops too.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to place the [ports](construction.md) and pipe each gas to its own storage.
 
 ## Build example
 
@@ -30,7 +30,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="1 0 1" max="2 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Input Hatch</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), containing **9 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **9 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Copper Coil, Fluid Output Hatch and Fluid Input Hatch.
 
 ### Example materials
 
@@ -42,8 +42,6 @@ This north-facing example is **3 × 2 × 2 blocks** (width × height × depth), 
 | Fluid Output Hatch | 2 |
 | Machine Structure | 2 |
 | Electrolyzer | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

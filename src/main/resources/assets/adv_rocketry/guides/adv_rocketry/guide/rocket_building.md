@@ -13,15 +13,15 @@ item_ids:
 
 # Build and assemble a rocket
 
-Build a contiguous launch-pad footprint and a structure tower beside it. The tower sets the scan height and must reach above the rocket. Place and power the Rocket Builder beside the pad.
+Lay out a connected launch pad and build a structure tower beside it. The tower sets the scan height, so extend it above the top of the rocket. Place the Rocket Builder beside the pad and supply it with power.
 
-Build engines, matching tanks and guidance inside the scan frame. Add a seat for a crewed rocket and cargo or satellite hatches as needed. Decorative blocks add mass; rescan after design changes.
+Keep the engines, matching tanks and guidance inside the scan frame. For a crewed flight, add a seat. Add cargo or satellite hatches for your payload. Even decorative blocks add mass, so rescan after changing the design.
 
-Use **Scan** and inspect mass, thrust, capacity and errors. Once valid, use **Build**. Assembly time depends on frame volume, consumes **100 FE/t**, pauses without power and rescans before moving blocks.
+Press **Scan** to check mass, thrust, capacity and any errors. Once the scan passes, press **Build**. Assembly uses **100 FE/t** and takes longer for a larger scan volume. If power runs out, assembly pauses. The builder scans once more before moving the blocks.
 
-Use the assembled rocket with an empty hand to board its seat. Crouch-use it for controls; a seatless rocket opens controls on ordinary use. The menu offers inventory, destination, station pad, launch and disassembly.
+Use the assembled rocket with an empty hand to take a seat. Crouch-use it to open the controls. If it has no seat, ordinary use opens them too. From there you can reach the inventory, choose a destination and station pad, launch or disassemble.
 
-Fuel and choose a destination before launch. A linked assembler or monitor can launch uncrewed rockets. Continue with [propellants](propellants.md), [guidance](guidance.md) and [cargo automation](rocket_automation.md).
+Fuel the rocket and choose a destination before launch. For an uncrewed flight, launch from a linked assembler or monitor. See [propellants](propellants.md), [guidance](guidance.md) and [cargo automation](rocket_automation.md).
 
 ## Crafting
 

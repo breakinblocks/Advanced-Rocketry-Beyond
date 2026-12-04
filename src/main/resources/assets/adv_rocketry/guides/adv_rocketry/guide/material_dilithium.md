@@ -11,9 +11,7 @@ item_ids:
 
 # Dilithium
 
-Dilithium crystals fuel warp infrastructure. Keep a reserve before leaving your established supply.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Set aside dilithium crystals for the station's Warp Core. Bring a reserve when you leave your usual supply behind.
 
 ## Processing Dilithium Crystal
 

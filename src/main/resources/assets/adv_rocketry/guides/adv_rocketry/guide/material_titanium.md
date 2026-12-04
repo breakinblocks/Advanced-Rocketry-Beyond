@@ -18,9 +18,7 @@ item_ids:
 
 # Titanium
 
-Titanium ore starts titanium processing. Smelt it in the Electric Arc Furnace, then follow Arc Furnace recipes for advanced structures, tools and alloys.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Smelt titanium ore in the Electric Arc Furnace. Use its alloy recipes when you need titanium for advanced structures and tools.
 
 ## Crafting
 

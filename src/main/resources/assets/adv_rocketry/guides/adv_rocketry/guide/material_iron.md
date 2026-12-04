@@ -14,9 +14,7 @@ item_ids:
 
 # Iron
 
-Press iron blocks for early plates and machine rods for structures and tools.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Use the Plate Press on iron blocks for your first plates. Put iron through the Lathe for rods to use in tools and structures.
 
 ## Crafting
 

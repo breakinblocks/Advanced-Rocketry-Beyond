@@ -12,13 +12,13 @@ item_ids:
 
 # Deploy and expand a station
 
-Build a module on launch pads inside the Station Builder's scan area. Pack it, put the Space Station module in a rocket's Satellite Hatch, and launch for deployment.
+Build your station module on launch pads inside the Station Builder's scan area. Pack the module, load it into a rocket's Satellite Hatch and launch the rocket to deploy it.
 
-The module occupies a persistent space cell. Use a programmed Station ID Chip for later visits. Establish landing pads, power and a sealed habitat.
+The station keeps its place in its own space cell. Use a programmed Station ID Chip to visit again. Set up landing pads, power and a sealed habitat.
 
-To expand, give the existing and arriving module's Docking Ports matching labels. Deployment aligns ports by horizontal rotation or opposed vertical faces. Leave room for the incoming module.
+To add a module, give its Docking Port the same label as the receiving port. Leave room at the station for the incoming module. On deployment, horizontal ports rotate to line up and vertical ports need to face one another.
 
-The default station build radius is **1,024 blocks**; docking must stay within the configured boundary. Continue with [station controls](station_controls.md) and [warp](warp_travel.md).
+By default you can build within **1,024 blocks** of the station center. Dock incoming modules within your server's boundary. See [station controls](station_controls.md) and [warp](warp_travel.md) to move the station.
 
 ## Crafting
 

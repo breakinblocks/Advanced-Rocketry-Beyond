@@ -10,11 +10,11 @@ item_ids:
 
 # Plate Press
 
-Place **obsidian**, the recipe's **metal block directly above it**, and the **Plate Press directly above the metal block**. The press points down.
+Put down **obsidian** and place the recipe's **metal block directly on top**. Set the **Plate Press directly above the metal block**, facing down.
 
-Apply a redstone pulse. The press consumes the block and drops plates below itself. Remove power before the next operation. It needs no FE. Collect the drops or provide nearby collection equipment.
+Pulse the press with redstone to consume the metal block and drop the plates below. It doesn't need FE. Collect the plates by hand or with nearby equipment, and let the signal turn off before the next batch.
 
-The [Rolling Machine](rolling_machine.md) offers powered plate production.
+For powered plate production, use a [Rolling Machine](rolling_machine.md).
 
 ## Crafting
 

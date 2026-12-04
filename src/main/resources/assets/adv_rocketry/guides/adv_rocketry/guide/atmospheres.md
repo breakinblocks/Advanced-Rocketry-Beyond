@@ -11,11 +11,11 @@ item_ids:
 
 # Atmosphere checks
 
-The Atmosphere Analyzer reports local atmosphere class, pressure and breathability. Outdoor conditions can differ from a sealed room.
+Use the Atmosphere Analyzer to check the air you're standing in. It reports the atmosphere class, pressure and whether you can breathe there. Take a fresh reading when you step outside a sealed room.
 
-The Atmosphere Detector emits redstone when adjacent air matches the selected class. Test its selection in the actual room before relying on its signal.
+Choose an atmosphere class on the Atmosphere Detector. It sends a redstone signal when the air beside it matches. Test it in the room you're monitoring.
 
-Planetary beds require breathable surroundings by default, and servers can restrict respawning on planets. Establish life support before relying on a bed.
+By default, you'll need breathable air around a planetary bed. Set up life support first and check whether your server allows respawning on that planet.
 
 Using the analyzer on an uncrewed gas-intake rocket cycles the selected gas for a [gas mission](gas_mining.md).
 

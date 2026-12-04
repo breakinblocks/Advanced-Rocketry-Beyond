@@ -17,9 +17,7 @@ item_ids:
 
 # Titanium Aluminide
 
-This alloy feeds advanced construction and armor sealing. Sealing specifically needs its sheets.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Use titanium aluminide for advanced construction. To seal armor in the Chemical Reactor, first roll the alloy into sheets.
 
 ## Crafting
 

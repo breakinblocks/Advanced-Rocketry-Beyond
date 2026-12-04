@@ -12,11 +12,11 @@ item_ids:
 
 # Research data networks
 
-Distance, mass and composition are separate data types. One cannot substitute for another.
+Research machines keep distance, mass and composition data in separate channels. If one channel is empty, extra data on the others won't fill it.
 
-Data Buses serve compatible research machinery. Item Data Storage units carry collected data between terminals and machines, and also serve as satellite storage components.
+Use Data Buses on compatible research machines. To move data between a terminal and a machine by hand, use an Item Data Storage unit. The same units add storage to satellites.
 
-Use a Linker on two Wireless Transceivers to pair them. Put each beside a compatible bus or machine. Nodes exchange typed data and retain **100 units per channel**. Keep both ends loaded.
+Put a Wireless Transceiver beside each compatible bus or machine and pair the two transceivers with a Linker. They exchange data by type and hold **100 units per channel**. Both ends must be loaded.
 
 Collect data from [satellites](satellite_builder.md), then use it in the [Observatory](observatory.md), [Astrobody Data Processor](astrobody_data_processor.md) or [warp research](warp_travel.md).
 

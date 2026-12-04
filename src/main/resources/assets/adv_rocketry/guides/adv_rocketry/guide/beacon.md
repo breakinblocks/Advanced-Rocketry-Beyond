@@ -11,9 +11,9 @@ item_ids:
 
 # Beacons and finding locations
 
-Build the beacon column with a redstone block on top. An active beacon marks a planetary location.
+Cap the beacon column with a redstone block to mark this spot on the planet.
 
-Use a held Beacon Finder for the nearest beacon’s distance and direction, or install it in a compatible helmet for directional markers. It finds beacons, not arbitrary landing pads. Mark a surface base before exploring away from your rocket.
+Hold a Beacon Finder to see the distance and direction to the nearest beacon. In a compatible helmet it shows directional markers. It can only find a landing pad if there's a beacon there, so mark your base before you leave the rocket.
 
 ## Build example
 
@@ -29,7 +29,7 @@ Use a held Beacon Finder for the nearest beacon’s distance and direction, or i
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Machine Structure</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 5 × 3 blocks** (width × height × depth), containing **9 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 5 × 3 blocks** (width × height × depth), **9 blocks** in total. Find the controller by its teal outline.
 
 ### Example materials
 
@@ -38,8 +38,6 @@ This north-facing example is **3 × 5 × 3 blocks** (width × height × depth), 
 | Beacon | 1 |
 | Machine Structure | 7 |
 | Redstone Block | 1 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

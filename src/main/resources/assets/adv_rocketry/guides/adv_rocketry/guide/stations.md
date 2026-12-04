@@ -7,6 +7,6 @@ navigation:
 
 # Space stations
 
-Launch a packed module to establish an orbital base. Add life support, docking ports, orbit controls and infrastructure for warp travel.
+Pack a station module and launch it into orbit to start your base. Add life support, Docking Ports for more modules, orbit controls and the equipment for warp travel.
 
 <SubPages icons={true} />

@@ -10,9 +10,9 @@ item_ids:
 
 # Centrifuge
 
-Separates fluids, including enriched lava. Enriched-lava products use the server-configured weighted ore pool. Percentages are chances per roll, not guaranteed stacks. Leave room for all possible item and fluid outputs.
+Leave room in the item and fluid outputs before you separate a batch. For enriched lava, the centrifuge rolls against your server's weighted ore list. A percentage is the chance on each roll, so a batch can finish without that ore.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to place each layer, then connect your tanks and storage to the [ports](construction.md).
 
 ## Build example
 
@@ -47,7 +47,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="0 0 2" max="1 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Output Hatch</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **3 × 4 × 3 blocks** (width × height × depth), containing **33 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The teal outline marks the controller. Gold marks Fluid Output Hatch, Power Input Plug, Fluid Input Hatch, Motor and Output Hatch.
 
 ### Example materials
 
@@ -61,8 +61,6 @@ This north-facing example is **3 × 4 × 3 blocks** (width × height × depth), 
 | Machine Structure | 9 |
 | Centrifuge | 1 |
 | Centrifuge Casing | 12 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

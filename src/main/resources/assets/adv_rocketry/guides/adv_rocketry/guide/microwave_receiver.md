@@ -11,11 +11,11 @@ item_ids:
 
 # Microwave power
 
-Build and deploy a satellite with a Microwave Transmitter, power modules and storage. Keep its programmed chip.
+Fit a satellite with a Microwave Transmitter, power modules and storage. Keep the programmed chip when you deploy it.
 
-Build the receiver's **5×5 panel layout** and insert the linked chip. Use standalone Solar Panels, not Solar Array Panels. The receiver draws stored satellite energy and exports FE to adjacent consumers.
+Build a **5×5 panel layout** with standalone Solar Panels. Solar Array Panels won't work here. Put the satellite's chip in the receiver to draw from its stored energy and supply FE to adjacent machines.
 
-Output depends on available orbital power and server settings. Check the link and satellite storage if it stops.
+If output drops, check the chip's link and how much power the satellite has stored. Your server's settings also affect output.
 
 ## Build example
 
@@ -33,7 +33,7 @@ Output depends on available orbital power and server settings. Check the link an
   <BoxAnnotation min="1 0 3" max="4 1 4" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Solar Panel</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **5 × 1 × 5 blocks** (width × height × depth), containing **13 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **5 × 1 × 5 blocks** (width × height × depth), **13 blocks** in total. Find the controller by its teal outline.
 
 ### Example materials
 
@@ -41,8 +41,6 @@ This north-facing example is **5 × 1 × 5 blocks** (width × height × depth), 
 | --- | --- |
 | Microwave Receiver | 1 |
 | Solar Panel | 12 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

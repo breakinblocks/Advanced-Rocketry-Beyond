@@ -15,9 +15,7 @@ item_ids:
 
 # Tin
 
-Mine and smelt tin, then process ingots for the required forms.
-
-The panels below show current production recipes. Match counts, fluids and reusable ingredients exactly.
+Mine tin ore and smelt it into ingots. For a recipe that calls for tin dust or plates, process the tin into that form first.
 
 ## Crafting
 

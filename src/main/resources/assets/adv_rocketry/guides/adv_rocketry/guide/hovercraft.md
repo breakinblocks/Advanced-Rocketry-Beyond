@@ -10,9 +10,9 @@ item_ids:
 
 # Hovercraft
 
-Place and mount this single-seat vehicle. Use movement controls for forward thrust and steering, plus ascent and descent controls for height. Check Controls for your bindings.
+Place the hovercraft and take its single seat. Use your movement keys to steer and apply forward thrust. The ascent and descent controls change your height. Check Controls for your bindings.
 
-It is local transport, so wear life support in hostile atmospheres. Strike it as a player to recover its item.
+Wear life support if you're flying in a hostile atmosphere. To pick up the hovercraft after a local trip, strike it yourself.
 
 ## Crafting
 

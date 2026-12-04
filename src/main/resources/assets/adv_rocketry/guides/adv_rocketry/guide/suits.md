@@ -19,11 +19,11 @@ item_ids:
 
 # Space suits and oxygen
 
-Wear a complete suit before entering an airless environment. The chestpiece carries oxygen in its installed pressure tanks; a helmet alone is not sufficient.
+Put on the full suit before you enter an airless area. Your breathing oxygen comes from the pressure tanks in the chestpiece, so a helmet alone won't protect you.
 
-Put armor in the Suit Workstation to manage modules. Install compatible chest tanks and fill them with oxygen. Stand on an Oxygen Charger supplied with oxygen to refill compatible tanks. The charger also supplies hydrogen for jetpack tanks.
+Put the chestpiece in the Suit Workstation and fit compatible pressure tanks. Stand on an Oxygen Charger supplied with oxygen to fill them. You can use the charger to fill jetpack tanks with hydrogen, too.
 
-Check the suit HUD before departure and pack oxygen for exploration and the return trip. Keep a spare supply even when planning to build a habitat.
+Check the suit HUD before you leave. Pack spare oxygen for exploring and getting home, even if you're planning to build a habitat.
 
 See [Suit upgrades](suit_upgrades.md) or [seal ordinary armor](armor_sealing.md) in the Chemical Reactor.
 

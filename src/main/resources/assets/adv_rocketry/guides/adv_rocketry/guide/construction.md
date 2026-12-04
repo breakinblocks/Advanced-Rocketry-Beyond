@@ -26,18 +26,18 @@ item_ids:
 
 # Construction and ports
 
-Sneak-use the **Holographic Projector** to choose a structure and inspect its materials. Use it on a controller to preview that build, or click any face of another block to place the bottom of the selected build on top of it. Each placement starts with all layers visible. Sneak-scroll to inspect one layer at a time.
+Sneak-use the **Holographic Projector** to pick a structure and check its material list. Use it on a controller to preview that machine. To place the preview elsewhere, click any face of a block. The bottom layer appears on top of the block. The projector shows all layers at first. Sneak-scroll to inspect them one at a time.
 
-Controllers face outward. Guide examples face north; use the projector for rotated builds. Keep required air spaces empty. The scenes show unformed construction blocks so every part remains visible before the modeled shell appears.
+Face the controller outward. Each guide example faces north. Rotate its scene to see the back, or use the projector when building in another direction. Teal outlines the controller. Gold identifies working parts such as motors or hatches. The scene shows the separate blocks before the finished shell covers them. Leave the marked air spaces empty. The projector lists allowed substitutions and extensions. Material counts on each page cover the layout shown.
 
 - **Input and Output Hatches:** supply ingredients and remove products.
 - **Fluid Input and Output Hatches:** supply and collect fluids. Different fluids may need separate hatches.
-- **Power Input Plug:** receives FE for processing. Power Output Plugs serve generators.
-- **Machine Structure:** fills permitted casing positions. Advanced structure, blast brick and specialized parts are not freely interchangeable.
+- **Power Input Plug:** feeds FE into processing machines. Connect generators to Power Output Plugs.
+- **Machine Structure:** fits the casing positions that accept it. Check the projector before swapping in Advanced Machine Structure, blast brick or a specialized part.
 
-Open the controller to inspect formation and work status. Its menu exposes attached ports. Connect automation to the actual hatches and plugs.
+Open the controller to check the frame, its attached ports and the current job. Connect pipes and cables to the hatches and plugs themselves.
 
-Flexible positions need enough service ports for the intended recipe. Keep output capacity available, even for chance-based products. [Motors and coils](machine_upgrades.md) improve speed; [cables](cabling.md) automate supply.
+Use enough flexible positions for the recipe's inputs and outputs. Even a product with a small chance to drop needs room. Fit [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
 
 ## Crafting
 

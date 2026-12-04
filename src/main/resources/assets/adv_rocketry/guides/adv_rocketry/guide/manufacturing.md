@@ -7,6 +7,6 @@ navigation:
 
 # Manufacturing
 
-Begin with a plate press, then build powered machines for rods, alloys, circuits and propellants. Read [Construction and ports](construction.md) before placing your first multiblock.
+Make your first plates with a Plate Press, then build powered machines for rods, alloys, circuits and propellants. [Construction and ports](construction.md) shows how to lay out your first multiblock.
 
 <SubPages icons={true} />

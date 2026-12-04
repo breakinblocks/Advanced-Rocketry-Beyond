@@ -20,11 +20,11 @@ item_ids:
 
 # Engines and propellants
 
-Match tanks to the engine fuel family. Monopropellant engines use rocket fuel by default. Bipropellant engines need fuel and oxidizer, while nuclear engines have separate propellant rules. Servers can change accepted fluids and their fuel value.
+Match your tanks to your engines. Monopropellant engines burn rocket fuel by default. Bipropellant engines need both fuel and oxidizer. Nuclear engines take their own propellant. Your server can change the fluids each engine accepts and how much fuel they're worth.
 
-Check the rocket's scan and fuel display. More tanks add capacity and mass; more engines add thrust and demand. Gravity, destination and server settings affect the required fuel.
+Read the scan and fuel display after changing the rocket. Extra tanks carry more but add mass. Extra engines add thrust and use more fuel. Gravity, destination and server settings also affect how much you'll need.
 
-The Fueling Station fills a nearby or linked rocket at **10 mB per tick for 30 FE** and emits redstone when full. Supply compatible fluid and power, using separate locked pipe networks where appropriate. Hand fueling is server-configurable.
+A Fueling Station supplies a nearby or linked rocket with **10 mB per tick for 30 FE**. It sends a redstone signal when the rocket is full. Supply the station with FE and a compatible fluid. If you're piping different fluids, use separate locked networks. Your server decides whether you can also fuel by hand.
 
 Produce gases in the [Electrolyzer](electrolyzer.md) and fuel in the [Chemical Reactor](chemical_reactor.md). Keep return fuel and life-support oxygen in reserve.
 

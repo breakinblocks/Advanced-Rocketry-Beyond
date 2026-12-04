@@ -10,9 +10,9 @@ item_ids:
 
 # Rolling Machine
 
-Rolls ingots into plates and plates into sheets. Some recipes also require water in the fluid input. Check the listed amount: dry item inputs cannot start a wet recipe.
+Roll ingots into plates, then roll plates into sheets. Check the recipe for water. If it lists an amount, pipe that much into the fluid input or the machine won't start.
 
-Follow the frame below and connect its [ports](construction.md). Use the projector for layer-by-layer placement.
+Use the projector to find the [ports](construction.md) for the metal and water in the frame.
 
 ## Build example
 
@@ -37,7 +37,7 @@ Follow the frame below and connect its [ports](construction.md). Use the project
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Steel Block</BoxAnnotation>
 </GameScene>
 
-This north-facing example is **5 × 2 × 3 blocks** (width × height × depth), containing **23 blocks**. Teal marks the controller and gold marks service parts. Rotate to inspect the back.
+North-facing build: **5 × 2 × 3 blocks** (width × height × depth), **23 blocks** in total. The teal outline marks the controller. Gold marks Power Input Plug, Input Hatch, Motor, Fluid Input Hatch and Output Hatch.
 
 ### Example materials
 
@@ -51,8 +51,6 @@ This north-facing example is **5 × 2 × 3 blocks** (width × height × depth), 
 | Machine Structure | 13 |
 | Rolling Machine | 1 |
 | Steel Block | 3 |
-
-Keep the shown air spaces empty. The projector lists allowed substitutions and optional extensions; these counts describe this example, not every possible build.
 
 ## Crafting
 

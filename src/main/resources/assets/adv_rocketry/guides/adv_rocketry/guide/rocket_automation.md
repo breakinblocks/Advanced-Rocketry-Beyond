@@ -16,13 +16,13 @@ item_ids:
 
 # Rocket cargo and control
 
-Loaders and unloaders exchange cargo with packed inventories and tanks in a stationary rocket. Include compatible cargo hatches in the rocket and connect the appropriate local conduits or pipes to its ground equipment.
+Fit the rocket with cargo hatches for the items or fluids you want to move. While it's stationary, loaders and unloaders can reach its packed inventories and tanks. Connect item conduits or fluid pipes to the ground equipment.
 
-The Guidance Access Hatch edits the packed guidance computer. A programmed planet chip changes the destination without disassembly.
+Put a programmed planet chip in the Guidance Access Hatch to change the destination in the packed Guidance Computer. You can leave the rocket assembled.
 
-Use a Linker on infrastructure and then the rocket or assembler. Sneak-use linked infrastructure to unlink it. A Monitoring Station reports fuel and flight status and launches the rocket on a **redstone rising edge**.
+Use a Linker on the ground equipment, then on the rocket or assembler. To break the link, sneak-use the linked equipment. A Monitoring Station shows fuel and flight status and launches the rocket on a **redstone rising edge**.
 
-A Satellite Hatch carries built satellites and packed station modules for deployment. Retain the payload's programmed chip. Let loaders finish before pulsing the launch signal.
+Use a Satellite Hatch to carry a built satellite or packed station module. Keep the payload's programmed chip, and let the loaders finish before sending the launch pulse.
 
 ## Crafting
 

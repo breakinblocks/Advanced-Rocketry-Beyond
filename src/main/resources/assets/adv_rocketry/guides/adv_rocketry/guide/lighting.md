@@ -13,11 +13,11 @@ item_ids:
 
 # Lighting and barriers
 
-Thermite Torches and Circle Lights work in airless environments. Ordinary torches extinguish where combustion is impossible and can be relit in a combustible atmosphere. The server controls extinguished-torch drops.
+Take Thermite Torches or Circle Lights somewhere airless. Ordinary torches go out where they can't burn. You can relight them in a combustible atmosphere. Your server controls what extinguished torches drop.
 
-A Force Field Projector extends a barrier in its facing direction under redstone power, one block every five ticks. Removing the signal retracts it. Leave room for the path.
+Supply a Force Field Projector with redstone to extend a barrier one block every five ticks in the direction it faces. Clear the path first. Cut the signal to retract it.
 
-Test habitat sealing with a Seal Detector rather than relying only on a barrier's appearance.
+Use the Seal Detector to check whether the barrier seals your habitat.
 
 ## Crafting
 

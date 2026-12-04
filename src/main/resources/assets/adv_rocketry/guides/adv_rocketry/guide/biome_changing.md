@@ -11,11 +11,11 @@ item_ids:
 
 # Biome-changing satellites
 
-Deploy a biome-changing satellite and retain its linked remote. Sample a biome with the remote and apply it to a target area.
+Keep the linked remote when you deploy a biome-changing satellite. Sample a biome with the remote, then use it on the area you want to change.
 
-The satellite changes a **32×32 area** in powered, persistent batches. Allow time and provide enough satellite power.
+Give the satellite enough power to finish the **32×32 area**. It saves its progress between batches, so the whole area won't change at once.
 
-Biome changes do not directly replace atmosphere work. Use the [Atmosphere Terraformer](atmosphere_terraformer.md) to adjust pressure.
+Changing the biome leaves atmospheric pressure alone. To change the pressure too, use an [Atmosphere Terraformer](atmosphere_terraformer.md).
 
 ## Processing Satellite Biome Changer
 

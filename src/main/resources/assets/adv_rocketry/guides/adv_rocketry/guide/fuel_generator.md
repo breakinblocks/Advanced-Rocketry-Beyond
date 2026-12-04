@@ -10,11 +10,11 @@ item_ids:
 
 # Fuel Generator
 
-The Fuel Generator burns liquids for power between the Coal Generator and the Black-Hole Generator. Feed its **16,000 mB tank** with fluid pipes or right-click with a filled bucket. Use an empty bucket to recover unused liquid. Energy cables can extract power, and adjacent consumers receive it directly.
+Once you have liquid fuel, you can use a Fuel Generator for power before building a Black-Hole Generator. Fill its **16,000 mB tank** through fluid pipes or right-click it with a filled bucket. An empty bucket draws unused liquid back out. The generator powers adjacent machines directly, and energy cables can carry the rest.
 
 With the default recipes, **1,000 mB of rocket fuel** produces **360 FE/t for 1,200 ticks**, totaling **432,000 FE**. **1,000 mB of lava** produces **160 FE/t for 1,000 ticks**, totaling **160,000 FE**. JEI lists the server's fuel recipes, including datapack additions.
 
-The generator stores **1,000,000 FE**. It consumes one recipe batch when a burn starts and pauses its remaining burn time when the buffer cannot hold another tick of power. Unused liquid stays in the tank; a liquid without a matching recipe does not burn. Empty the tank before switching to a different liquid.
+The generator stores **1,000,000 FE**. Starting a burn uses one recipe batch. If the buffer can't hold another tick of power, the burn timer pauses. Unused liquid stays in the tank until you draw it out. Empty the tank before switching liquids, and check JEI if a liquid won't burn.
 
 ## Crafting
 
