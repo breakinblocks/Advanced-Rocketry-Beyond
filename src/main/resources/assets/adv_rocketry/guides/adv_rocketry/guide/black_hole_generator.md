@@ -10,7 +10,7 @@ item_ids:
 
 # Black Hole Generator
 
-On a station orbiting a **black hole**, build the five-layer generator, feed items through its input, and connect consumers to the power outputs.
+On a station orbiting a **black hole**, build the five-layer generator, load items into the Input Hatch, and connect consumers to the power outputs.
 
 A linked **Horizon satellite** lets you run the generator on the planet below as well, provided you're in a black-hole system. Put its chip in the controller. Each Horizon module adds **15%** to output, up to **+90%** with six. At the defaults, six modules raise output from **500 FE/t** to **950 FE/t**. Each item burns for the same length of time.
 

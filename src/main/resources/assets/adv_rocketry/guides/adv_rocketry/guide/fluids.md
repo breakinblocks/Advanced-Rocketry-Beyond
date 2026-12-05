@@ -28,7 +28,7 @@ Supply the Fluid Pump with FE to drain connected source blocks into its 16-bucke
 
 Set aside oxygen for breathing before sending it to engines that need oxidizer. Use a separate tank for jetpack hydrogen. For gases you can't make locally, see [collection missions](gas_mining.md).
 
-Tholin has surface lakes of liquid methane. Pump it into a Chemical Reactor to make methane gas, or feed gas into the reactor to refill a liquid tank. On Rime, brine collects in buried pockets under tilted ice slabs.
+Tholin has surface lakes of liquid methane. Pump it into a Chemical Reactor to make methane gas, or pipe methane gas into the reactor to refill your liquid tank. On Rime, brine collects in buried pockets under tilted ice slabs.
 
 One bucket holds 1,000 mB. The [Electrolyzer](electrolyzer.md), [Chemical Reactor](chemical_reactor.md), and [Centrifuge](centrifuge.md) recipes give the amount for each batch.
 

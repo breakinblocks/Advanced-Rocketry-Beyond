@@ -14,7 +14,7 @@ item_ids:
 
 # Copper
 
-Smelt ordinary Overworld copper for wiring and coils. Feed copper sheets into the Rolling Machine when you need a coil.
+Smelt ordinary Overworld copper for wiring and coils. Use the Rolling Machine to turn copper sheets into a coil.
 
 ## Processing Copper Rod
 

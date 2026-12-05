@@ -32,7 +32,7 @@ Face the controller outward. Each guide example faces north. Rotate its scene to
 
 - **Input and Output Hatches**: send ingredients into the Input Hatch and collect finished items from the Output Hatch.
 - **Fluid Input and Output Hatches**: pipe fluids in or out. Different fluids may need separate hatches.
-- **Power Input Plug**: feeds FE into processing machines. Draw power from generators through their Power Output Plugs.
+- **Power Input Plug**: connect an energy cable here to power the machine. Draw power from generators through their Power Output Plugs.
 - **Machine Structure**: fills ordinary casing positions. Use the projector to check a position before swapping in a specialized part.
 
 Open the controller to check the frame and the current job. Run pipes and cables to the hatches and plugs themselves. If the projector calls for an unfamiliar part, look up its crafting recipe in JEI.

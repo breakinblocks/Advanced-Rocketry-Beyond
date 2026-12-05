@@ -22,7 +22,7 @@ Research the chip in the [Astrobody Data Processor](astrobody_data_processor.md)
 
 Put an **Observatory Auto-Programmer** in the Auto slot and select a target. Once a second the Observatory can program a blank asteroid chip in the Chip slot for the usual 500 FE and data cost. Pipes and hoppers can insert blank asteroid chips and take programmed chips from the Out slot.
 
-A mining rocket comes home with a blank chip. A Guidance Access Hatch beside the pad can push that chip into an adjacent pipe or chest. Feed a programmed chip into the hatch to load it straight into the docked rocket. For repeat flights, connect the machines in this order.
+A mining rocket comes home with a blank chip. A Guidance Access Hatch beside the pad can push that chip into an adjacent pipe or chest. Insert a programmed chip into the hatch to load it straight into the docked rocket. For repeat flights, connect the machines in this order.
 
 1. Send the returned blank chip from the Guidance Access Hatch to the Observatory.
 2. Pipe the programmed chip from the Observatory back to the Guidance Access Hatch.

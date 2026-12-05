@@ -10,7 +10,7 @@ item_ids:
 
 # Lathe
 
-Feed metal ingots into the lathe's item input and leave space in the output for the rods. Make iron rods for tools or steel rods when a machine calls for them.
+Put metal ingots in the lathe's Input Hatch and leave space in the output for the rods. Make iron rods for tools or steel rods when a machine calls for them.
 
 Check the [ports](construction.md) with the projector as you place the lathe's layers.
 

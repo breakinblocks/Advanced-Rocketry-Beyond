@@ -10,9 +10,9 @@ item_ids:
 
 # Chemical Reactor
 
-The Chemical Reactor makes fuels, chemicals, and advanced materials from items and fluids. Feed each fluid through its own input and leave room in every output. The reactor also applies **Airtight Seal** to ordinary armor. See [Armor sealing](armor_sealing.md).
+The Chemical Reactor makes fuels, chemicals, and advanced materials from items and fluids. Pipe each fluid into a separate Fluid Input Hatch and leave room in every output. The reactor also applies **Airtight Seal** to ordinary armor. See [Armor sealing](armor_sealing.md).
 
-Pump liquid methane from Tholin into a Fluid Input Hatch to make methane gas. To condense the gas for storage, start with an empty reactor and feed it methane gas. Either recipe sends 1,000 mB per batch to a Fluid Output Hatch. Keep the input tank separate from the output tank.
+Pump liquid methane from Tholin into a Fluid Input Hatch to make methane gas. To condense the gas for storage, start with an empty reactor and pipe methane gas into its Fluid Input Hatch. Either recipe sends 1,000 mB per batch to a Fluid Output Hatch. Keep the input tank separate from the output tank.
 
 Use the projector to check which [ports](construction.md) go in each layer.
 
