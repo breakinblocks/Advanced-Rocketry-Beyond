@@ -181,7 +181,7 @@ final class ModLanguage extends LanguageProvider {
         add("item.adv_rocketry.battery", "Battery");
         add("item.adv_rocketry.advanced_battery", "Advanced Battery");
         add("item.adv_rocketry.item_data_storage", "Item Data Storage");
-        add("item.adv_rocketry.atm_analyzer", "Atm Analyzer");
+        add("item.adv_rocketry.atm_analyzer", "Atmosphere Analyzer");
         add("item.adv_rocketry.biome_changer_remote", "Biome Changer Remote");
         add("item.adv_rocketry.satellite_id_chip", "Satellite Id Chip");
         add("item.adv_rocketry.satellite_biome_changer", "Satellite Biome Changer");

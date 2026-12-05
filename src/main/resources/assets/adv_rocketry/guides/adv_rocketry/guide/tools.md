@@ -18,7 +18,7 @@ The Jackhammer quickly mines pickaxe and shovel blocks, including obsidian, dirt
 
 To harvest a block with the Basic Laser Gun, keep the beam aimed at it until the gun finishes charging. The beam reaches **50 blocks** and can hit entities in its path, so check what's between you and the block.
 
-Use the Holographic Projector to lay out structures and the Atm Analyzer to check the air around you.
+Use the Holographic Projector to lay out structures and the Atmosphere Analyzer to check the air around you.
 
 ## Crafting
 

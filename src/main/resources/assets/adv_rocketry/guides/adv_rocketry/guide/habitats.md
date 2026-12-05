@@ -23,15 +23,15 @@ To conserve oxygen, place a Carbon Scrubber beside the vent and put a cartridge 
 
 Place **four Pipe Sealers around a one-block opening**. An energy cable, fluid pipe, or item conduit can pass through the middle. Removing any part of the frame breaks the seal.
 
-Check that the air is breathable with the [Atm Analyzer](atmospheres.md). Keep spare oxygen handy if you're about to open a wall or change a pipe route.
+Check that the air is breathable with the [Atmosphere Analyzer](atmospheres.md). Keep spare oxygen handy if you're about to open a wall or change a pipe route.
 
 ## Finding a leak
 
 If the vent stays idle and shows a room volume of 0, look for a leak.
 
 - **Look at the vent.** Jade shows the leak's coordinates under the room volume.
-- **Hold a Seal Detector or an Atm Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.
-- **Sneak and use the Seal Detector or the Atm Analyzer on the vent.** Chat gives you the gap's coordinates and identifies the block. Look for an open Airlock Door, a missing wall block, or a pipe without a full Pipe Sealer frame.
+- **Hold a Seal Detector or an Atmosphere Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.
+- **Sneak and use the Seal Detector or the Atmosphere Analyzer on the vent.** Chat gives you the gap's coordinates and identifies the block. Look for an open Airlock Door, a missing wall block, or a pipe without a full Pipe Sealer frame.
 
 Fix the gap and the vent rescans within a second. A large opening, such as a missing wall section, is marked at its edge, so look around the marker for the rest of the hole.
 

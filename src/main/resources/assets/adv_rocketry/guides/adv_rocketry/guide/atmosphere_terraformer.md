@@ -14,7 +14,7 @@ Build the twelve-layer terraformer on the planet whose atmospheric pressure you 
 
 Use the controller to choose whether to raise or lower the pressure. By default, one cycle takes **18,000 ticks** (15 minutes) at **1,000 FE/t**. If the cycle won't start, check the controller's status for a missing gas, a satellite link, or a problem with the frame. Cycle time and gas consumption can vary by server.
 
-Keep your suit on and use the Atm Analyzer to watch the pressure change. Ore generation still uses the planet's original pressure classification.
+Keep your suit on and use the Atmosphere Analyzer to watch the pressure change. Ore generation still uses the planet's original pressure classification.
 
 ## Build example
 

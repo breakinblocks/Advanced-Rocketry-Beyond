@@ -15,7 +15,7 @@ item_ids:
 
 # Tin
 
-Mine tin ore and smelt it into ingots. Make plates for batteries or the Atm Analyzer. If another recipe calls for tin dust, use the dust recipe below.
+Mine tin ore and smelt it into ingots. Make plates for batteries or the Atmosphere Analyzer. If another recipe calls for tin dust, use the dust recipe below.
 
 ## Processing Tin Dust
 

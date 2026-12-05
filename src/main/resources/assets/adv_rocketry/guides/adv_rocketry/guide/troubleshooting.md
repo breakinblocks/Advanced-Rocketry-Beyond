@@ -26,7 +26,7 @@ Read the rocket's status. Compare thrust with mass and check the tanks, propella
 
 ## A room has no breathable air
 
-Keep your suit on while you check the vent's oxygen, FE, and room-size limit. Look for an open door, a gap, or an incomplete pipe-sealer frame with the Seal Detector and the Atm Analyzer.
+Keep your suit on while you check the vent's oxygen, FE, and room-size limit. Look for an open door, a gap, or an incomplete pipe-sealer frame with the Seal Detector and the Atmosphere Analyzer.
 
 ## A station or satellite service fails
 

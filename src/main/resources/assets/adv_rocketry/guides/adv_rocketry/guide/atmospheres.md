@@ -11,7 +11,7 @@ item_ids:
 
 # Atmosphere checks
 
-Use the Atm Analyzer to check the air you're standing in. It reports the atmosphere class, pressure, and whether you can breathe there. Take a fresh reading when you step outside a sealed room.
+Use the Atmosphere Analyzer to check the air you're standing in. It reports the atmosphere class, pressure, and whether you can breathe there. Take a fresh reading when you step outside a sealed room.
 
 Choose an atmosphere class on the Atmosphere Detector. It sends a redstone signal when the air beside it matches. Test it in the room you're monitoring.
 
@@ -26,7 +26,7 @@ Using the analyzer on an uncrewed gas-intake rocket cycles the selected gas for 
 <RecipeFor id="adv_rocketry:atmosphere_detector" fallbackText="No crafting recipe is enabled for this item on this server." />
 
 
-## Processing Atm Analyzer
+## Processing Atmosphere Analyzer
 
 <MachineRecipes item="adv_rocketry:atm_analyzer" kind="processing" />
 
