@@ -11,7 +11,7 @@ item_ids:
 
 # Beacons and finding locations
 
-Place a beacon somewhere you'll want to find again on the same planet, such as your landing pad. Put a block of redstone on top of the column to activate it.
+Beacons are generally not needed if you have a waypoint mod installed. Without one however they can be a nice addition to help you find locations you want to mark. Place a beacon somewhere you'll want to find again on the same planet, such as your landing pad. Put a block of redstone on top of the column to activate it.
 
 Hold a Beacon Finder to see the distance and direction to the nearest beacon, or install it in a compatible helmet for directional markers.
 

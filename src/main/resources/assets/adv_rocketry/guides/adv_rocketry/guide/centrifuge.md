@@ -10,7 +10,7 @@ item_ids:
 
 # Centrifuge
 
-Run enriched lava through the centrifuge to recover ordinary lava and metal. Each roll draws from your server's ore list, so a batch can finish without the metal you're after. Leave room for both item and fluid outputs. Open enriched lava's Uses in JEI to see which metals you can recover.
+Run enriched lava through the centrifuge to recover ordinary lava and metal. Each roll picks from your server's ore list, so a batch can potentially finish without the metal you're after. Leave room for both item and fluid outputs. Open enriched lava's Uses in JEI to see which metals you can recover.
 
 Use the projector to place each layer, then connect your tanks and storage to the [ports](construction.md).
 
