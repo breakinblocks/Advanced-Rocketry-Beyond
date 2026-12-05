@@ -17,7 +17,7 @@ item_ids:
 
 # Titanium Iridium
 
-Make titanium-iridium ingots for advanced machinery. Check the part your machine needs before you use up the alloy making gears.
+One titanium ingot and one iridium ingot make two titanium iridium ingots in the Electric Arc Furnace. To upgrade an Enhanced Motor to an Elite Motor in the Precision Assembler, set aside one gear and two sheets of the alloy.
 
 ## Crafting
 

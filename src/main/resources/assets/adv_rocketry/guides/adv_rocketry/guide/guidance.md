@@ -13,13 +13,13 @@ item_ids:
 
 # Guidance and return trips
 
-Put a programmed chip in the Guidance Computer. A Planet ID Chip selects a planet. A Station ID Chip selects a station, and the rocket controls let you choose an available pad there.
+Put a programmed chip in the Guidance Computer. A Planet Id Chip selects a planet. A Station Id Chip selects a station, and the rocket controls let you choose an available pad there.
 
-Use a Station ID Chip while sneaking to manage named return locations on each planet. Its protected **Last** entry records where you left from. Keep a programmed chip handy when traveling between bases.
+Sneak and use a Station Id Chip to manage your named return locations on each planet. The protected **Last** entry records where you departed.
 
 Landing Pads register named station landing spots. A programmed Linker can override the departure rocket's return coordinates at a pad.
 
-If a rocket comes down on lava, it creates a Landing Float under its footprint. Choose a safe landing site when you can.
+If your rocket lands on lava, a Landing Float will form beneath it.
 
 After landing, confirm the return destination and fuel. Destinations are normally visible, but servers can require [discovery](warp_travel.md).
 

@@ -10,15 +10,15 @@ navigation:
 
 ## A machine does not form
 
-Compare the frame with the projector one layer at a time. Check the controller's facing, specialized casing, air gaps, and whether each port is an input or output. A flexible position only accepts the parts the projector lists.
+Compare the frame with the projector one layer at a time. Check which way the controller faces, where the specialized casings and air gaps go, and whether each port is an input or an output. If the projector offers several parts for one position, use one of the parts it lists.
 
 ## A formed machine stays idle
 
-Check that the machine has power, the exact items and fluid amounts in the recipe, and any reusable tools. Give every possible output room, including chance products. If the server reloaded its recipes, reopen the recipe page.
+Check that the machine has power, the items and fluid amounts the recipe calls for, and any reusable tools. Leave room for all the outputs, including items that only have a chance to appear. If the server has reloaded its recipes, reopen the recipe page.
 
 ## A cable transfers nothing
 
-Set the face touching the source to Extract. Check whether the face needs a redstone signal or only runs when the signal is off. Check the filters, fluid locks, and room at the destination too. A disabled face breaks the connection through it. Keep the route loaded. Each energy output tops out at 5,000 FE/t.
+Set the face touching the source to Extract. Check whether that face needs a redstone signal or only runs while the signal is off. Check the filters, fluid locks, and space at the destination. A disabled face or an unloaded section will interrupt the route. Each energy output can transfer up to 5,000 FE/t.
 
 ## A rocket will not launch
 
@@ -30,7 +30,7 @@ Keep your suit on while you check the vent's oxygen, FE, and room-size limit. Lo
 
 ## A station or satellite service fails
 
-Check the identifiers, planetary system, power, and orbit. A space elevator needs the correct station altitude and orientation. If you're trying to warp, unlink the elevator to release the anchor.
+Check the station or satellite ID, the planetary system, available power, and orbit. A space elevator needs the correct station altitude and orientation. If you're trying to warp, unlink the elevator to release the anchor.
 
 ## Recipes differ from defaults
 

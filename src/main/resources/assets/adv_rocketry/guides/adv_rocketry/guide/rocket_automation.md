@@ -16,11 +16,11 @@ item_ids:
 
 # Rocket cargo and control
 
-Fit cargo hatches to the rocket. While it's stationary, a loader can fill the packed inventory or tanks, and an unloader can empty them. Run the item conduit or fluid pipe to the matching ground equipment.
+Fit cargo hatches to the rocket. Connect an item conduit to an item loader or unloader for cargo, or a fluid pipe to a fluid loader or unloader for its tanks. The loaders and unloaders transfer cargo while the rocket is stationary.
 
 Put a programmed planet chip in the Guidance Access Hatch to change the destination in the packed Guidance Computer. You can leave the rocket assembled.
 
-Use a Linker on the ground equipment, then on the rocket or assembler. To unlink the equipment, sneak and use the Linker on it again. A Monitoring Station shows fuel and flight status and, in **On** mode, launches the rocket when its redstone signal switches on.
+Use a Linker on the ground equipment, then on the rocket or assembler. To unlink the equipment, sneak and use the Linker on it again. You can check the rocket's fuel and flight status at a Monitoring Station. In **On** mode, the station launches the rocket when its incoming redstone signal switches from off to on.
 
 Use a Satellite Hatch to carry a built satellite or packed station module. Keep the payload's programmed chip, and let the loaders finish before sending the launch pulse.
 

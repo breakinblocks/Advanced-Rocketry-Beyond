@@ -10,7 +10,7 @@ item_ids:
 
 # Cutting Machine
 
-Use the Cutting Machine to slice silicon boules into wafers or cut wood. Build the saw blade assembly into the frame. If the recipe lists a separate reusable ingredient, put that in the input too. Your server may disable vanilla wood recipes.
+Use the Cutting Machine to slice silicon boules into wafers or cut wood. Build the saw blade assembly into the frame. If the recipe calls for a reusable ingredient, put it in the input with the material you want to cut. Your server may disable vanilla wood recipes.
 
 Use the projector to line up the saw assembly and [ports](construction.md).
 

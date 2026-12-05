@@ -10,7 +10,7 @@ item_ids:
 
 # Rolling Machine
 
-The Rolling Machine turns ingots into plates and plates into sheets. If the recipe lists water, pipe that amount into the fluid input. The machine waits until it has enough.
+The Rolling Machine turns ingots into plates and plates into sheets. If the recipe calls for water, pipe the listed amount into the Fluid Input Hatch. Rolling won't start until there's enough water.
 
 Use the projector to find the [ports](construction.md) for the metal and water in the frame.
 

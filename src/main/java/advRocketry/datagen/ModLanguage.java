@@ -614,7 +614,7 @@ final class ModLanguage extends LanguageProvider {
 
     private void addAdvRocketry() {
         add("adv_rocketry.guide_name", "Advanced Rocketry Field Guide");
-        add("adv_rocketry.guide_tooltip", "Machines, life support, space travel and automation.");
+        add("adv_rocketry.guide_tooltip", "Machines, life support, space travel, and automation.");
     }
 
     private void addAsteroid() {

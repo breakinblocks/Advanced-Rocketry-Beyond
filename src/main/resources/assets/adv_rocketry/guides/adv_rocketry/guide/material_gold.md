@@ -11,7 +11,7 @@ item_ids:
 
 # Gold
 
-Check which form of gold your component needs. These recipes make gold plates and dust.
+Use gold plates to etch Basic Circuit Plates or craft a Basic Satellite Solar Panel. If you're crafting an item I/O board, you'll need gold dust.
 
 ## Processing Gold Dust
 

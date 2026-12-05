@@ -19,15 +19,15 @@ Seal the walls, floor, and ceiling, then supply an Oxygen Vent inside with oxyge
 
 Check suspect blocks with the Seal Detector. A gap or an open door can break the seal. Fit Airlock Doors at entrances and check the server's room-size limit if the vent still can't seal the room.
 
-Put a Carbon Scrubber and cartridges beside the vent if oxygen is running low. The scrubber reduces oxygen use but draws more power. Your server sets how quickly the cartridges wear out.
+To conserve oxygen, place a Carbon Scrubber beside the vent and put a cartridge in the scrubber. The vent will use less oxygen and draw more power. Your server sets how quickly the cartridges wear out.
 
 Place **four Pipe Sealers around a one-block opening**. An energy cable, fluid pipe, or item conduit can pass through the middle. Removing any part of the frame breaks the seal.
 
-Confirm air with the [Atm Analyzer](atmospheres.md). Keep backup oxygen before opening walls or changing pipe routes.
+Check that the air is breathable with the [Atm Analyzer](atmospheres.md). Keep spare oxygen handy if you're about to open a wall or change a pipe route.
 
 ## Finding a leak
 
-If the vent stays idle and shows a room volume of 0, the room has a leak. Here's how to find the gap.
+If the vent stays idle and shows a room volume of 0, look for a leak.
 
 - **Look at the vent.** Jade shows the leak's coordinates under the room volume.
 - **Hold a Seal Detector or an Atm Analyzer**, or wear a helmet with the analyzer module. A red marker pulses on the gap and an orange trail of particles runs from the vent to it, out to about 48 blocks.

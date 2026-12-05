@@ -10,7 +10,7 @@ item_ids:
 
 # Area Gravity Controller
 
-The Area Gravity Controller pulls nearby entities in the direction you set. Build a cross of Advanced Machine Structures around the Power Input Plug, place the controller on the plug, and supply FE.
+The Area Gravity Controller pulls nearby entities in the direction you choose. Build a cross of Advanced Machine Structures around the Power Input Plug. Place the controller on the plug, then supply FE through the plug.
 
 Start with a clear landing area while you adjust the strength, especially if you're pulling things sideways or upward.
 

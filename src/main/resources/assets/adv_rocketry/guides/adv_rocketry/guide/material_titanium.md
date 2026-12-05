@@ -18,7 +18,7 @@ item_ids:
 
 # Titanium
 
-Smelt titanium ore in the Electric Arc Furnace. Use its alloy recipes when you need titanium for advanced structures and tools.
+Smelt titanium ore in the Electric Arc Furnace. Keep some ingots for rocket motors and coils. In the same furnace, you can alloy titanium with aluminum or iridium for more advanced parts.
 
 ## Processing Titanium Ingot
 

@@ -46,19 +46,19 @@ item_ids:
 
 # Biome fieldcraft
 
-Look along riverbanks for reeds and silt, and underground for luminous plants and mineral blooms. Check the cave itself if you're looking for a particular biome. It can differ from the surface above.
+Look along riverbanks for reeds and silt, and underground for luminous plants and mineral blooms. If you need a particular cave biome, check below ground. The biome at the surface can be different.
 
 ## Harvest and replant
 
 You can pick small plants without special tools. Replant floor plants on soil, hanging roots and seed clusters on a ceiling, and shelf fungi on a wall. Floating leaves need water below them. Aquatic fronds also need a bed beneath the water.
 
-Rootwood and alien trees drop saplings from their leaves. Use shears or Silk Touch to collect the leaves themselves. Logs craft into four planks or yield six in a [Cutting Machine](cutting_machine.md). Use an axe to strip rootwood logs.
+Rootwood and alien trees drop saplings from their leaves. Use shears or Silk Touch if you want the leaves themselves. Craft a log into four planks, or put it through a [Cutting Machine](cutting_machine.md) for six. You can strip rootwood logs with an axe.
 
 The ten planetary stone varieties work in ordinary stone tool and stone crafting recipes. Mine them with a pickaxe. Soils are quickest to harvest with a shovel.
 
 ## Cultivate a patch
 
-Use bone meal on a planted specimen to grow **one nearby offspring**. Leave space beside the plant. If there's nowhere for the new one to grow, you keep the bone meal. Small plants don't spread on their own.
+Use bone meal on a planted specimen to grow **one more plant nearby**. If there's no suitable space beside it, you'll keep the bone meal. Small plants don't spread on their own.
 
 | Plant group | Support for new growth |
 | --- | --- |
@@ -73,13 +73,13 @@ Use bone meal on a planted specimen to grow **one nearby offspring**. Leave spac
 
 The table gives the default supports. Servers can change the materials for heat plants, mineral blooms, and salt shrubs. The support still has to be sturdy.
 
-You can compost small plants, leaves, and saplings, with two exceptions. Heat and mineral plants won't compost.
+You can compost leaves, saplings, and most small plants. Heat plants and mineral plants won't compost.
 
 ## Process your harvest
 
 Use one plant species per batch. Three jointed reeds make one string by hand or two in the [Cutting Machine](cutting_machine.md). For quartz, run four mineral blooms through the [Centrifuge](centrifuge.md).
 
-Those are the default yields. Open a harvested plant's uses in JEI for your server's recipes, including its dye.
+Check a harvested plant's uses in JEI for the recipes and yields on your server, including which dye you can make.
 
 ## Read the landscape
 

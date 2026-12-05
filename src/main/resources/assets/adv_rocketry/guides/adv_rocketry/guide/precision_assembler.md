@@ -10,9 +10,7 @@ item_ids:
 
 # Precision Assembler
 
-Put the parts for a circuit or precision component in the Input Hatches. The example has two item inputs, one item output, and a power input. If a recipe needs more inventory space, the flexible positions in the lower casing accept additional service ports.
-
-Use the projector to find the permitted [ports](construction.md) on the lower layer.
+Put the parts for a circuit or precision component in the Input Hatches. The example has two item inputs, one item output, and a power input. If a recipe needs more inventory space, use the projector to find the flexible positions in the lower casing where extra [ports](construction.md) will fit.
 
 ## Build example
 

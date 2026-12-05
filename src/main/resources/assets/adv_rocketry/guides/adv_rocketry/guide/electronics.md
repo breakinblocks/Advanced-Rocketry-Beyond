@@ -21,11 +21,11 @@ item_ids:
 
 # Circuits and precision parts
 
-Grow a silicon boule and cut it into wafers for the Precision Laser Etcher. Once you have a basic circuit plate, cut it into Basic Circuits or put it through the Precision Assembler for a Tracking Circuit.
+Grow a silicon boule and cut it into wafers for the Precision Laser Etcher. Once you have a Basic Circuit Plate, cut it into four Basic Circuits in the Cutting Machine. For a Tracking Circuit, put the intact plate in the Precision Assembler.
 
-Check the circuit your equipment calls for before making a batch. Item I/O boards and fluid I/O boards aren't interchangeable. Leave a reusable lens in the machine's input when the recipe calls for one.
+Item I/O boards and fluid I/O boards aren't interchangeable. If an etching recipe calls for a reusable lens, leave it in the machine's input for the next batch.
 
-Look up the plate's uses in JEI before cutting the whole batch. Some equipment needs the plate intact.
+Check the plate's uses in JEI before cutting the whole batch. Some equipment needs the plate intact.
 
 ## Processing Basic Circuit
 

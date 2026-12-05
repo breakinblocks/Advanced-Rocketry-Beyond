@@ -12,11 +12,11 @@ item_ids:
 
 # Tools and linking
 
-Use the Linker on the source first, then on its compatible partner. If they won't link, read the status message. Some links have a range limit or require both ends in the same planetary system. To unlink a supported endpoint, sneak and use the Linker on it.
+Use the Linker on the source first, then on the block you want to link to it. If they won't link, read the status message. Some links have a range limit or require both ends to be in the same planetary system. Where unlinking is supported, sneak and use the Linker on the block to disconnect it.
 
 The Jackhammer quickly mines pickaxe and shovel blocks, including obsidian, dirt, and gravel. It has diamond-tier harvest strength, accepts pickaxe enchantments, and never wears out.
 
-Hold the Basic Laser Gun's beam on the same block until it finishes charging to harvest that block. The beam reaches **50 blocks** and can hit entities in its path, so check what's in front of you.
+To harvest a block with the Basic Laser Gun, keep the beam aimed at it until the gun finishes charging. The beam reaches **50 blocks** and can hit entities in its path, so check what's between you and the block.
 
 Use the Holographic Projector to lay out structures and the Atm Analyzer to check the air around you.
 

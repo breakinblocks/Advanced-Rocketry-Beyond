@@ -12,9 +12,9 @@ item_ids:
 
 # Observatory
 
-Use the Observatory to select an asteroid for a mining mission. The telescope needs a clear view of the sky. Its service rim accepts energy inputs and Data Buses, both shown in the example.
+Build the Observatory to find asteroids for mining missions. On the ground, the telescope needs a clear view of the sky on a rain-free night to open. In space, it can open at any time. Fit power inputs and Data Buses along the service rim as shown below.
 
-Supply distance data to find asteroids, then choose a target. While the telescope is open, spend **500 FE** to program its chip. For a better estimate of the cargo, add composition and mass data.
+A scan uses 100 distance data. Choose a target, insert a blank Asteroid Chip, and leave the output slot free. While the telescope is open, you can spend **500 FE** to program the chip. Add composition and mass data for a better estimate of the cargo.
 
 Research the chip in the [Astrobody Data Processor](astrobody_data_processor.md) before preparing a mining rocket.
 
@@ -27,7 +27,7 @@ A mining rocket comes home with a blank chip. A Guidance Access Hatch beside the
 1. Send the returned blank chip from the Guidance Access Hatch to the Observatory.
 2. Pipe the programmed chip from the Observatory back to the Guidance Access Hatch.
 3. A Rocket Item Unloader empties the cargo and a Fueling Station refuels the rocket.
-4. Combine the signals for empty cargo, full fuel, and a chip in the Guidance Access Hatch. Send the result to the Monitoring Station, which launches the rocket when the signal turns on.
+4. Combine the redstone signals for empty cargo, full fuel, and a chip in the Guidance Access Hatch. Send the combined signal to the Monitoring Station in **On** mode. The rocket will launch when the signal switches on.
 
 Some asteroids only show up while you have the right artifact in the Observatory. Leave it in an artifact slot while you search. You keep the artifact. The menu shows all the artifacts it holds plus one empty slot. Scroll when there are more than seven slots.
 

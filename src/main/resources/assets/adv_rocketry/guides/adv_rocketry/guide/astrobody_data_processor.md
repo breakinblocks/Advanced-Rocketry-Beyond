@@ -10,9 +10,9 @@ item_ids:
 
 # Astrobody Data Processor
 
-The processor researches Asteroid Chips for mining missions. Put a programmed chip in the Input Hatch and supply FE. Load the Data Buses with composition, distance, and mass data, then turn on the channels you want to research.
+Put a programmed Asteroid Chip in the processor's Input Hatch and connect FE to the Power Input Plug. Insert data units for composition, distance, and mass into their Data Buses. Turn on the channels you want to research.
 
-Check the menu to see which channel still needs data. Extra mass data won't fill a missing distance or composition requirement. Take the researched chip from the output and fit it in your [mining rocket](asteroid_mining.md).
+If a channel stops, check its data supply in the menu. Extra mass data won't make up for missing distance or composition data. Once all three channels are complete, take the chip from the Output Hatch and put it in your [mining rocket](asteroid_mining.md).
 
 ## Build example
 

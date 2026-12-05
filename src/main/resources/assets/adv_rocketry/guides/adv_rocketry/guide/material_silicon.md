@@ -15,7 +15,7 @@ item_ids:
 
 # Silicon
 
-Grow silicon boules in the Crystallizer, slice them into wafers, and etch the wafers for circuit assembly. A machine that takes a wafer won't accept a boule in its place.
+Grow a boule from a silicon ingot and a silicon nugget in the Crystallizer. Slice it in the Cutting Machine for four wafers. Use the wafers for circuit etching.
 
 ## Processing Silicon Boule
 

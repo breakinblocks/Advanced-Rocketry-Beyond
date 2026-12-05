@@ -28,13 +28,13 @@ item_ids:
 
 # Planet surfaces and resources
 
-Check the air before you leave the rocket. Temperature and gravity vary by planet, and the world's settings determine which landforms and ore deposits you'll find.
+Check the air before you leave the rocket. Temperature and gravity vary from planet to planet. Your world's settings also affect which landforms and ore deposits you'll find.
 
 On Luna, look for turf and basalt. Crystal chasms and ocean spires have their own materials. In alien forests, gather Lightwood saplings for tall, branching trees with glowing planks. Stormland has charred trunks and electric mushrooms.
 
 Geodes have a hard shell around an ore-lined cavity. In a crater, check the rim and central peak as well as the bowl for deposits. Keep dilithium for warp travel.
 
-By default the Overworld has tin, aluminum, titanium, and dilithium, as well as vanilla copper. Iridium ore generation is **disabled by default**. Check processing recipes and orbital sources for it.
+On the Overworld, you can mine tin, aluminum, titanium, and dilithium alongside vanilla copper by default. Iridium ore generation is **disabled by default**. Check processing recipes and orbital sources before looking for it underground.
 
 Pack oxygen, return fuel, and suitable tools. Use [beacons](beacon.md) to mark important sites.
 

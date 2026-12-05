@@ -15,7 +15,7 @@ item_ids:
 
 # Tin
 
-Mine tin ore and smelt it into ingots. For a recipe that calls for tin dust or plates, process the tin into that form first.
+Mine tin ore and smelt it into ingots. Make plates for batteries or the Atm Analyzer. If another recipe calls for tin dust, use the dust recipe below.
 
 ## Processing Tin Dust
 

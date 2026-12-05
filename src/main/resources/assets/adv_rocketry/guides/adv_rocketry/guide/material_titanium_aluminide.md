@@ -17,7 +17,7 @@ item_ids:
 
 # Titanium Aluminide
 
-Use titanium aluminide for advanced construction. To seal armor in the Chemical Reactor, first roll the alloy into sheets.
+Combine seven aluminum ingots with three titanium ingots in the Electric Arc Furnace to make three titanium aluminide ingots. Roll the alloy into sheets if you plan to seal armor in the Chemical Reactor.
 
 ## Processing Titanium Aluminide Ingot
 

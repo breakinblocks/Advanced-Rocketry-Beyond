@@ -10,9 +10,9 @@ item_ids:
 
 # Hovercraft
 
-Take the hovercraft's single seat to fly it. Place it on the ground and use your movement keys to steer and apply forward thrust. Look in Controls for the ascent and descent bindings.
+Place the hovercraft on the ground and right-click it to take the seat. Use your movement keys to steer and apply forward thrust. Check Controls for the keys that make the craft climb and descend.
 
-Wear life support if you're flying in a hostile atmosphere. To pick up the hovercraft after a local trip, strike it yourself.
+Wear life support if you're flying in a hostile atmosphere. When you land, get out and strike the hovercraft to pick it up.
 
 ## Crafting
 

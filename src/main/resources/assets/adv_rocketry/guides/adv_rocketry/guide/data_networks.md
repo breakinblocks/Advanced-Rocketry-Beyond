@@ -14,7 +14,7 @@ item_ids:
 
 Research machines keep distance, mass, and composition data in separate channels. If one channel is empty, extra data on the others won't fill it.
 
-Research machines accept data through Data Buses. To carry data from a terminal to a machine, use an Item Data Storage unit. You can also install one in a satellite for onboard storage.
+A Data Bus lets a research machine receive data. If you're carrying data from a terminal to a machine, use an Item Data Storage unit. You can also install one in a satellite to store its readings.
 
 Put a Wireless Transceiver beside each compatible bus or machine and pair the two transceivers with a Linker. They exchange data by type and hold **100 units per channel**. Both ends must be loaded.
 

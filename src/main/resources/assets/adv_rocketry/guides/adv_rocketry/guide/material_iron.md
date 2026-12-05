@@ -14,7 +14,7 @@ item_ids:
 
 # Iron
 
-Use the Plate Press on iron blocks for your first plates. Put iron through the Lathe for rods to use in tools and structures.
+Press iron blocks into your first plates with the Plate Press. Use the Lathe to turn an iron ingot into two rods. You'll need both plates and rods for an Iron Saw Blade.
 
 ## Crafting
 

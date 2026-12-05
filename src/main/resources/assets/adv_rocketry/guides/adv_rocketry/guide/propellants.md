@@ -20,11 +20,11 @@ item_ids:
 
 # Engines and propellants
 
-Match the tanks to your engines. Monopropellant engines burn rocket fuel by default. Bipropellant engines need both fuel and oxidizer, and nuclear engines take their own propellant. Look up the engine's uses in JEI to see which fluids your server accepts and what each is worth.
+Match the tanks to your engines. Monopropellant engines burn Rocket Fuel by default. Bipropellant engines need both fuel and oxidizer, and nuclear engines take their own propellant. Look up the engine's uses in JEI to see which fluids your server accepts and what each is worth.
 
 Read the scan and fuel display after changing the rocket. Extra tanks carry more but add mass. Extra engines add thrust and use more fuel. Gravity, destination, and server settings also affect how much you'll need.
 
-A Fueling Station supplies a nearby or linked rocket with **10 mB per tick for 30 FE**. It sends a redstone signal when the rocket is full. Supply the station with FE and a compatible fluid. If you're piping different fluids, use separate locked networks. Your server decides whether you can also fuel by hand.
+Connect a Fueling Station to FE and pump in the fluid your rocket needs. The station transfers up to **10 mB per tick** to a nearby or linked rocket and spends **30 FE** each time it moves fuel. By default it sends a redstone signal when a rocket tank for that fluid is full. Keep different fluids in separate locked pipe networks. Some servers also allow fueling by hand.
 
 Produce gases in the [Electrolyzer](electrolyzer.md) and fuel in the [Chemical Reactor](chemical_reactor.md). Keep return fuel and life-support oxygen in reserve.
 

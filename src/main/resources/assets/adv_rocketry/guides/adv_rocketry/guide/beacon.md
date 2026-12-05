@@ -11,9 +11,9 @@ item_ids:
 
 # Beacons and finding locations
 
-A beacon marks a spot you can find again from elsewhere on the planet. Cap the column with a redstone block to activate it.
+Place a beacon somewhere you'll want to find again on the same planet, such as your landing pad. Put a block of redstone on top of the column to activate it.
 
-Hold a Beacon Finder for the distance and direction to the nearest beacon, or install it in a compatible helmet for directional markers. To find your landing pad again, put a beacon there before you leave.
+Hold a Beacon Finder to see the distance and direction to the nearest beacon, or install it in a compatible helmet for directional markers.
 
 ## Build example
 
@@ -29,7 +29,7 @@ Hold a Beacon Finder for the distance and direction to the nearest beacon, or in
   <BoxAnnotation min="1 0 2" max="2 1 3" color="#91a7b8" thickness="0.75" alwaysOnTop={true}>Machine Structure</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 5 × 3 blocks** (width × height × depth), **9 blocks** in total. Find the controller by its teal outline.
+The north-facing example is **3 × 5 × 3 blocks** (width × height × depth) and uses **9 blocks**. The teal outline marks the controller.
 
 ### Example materials
 

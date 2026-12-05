@@ -16,7 +16,7 @@ item_ids:
 
 # Iridium
 
-Save iridium for advanced coils or pressure tanks. Ordinary iridium ore doesn't generate by default. Check your server's sources before you go mining.
+Save iridium for advanced coils and pressure tanks. You'll also need iridium plates and rods for an Elite Motor. Ordinary iridium ore doesn't generate by default, so check your server's sources before you go mining.
 
 ## Processing Iridium Plate
 

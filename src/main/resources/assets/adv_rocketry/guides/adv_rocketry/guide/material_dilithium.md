@@ -11,7 +11,7 @@ item_ids:
 
 # Dilithium
 
-Set aside dilithium crystals for the station's Warp Core. Bring a reserve when you leave your usual supply behind.
+Keep a supply of dilithium crystals aboard your station for the Warp Core, including enough for the trip back.
 
 ## Processing Dilithium Crystal
 

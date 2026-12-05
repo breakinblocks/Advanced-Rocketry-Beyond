@@ -11,9 +11,9 @@ item_ids:
 
 # Gas collection missions
 
-An uncrewed rocket fitted with Gas Intakes can collect gas from a gas giant. Build it on a station orbiting the giant and add fluid cargo hatches. Each intake counts toward the collection rate once you've assembled the rocket.
+On a station orbiting a gas giant, build an uncrewed rocket with Gas Intakes and fluid cargo hatches. For the same cargo capacity, more intake power will shorten the trip.
 
-Use the Atm Analyzer on the rocket until it shows the gas you want. Launch the rocket to collect that gas in its hatches. The mission takes time but doesn't use propellant.
+Use the Atm Analyzer on the rocket until it shows the gas you want. The rocket will collect that gas in its hatches when you launch it. It won't use propellant on the trip.
 
 For a sideways launch from the station, use a Deployable Rocket Assembler with a horizontal tower frame. Run its scan and fix any errors before assembly.
 

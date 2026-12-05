@@ -16,7 +16,7 @@ item_ids:
 
 # Aluminum
 
-Mine aluminum ore early for lightweight structures. Keep some aluminum for alloys as well.
+Mine aluminum for lightweight structures. Roll aluminum into sheets for a portable pressure tank, or keep the ingots to make titanium aluminide.
 
 ## Processing Aluminum Plate
 

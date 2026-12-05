@@ -17,15 +17,15 @@ item_ids:
 
 # Build and deploy satellites
 
-Use the Satellite Builder to assemble a payload and program its chip before launch. Fit a Power Input Plug below the builder. Choose the satellite's controller, then insert its compatible power, battery, and data modules along with a blank Satellite ID Chip.
+Fit a Power Input Plug below the Satellite Builder. Insert the satellite chassis, its controller, and compatible modules. The builder programs a blank Satellite Id Chip for most satellites. For an Ore Mapper, insert an unlinked Ore Scanner instead. A biome-changing satellite needs an unlinked Biome Changer Remote.
 
-Assembly takes **100 powered ticks at 10 FE/t**. The modules stay in the chassis. A basic battery adds **10,000 FE** to its base storage. An advanced one adds **40,000 FE**.
+Assembly takes **100 powered ticks at 10 FE/t**. The modules stay in the chassis. A basic battery adds **10,000 FE** of storage, or an advanced battery adds **40,000 FE**.
 
 A basic satellite panel generates **32 energy/tick** and a large one generates **160 energy/tick**. A power satellite uses 1 energy/tick for upkeep. Panels and storage share its six module slots.
 
 ## Horizon modules
 
-Horizon modules are the most expensive tier. Assemble a Microwave Transmitter with a blank chip and up to six Horizon modules. Leave solar modules out of that build. A Horizon satellite produces **no energy** and doesn't need a power module for assembly.
+To build a Horizon satellite, use a Microwave Transmitter, a blank chip, and up to six Horizon modules. Leave solar modules out. This satellite produces **no energy** and doesn't need a power module for assembly.
 
 Deploy it above a planet in a black-hole system. Put its linked chip in a Black Hole Generator on that planet or on a station orbiting it. Each Horizon module raises output by **15%**. At default settings one module gives **575 FE/t** and six give **950 FE/t**. The generator still burns items and needs its complete frame.
 
@@ -33,7 +33,7 @@ One satellite can boost one generator at a time, even if you copy its chip. Remo
 
 <RecipeFor id="adv_rocketry:horizon_satellite_module" fallbackText="No crafting recipe is enabled for this item on this server." />
 
-Keep the programmed chip and put the finished Satellite in a rocket's Satellite Hatch for launch. Once deployed, data satellites collect data over time while they have power and room to store it.
+Keep the programmed chip or handheld device and put the finished satellite in a rocket's Satellite Hatch for launch. Once deployed, data satellites collect data over time while they have power and room to store it.
 
 To make a backup, put a programmed satellite, station, planet, or ore-scanner identifier in the builder with a matching blank. See [satellite types](satellite_types.md), [microwave power](microwave_receiver.md), or [biome changes](biome_changing.md) for uses of the linked chips.
 

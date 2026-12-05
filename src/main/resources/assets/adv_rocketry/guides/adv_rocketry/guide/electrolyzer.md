@@ -10,7 +10,7 @@ item_ids:
 
 # Electrolyzer
 
-Run water through the Electrolyzer for hydrogen and oxygen. Keep room for both gases as you fill your fuel and life-support supplies. If the oxygen hatch fills, hydrogen production stops too.
+Run water through the Electrolyzer for hydrogen and oxygen. If you're making hydrogen for fuel, keep room for the oxygen too. A full oxygen hatch will stop hydrogen production. You can save that oxygen for life support.
 
 Use the projector to place the [ports](construction.md) and pipe each gas to its own storage.
 

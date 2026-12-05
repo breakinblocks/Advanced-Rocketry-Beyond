@@ -10,9 +10,9 @@ item_ids:
 
 # Warp Core
 
-Build the core frame on the same station as your Warp Controller. Put dilithium in the core's Input Hatch to refill the station's fuel reserve. Supply FE to the Warp Controller.
+Build the core frame on the same station as your Warp Controller. Insert dilithium into the core's Input Hatch to refill the station's fuel reserve. The Warp Controller needs its own FE supply.
 
-Choose a destination at the controller or planet selector. Check the cost and readiness before starting the jump. Your server can change the fuel cost and travel time. See [Warp travel](warp_travel.md).
+Choose a destination at the Warp Controller or Planet Selector. Check the fuel cost and readiness at the controller before starting the jump. See [Warp travel](warp_travel.md).
 
 ## Build example
 

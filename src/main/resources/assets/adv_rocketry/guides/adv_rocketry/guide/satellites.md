@@ -7,6 +7,6 @@ navigation:
 
 # Satellites and research
 
-Keep the programmed chip when you launch a satellite. You'll use it to collect research data, for example, or link an orbital power supply to a receiver.
+Launch the satellite and keep its programmed chip. You'll need the chip to collect research data or link a power satellite to a receiver. If you're launching an Ore Mapper or a biome-changing satellite, keep its scanner or remote instead.
 
 <SubPages icons={true} />

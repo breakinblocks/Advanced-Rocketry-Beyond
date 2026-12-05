@@ -18,7 +18,7 @@ item_ids:
 
 # Steel
 
-Smelt steel in the Electric Arc Furnace for machine frames. Turn some into rods or gears when you're building moving parts.
+Combine an iron ingot and charcoal in the Electric Arc Furnace to make steel for machine frames. Save ingots for a Rocket Motor, or turn them into rods and gears when a recipe calls for those parts.
 
 ## Crafting
 

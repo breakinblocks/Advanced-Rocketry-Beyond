@@ -13,9 +13,9 @@ item_ids:
 
 Fit a satellite with a Microwave Transmitter, power modules, and storage. Keep the programmed chip when you deploy it.
 
-Build a **5×5 panel layout** with standalone Solar Panels. Solar Array Panels won't work here. Put the satellite's chip in the receiver to draw from its stored energy and supply FE to adjacent machines.
+Arrange standalone Solar Panels in the **5×5 layout** below. Solar Array Panels won't work here. Insert the deployed satellite's chip into the receiver. The receiver draws on the satellite's stored energy and supplies FE to adjacent machines.
 
-If output drops, check the chip's link and how much power the satellite has stored. Your server's settings also affect output.
+If output drops, check that the chip is linked to the right satellite and that the satellite has energy stored.
 
 ## Build example
 

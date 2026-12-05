@@ -22,7 +22,7 @@ Right-click a cable to configure its six faces. **Extract** pulls from the adjac
 
 Two energy inputs and two outputs can sustain **10,000 FE/t**. Each output connection tops out at 5,000 FE/t, and a connected machine may accept less. The network checks up to 256 slots or tanks per source attempt and 2,048 per network tick. If it hasn't found a match yet, it resumes where it stopped on the next pass.
 
-**Round robin** sends successive items to different destinations that can accept them. Fill-first fills one destination before moving on. Click the ghost filter with an item to match its type and components. You keep the item. Click with an empty cursor to clear the filter. It applies to this conduit's machine connections.
+**Round robin** sends successive items to different destinations that can accept them. Fill-first fills one destination before moving on. The ghost filter applies to this conduit's machine connections. Click it with an item to match its type and components. You keep the item. Click it with an empty cursor to clear it.
 
 Choose whether extraction ignores the redstone signal, runs while the signal is on, or runs while it's off. Check the source endpoint if connected cables remain idle.
 
@@ -38,11 +38,11 @@ On the selected face, **Pull** controls when a redstone signal allows extraction
 
 ## Retry delays, sensors, and overflow
 
-Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids, or 4 for energy. Moving anything resets the delay. Changes to the configuration or a connection's capabilities wake the source. Adding stock to an outside inventory can leave it waiting until the next retry. Item pipes normally check once a second.
+Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids, or 4 for energy. Moving anything resets the delay. If you change the configuration or what a connected machine can supply or accept, the source can try again right away. If you just add items to a connected inventory, the source may wait until the next retry. Item pipes normally check once a second.
 
 With **Sensor on**, a successful transfer at this endpoint sends a redstone signal at strength 15 to adjacent blocks for 20 ticks. Keep the signal off the endpoint's own Pull/Push wiring unless you want it to control the next transfer.
 
-Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and its **Push** setting still apply. Jade shows the channel, priority, last transfer amount, retry state, and disposal setting without scanning inventories.
+Leave **Void off** (the default) to keep undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and its **Push** setting still apply. Jade shows the channel, priority, last transfer amount, retry state, and disposal setting without scanning inventories.
 
 ## Storage and crafting
 

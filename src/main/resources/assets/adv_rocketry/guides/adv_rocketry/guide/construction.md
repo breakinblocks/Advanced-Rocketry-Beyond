@@ -26,7 +26,7 @@ item_ids:
 
 # Construction and ports
 
-The **Holographic Projector** shows where each block goes before you build. Use it while sneaking to choose a structure and check its materials. Use it on a controller to preview that machine. To preview it elsewhere, click any face of a block. The bottom layer appears on top. You'll see all layers at first. Scroll while sneaking to inspect one at a time.
+The **Holographic Projector** shows where each block goes before you build. Sneak and right-click to choose a structure and check its materials. Right-click a controller to preview that machine. To preview your selection elsewhere, right-click any face of a block. The bottom layer appears just above that block. You'll see all layers at first. Scroll while sneaking to inspect one at a time.
 
 Face the controller outward. Each guide example faces north. Rotate its scene to see the back, or use the projector when building in another direction. Teal outlines the controller. Gold identifies working parts such as motors or hatches. The scene shows the separate blocks before the finished shell covers them. Leave the marked air spaces empty. The projector lists allowed substitutions and extensions. Material counts on each page cover the layout shown.
 
@@ -37,7 +37,7 @@ Face the controller outward. Each guide example faces north. Rotate its scene to
 
 Open the controller to check the frame and the current job. Run pipes and cables to the hatches and plugs themselves. If the projector calls for an unfamiliar part, look up its crafting recipe in JEI.
 
-Use enough flexible positions for the recipe's inputs and outputs. Even a product with a small chance to drop needs room. Fit [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
+Fit enough hatches in the flexible positions for everything the recipe takes or produces. Leave room for any output the recipe lists, even if it only drops occasionally. Fit [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
 
 ## Crafting
 

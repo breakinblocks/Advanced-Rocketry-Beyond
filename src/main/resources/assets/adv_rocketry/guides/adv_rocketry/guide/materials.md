@@ -7,6 +7,6 @@ navigation:
 
 # Materials and components
 
-Look up the exact part you need. A plate won't fit a recipe that asks for a sheet. The material pages show a few common parts. In JEI, open a part's recipes to see how to make it, or its uses to see what to make next.
+Match the part as well as the metal. A plate won't fit a recipe that asks for a sheet. In JEI, open Recipes on a part to see how to make it, or Uses to see what you can build with it.
 
 <SubPages icons={true} />

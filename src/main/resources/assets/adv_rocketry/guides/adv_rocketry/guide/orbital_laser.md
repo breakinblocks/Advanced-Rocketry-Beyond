@@ -10,11 +10,11 @@ item_ids:
 
 # Orbital Laser
 
-Build the laser on a station and leave the shaft and marked air spaces clear. It sends what it mines from the planet below to its output hatches.
+Build the Orbital Laser on a station and leave the shaft and marked air spaces clear. Collect the mined items from the Output Hatches.
 
 Each operation costs **10,000 FE** by default. In void-drill mode the laser picks ore from your server's list, with cobblestone as the fallback. In terrain mode it digs a **3×3 shaft** on the planet and collects the drops.
 
-Check the coordinates before starting a terrain job. You'll leave a shaft there. Give the output hatches room and check your server's settings if a planet is off limits or the cost or output differs.
+In terrain mode, check the coordinates before starting. The shaft will remain on the planet when the laser finishes. Keep space free in the Output Hatches. Your server may restrict which planets you can mine.
 
 ## Build example
 

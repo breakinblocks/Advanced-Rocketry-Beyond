@@ -10,7 +10,7 @@ item_ids:
 
 # Centrifuge
 
-Run enriched lava through the centrifuge to recover ordinary lava and metal. Each roll draws from your server's ore list, so a batch can finish without the metal you're after. Leave room for both item and fluid outputs. JEI shows the full ore pool under uses for enriched lava.
+Run enriched lava through the centrifuge to recover ordinary lava and metal. Each roll draws from your server's ore list, so a batch can finish without the metal you're after. Leave room for both item and fluid outputs. Open enriched lava's Uses in JEI to see which metals you can recover.
 
 Use the projector to place each layer, then connect your tanks and storage to the [ports](construction.md).
 
@@ -47,7 +47,7 @@ Use the projector to place each layer, then connect your tanks and storage to th
   <BoxAnnotation min="0 0 2" max="1 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Fluid Output Hatch</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The controller is outlined in teal. The gold outlines include the item and fluid output hatches. Leave room to empty both.
+North-facing build: **3 × 4 × 3 blocks** (width × height × depth), **33 blocks** in total. The controller is outlined in teal. The gold outlines include the hatches where you collect the metal and lava.
 
 ### Example materials
 

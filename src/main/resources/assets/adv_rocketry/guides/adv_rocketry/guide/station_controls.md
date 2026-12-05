@@ -14,9 +14,9 @@ item_ids:
 
 # Station controls
 
-The Station Gravity Controller gradually changes local gravity to the target you set. Try a small adjustment first. Set orbital distance at the Station Altitude Controller and rotation on each axis at the Station Orientation Controller. Rotation changes the view outside and pauses while the station is anchored.
+Set your target gravity on the Station Gravity Controller and give it time to adjust. Use the Station Altitude Controller for orbital distance and the Station Orientation Controller for rotation on each axis. You'll see the view outside rotate unless the station is anchored.
 
-Use a Planet Selector to browse the star system and choose a warp destination. On the holographic selector, you can change the scale and use **Signal** to choose when the hologram appears. It can stay visible all the time or only while a redstone signal is on or off. To take the station there, you'll need working [warp infrastructure](warp_travel.md).
+Use a Planet Selector to browse the star system and choose a warp destination. On the holographic selector, you can change the scale and use **Signal** to choose when the hologram appears. It can stay visible all the time or only while a redstone signal is on or off. To take the station there, you'll need a [Warp Core and Warp Controller](warp_travel.md).
 
 Stop rotation and set a safe altitude and tilt before linking a [Space Elevator](space_elevator.md).
 
