@@ -29,7 +29,7 @@ Check the menu to see which channel still needs data. Extra mass data won't fill
   <BoxAnnotation min="0 0 1" max="3 1 2" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Data Bus</BoxAnnotation>
 </GameScene>
 
-North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Look for the Data Buses and Output Hatch in gold.
+North-facing build: **3 × 2 × 2 blocks** (width × height × depth), **12 blocks** in total. The controller is outlined in teal. Look for the Data Buses and the Output Hatch in gold.
 
 ### Example materials
 

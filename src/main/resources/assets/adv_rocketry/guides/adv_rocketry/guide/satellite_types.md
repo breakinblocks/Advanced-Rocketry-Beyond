@@ -21,7 +21,7 @@ Put its programmed chip in a Satellite Terminal in the same planetary system. Tr
 
 Pair a handheld Ore Scanner with an Ore Mapper satellite by programming the matching identifier. The scanner shows nearby ore density. You'll still need to mine what you find.
 
-For asteroid work, use the [Observatory](observatory.md) and [Astrobody Data Processor](astrobody_data_processor.md).
+For asteroid work, use the [Observatory](observatory.md) and the [Astrobody Data Processor](astrobody_data_processor.md).
 
 ## Crafting
 

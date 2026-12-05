@@ -39,7 +39,7 @@ Use the projector to find the permitted [ports](construction.md) on the lower la
   <BoxAnnotation min="1 0 2" max="3 1 3" color="#f0bd66" thickness="0.75" alwaysOnTop={true}>Motor</BoxAnnotation>
 </GameScene>
 
-North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The controller is outlined in teal. The item hatches and Power Input Plug are outlined in gold.
+North-facing build: **4 × 3 × 3 blocks** (width × height × depth), **34 blocks** in total. The controller is outlined in teal. The item hatches and the Power Input Plug are outlined in gold.
 
 ### Example materials
 

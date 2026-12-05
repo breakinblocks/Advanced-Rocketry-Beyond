@@ -13,7 +13,7 @@ item_ids:
 
 A Space Elevator carries a capsule between a planet and a station orbiting it. Build an elevator at each end and pair their controllers with a Linker.
 
-Before linking, use the [station controllers](station_controls.md) to set altitude between **177 and 181**, all rotation velocities to **zero**, and X/Z tilt within **10.8 degrees** of level. The station must be unanchored.
+Before linking, use the [station controllers](station_controls.md) to set the altitude between **177 and 181**, all rotation velocities to **zero**, and the X/Z tilt within **10.8 degrees** of level. The station must be unanchored.
 
 Linking the elevators anchors the station. Supply FE through the frame's plugs. A capsule trip costs **50,000 FE**. Use the elevator controls to travel in the capsule. Before warping or changing orbit, sneak and use the Linker on the controller to release the anchor.
 

@@ -18,7 +18,7 @@ Research machines accept data through Data Buses. To carry data from a terminal 
 
 Put a Wireless Transceiver beside each compatible bus or machine and pair the two transceivers with a Linker. They exchange data by type and hold **100 units per channel**. Both ends must be loaded.
 
-Collect data from [satellites](satellite_builder.md), then use it in the [Observatory](observatory.md), [Astrobody Data Processor](astrobody_data_processor.md), or [warp research](warp_travel.md).
+Collect data from [satellites](satellite_builder.md), then use it in the [Observatory](observatory.md), the [Astrobody Data Processor](astrobody_data_processor.md), or [warp research](warp_travel.md).
 
 ## Crafting
 
