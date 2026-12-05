@@ -12,7 +12,7 @@ item_ids:
 
 # Observatory
 
-Build the Observatory to find asteroids for mining missions. On the ground, the telescope needs a clear view of the sky on a rain-free night to open. In space, it can open at any time. Fit power inputs and Data Buses along the service rim as shown below.
+Build the Observatory to find asteroids for mining missions. On the ground, the telescope needs a clear view of the sky on a rain-free night to open. In space, it can open at any time. Place the power inputs and Data Buses along the service rim as shown below.
 
 A scan uses 100 distance data. Choose a target, insert a blank Asteroid Chip, and leave the output slot free. While the telescope is open, you can spend **500 FE** to program the chip. Add composition and mass data for a better estimate of the cargo.
 

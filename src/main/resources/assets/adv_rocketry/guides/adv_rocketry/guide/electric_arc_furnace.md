@@ -10,7 +10,7 @@ item_ids:
 
 # Electric Arc Furnace
 
-The Electric Arc Furnace smelts ores and makes alloys. Leave the blast-brick enclosure hollow and fit the coils and power inputs shown. For alloy production, the example uses two input hatches and one output hatch in the flexible bottom positions.
+The Electric Arc Furnace smelts ores and makes alloys. Leave the blast-brick enclosure hollow and place the coils and power inputs where shown. For alloy production, the example uses two input hatches and one output hatch in the flexible bottom positions.
 
 Use the projector's bottom layer to check the [ports](construction.md) before building the walls.
 

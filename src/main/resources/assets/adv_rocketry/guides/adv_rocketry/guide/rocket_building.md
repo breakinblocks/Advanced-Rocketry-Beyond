@@ -15,7 +15,7 @@ item_ids:
 
 Lay out a connected launch pad and build a structure tower beside it. The tower sets the scan height, so extend it above the top of the rocket. Place the Rocket Builder beside the pad and supply it with power.
 
-Build the engines, matching tanks, and Guidance Computer inside the scan frame. Add a seat if you're going along, and fit the cargo or satellite hatches your payload needs. Decorative blocks count toward the rocket's mass, so scan it again if you change the design.
+Build the engines, matching tanks, and Guidance Computer inside the scan frame. Add a seat if you're going along, and install the cargo or satellite hatches your payload needs. Decorative blocks count toward the rocket's mass, so scan it again if you change the design.
 
 Press **Scan** to check mass, thrust, capacity, and any errors. Once the scan passes, press **Build**. Assembly uses **100 FE/t** and takes longer for a larger scan volume. If power runs out, assembly pauses. The builder scans once more before moving the blocks.
 

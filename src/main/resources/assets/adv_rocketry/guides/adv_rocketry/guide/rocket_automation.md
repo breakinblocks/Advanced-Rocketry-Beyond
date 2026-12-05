@@ -16,7 +16,7 @@ item_ids:
 
 # Rocket cargo and control
 
-Fit cargo hatches to the rocket. Connect an item conduit to an item loader or unloader for cargo, or a fluid pipe to a fluid loader or unloader for its tanks. The loaders and unloaders transfer cargo while the rocket is stationary.
+Add cargo hatches to the rocket. Connect an item conduit to an item loader or unloader for cargo, or a fluid pipe to a fluid loader or unloader for its tanks. The loaders and unloaders transfer cargo while the rocket is stationary.
 
 Put a programmed planet chip in the Guidance Access Hatch to change the destination in the packed Guidance Computer. You can leave the rocket assembled.
 

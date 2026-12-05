@@ -15,7 +15,7 @@ item_ids:
 
 # Satellite types and terminals
 
-Fit the satellite with the sensor for the data you need. An Optical Sensor collects distance data, a Composition Sensor measures composition, and a Mass Detector measures mass. Add power for the sensor and storage for its readings.
+Choose a sensor for your satellite based on the data you need. An Optical Sensor collects distance data, a Composition Sensor measures composition, and a Mass Detector measures mass. Add power for the sensor and storage for its readings.
 
 Put its programmed chip in a Satellite Terminal in the same planetary system. Transfer the results to portable Item Data Storage units to take them to a research machine.
 

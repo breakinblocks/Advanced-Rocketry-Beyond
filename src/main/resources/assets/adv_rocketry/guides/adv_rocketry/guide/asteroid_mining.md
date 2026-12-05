@@ -10,7 +10,7 @@ item_ids:
 
 # Asteroid mining missions
 
-An **uncrewed rocket** can bring home ore from an asteroid. Choose the asteroid at the Observatory, research its chip, and fit the rocket with the programmed chip, a Mining Drill, and room for cargo.
+An **uncrewed rocket** can bring home ore from an asteroid. Choose the asteroid at the Observatory and research its chip. Install the programmed chip and a Mining Drill on the rocket. Leave room for cargo.
 
 Scan, assemble, fuel, and launch the rocket. How long it's away and how much ore it can bring back depend on the asteroid and your server's settings.
 

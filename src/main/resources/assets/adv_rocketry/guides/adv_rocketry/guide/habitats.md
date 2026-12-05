@@ -17,7 +17,7 @@ item_ids:
 
 Seal the walls, floor, and ceiling, then supply an Oxygen Vent inside with oxygen and FE. Keep your suit on until the vent confirms the room has breathable air.
 
-Check suspect blocks with the Seal Detector. A gap or an open door can break the seal. Fit Airlock Doors at entrances and check the server's room-size limit if the vent still can't seal the room.
+Check suspect blocks with the Seal Detector. A gap or an open door can break the seal. Install Airlock Doors at entrances and check the server's room-size limit if the vent still can't seal the room.
 
 To conserve oxygen, place a Carbon Scrubber beside the vent and put a cartridge in the scrubber. The vent will use less oxygen and draw more power. Your server sets how quickly the cartridges wear out.
 

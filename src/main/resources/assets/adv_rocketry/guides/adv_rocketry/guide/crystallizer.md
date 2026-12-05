@@ -10,7 +10,7 @@ item_ids:
 
 # Crystallizer
 
-Silicon boules and other crystals grow in the Crystallizer's upper bath. Build the bath from quartz crucibles, supply the recipe's items and fluids, and fit hatches for its outputs. Cut finished boules into wafers in the Cutting Machine.
+Silicon boules and other crystals grow in the Crystallizer's upper bath. Build the bath from quartz crucibles, add hatches for the outputs, and supply the items and fluids the recipe calls for. Cut finished boules into wafers in the Cutting Machine.
 
 Check each bath layer with the projector and connect the [ports](construction.md) to the matching supplies.
 

@@ -37,7 +37,7 @@ Face the controller outward. Each guide example faces north. Rotate its scene to
 
 Open the controller to check the frame and the current job. Run pipes and cables to the hatches and plugs themselves. If the projector calls for an unfamiliar part, look up its crafting recipe in JEI.
 
-Fit enough hatches in the flexible positions for everything the recipe takes or produces. Leave room for any output the recipe lists, even if it only drops occasionally. Fit [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
+Place enough hatches in the flexible positions for everything the recipe takes or produces. Leave room for any output the recipe lists, even if it only drops occasionally. Upgrade the [motors and coils](machine_upgrades.md) to speed up processing and use [cables](cabling.md) to keep the hatches supplied.
 
 ## Crafting
 

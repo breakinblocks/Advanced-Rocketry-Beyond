@@ -14,7 +14,7 @@ item_ids:
 
 A standalone Solar Panel's output depends on the local atmosphere and the planet's distance from its star.
 
-Build the Solar Array with a Power Output Plug on each side of its controller. Behind the controller, add rows of **three Solar Array Panels**. The example shows three rows. You can extend it to **21 panel rows**, or **22 blocks overall** including the controller row. Standalone Solar Panels won't fit in these rows.
+Build the Solar Array with a Power Output Plug on each side of its controller. Behind the controller, add rows of **three Solar Array Panels**. The example shows three rows. You can extend it to **21 panel rows**, or **22 blocks overall** including the controller row. Standalone Solar Panels won't work in these rows.
 
 Run power from the output plugs to your machines. If generation is low, check the controller and make sure the panels have a clear view of the sky.
 

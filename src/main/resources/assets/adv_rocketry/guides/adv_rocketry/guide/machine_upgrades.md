@@ -19,9 +19,9 @@ item_ids:
 
 # Motors and coils
 
-Fit advanced, enhanced, or elite motors into compatible motor positions for **1.5×, 2×, or 4×** speed. In coil positions, gold, aluminum, titanium, and iridium can also shorten processing times.
+Place advanced, enhanced, or elite motors in the marked motor positions for **1.5×, 2×, or 4×** speed. In coil positions, gold, aluminum, titanium, and iridium can also shorten processing times.
 
-Check the projector before replacing a block. Motor and coil upgrades won't work in ordinary casing or power-plug positions. Either copper-coil variant fits a position marked for copper. A faster machine needs its inputs refilled and its outputs emptied sooner. The recipe panel shows the base processing time. Watch the machine's progress to see how fast it runs with your upgrades.
+Check the projector before replacing a block. Motor and coil upgrades won't work in ordinary casing or power-plug positions. Where the projector calls for copper, you can use either copper-coil variant. A faster machine needs its inputs refilled and its outputs emptied sooner. The recipe panel shows the base processing time. Watch the machine's progress to see how fast it runs with your upgrades.
 
 ## Crafting
 

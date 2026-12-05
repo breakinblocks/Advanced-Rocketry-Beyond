@@ -17,7 +17,7 @@ item_ids:
 
 # Build and deploy satellites
 
-Fit a Power Input Plug below the Satellite Builder. Insert the satellite chassis, its controller, and compatible modules. The builder programs a blank Satellite Id Chip for most satellites. For an Ore Mapper, insert an unlinked Ore Scanner instead. A biome-changing satellite needs an unlinked Biome Changer Remote.
+Place a Power Input Plug below the Satellite Builder. Insert the satellite chassis, its controller, and compatible modules. The builder programs a blank Satellite Id Chip for most satellites. For an Ore Mapper, insert an unlinked Ore Scanner instead. A biome-changing satellite needs an unlinked Biome Changer Remote.
 
 Assembly takes **100 powered ticks at 10 FE/t**. The modules stay in the chassis. A basic battery adds **10,000 FE** of storage, or an advanced battery adds **40,000 FE**.
 

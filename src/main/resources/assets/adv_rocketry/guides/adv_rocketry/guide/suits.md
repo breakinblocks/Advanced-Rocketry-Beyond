@@ -21,7 +21,7 @@ item_ids:
 
 Put on the full suit before you enter an airless area. Your breathing oxygen comes from the pressure tanks in the chestpiece, so a helmet alone won't protect you.
 
-Fit pressure tanks in your chestpiece at the Suit Workstation. Check the pressure tank recipes in JEI to see which materials you can use. To fill the tanks, supply an Oxygen Charger with oxygen and stand on it. The charger can also fill jetpack tanks with hydrogen.
+Use the Suit Workstation to add pressure tanks to your chestpiece. Check the pressure tank recipes in JEI to see which materials you can use. To fill the tanks, supply an Oxygen Charger with oxygen and stand on it. The charger can also fill jetpack tanks with hydrogen.
 
 Check the suit HUD before you leave. Pack spare oxygen for exploring and getting home, even if you're planning to build a habitat.
 

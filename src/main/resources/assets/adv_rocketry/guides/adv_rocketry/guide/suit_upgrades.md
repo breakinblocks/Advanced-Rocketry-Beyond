@@ -16,10 +16,10 @@ item_ids:
 
 # Suit upgrades
 
-Fit modules at the Suit Workstation. Pick the effect you need below, then check the module's recipe in JEI.
+Use the Suit Workstation to install modules. Pick the effect you need below, then check the module's recipe in JEI.
 
 - **Jetpack**: fill the chest tanks with hydrogen. Press **X** to turn the jetpack on or off, then hold jump for thrust.
-- **Hover Upgrade**: fit this module to your helmet, then press **Sneak + X** to select hover mode. It slows your descent and uses fuel while you hover.
+- **Hover Upgrade**: add this module to your helmet, then press **Sneak + X** to select hover mode. It slows your descent and uses fuel while you hover.
 - **Flight Speed Control Upgrade**: each helmet module increases horizontal jetpack speed by 2%, up to four modules.
 - **Bionic Legs**: boost sprinting.
 - **Padded Landing Boots**: prevent fall damage.
