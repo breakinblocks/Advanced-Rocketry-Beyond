@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -13,7 +14,7 @@ public final class Satellite {
     public int powerGeneration;
     public int powerStorage;
     public int maxData;
-    public int horizonBonus;
+    public HorizonModules horizonModules = HorizonModules.NONE;
     public GlobalPos horizonTarget;
     public boolean deployed;
     public int orbitPlanet = -1;
@@ -47,7 +48,8 @@ public final class Satellite {
         tag.putInt("power_generation", powerGeneration);
         tag.putInt("power_storage", powerStorage);
         tag.putInt("max_data", maxData);
-        tag.putInt("horizon_bonus", horizonBonus);
+        if (horizonModules.active())
+            tag.put("horizon_bonus", HorizonModules.CODEC.encodeStart(NbtOps.INSTANCE, horizonModules).getOrThrow());
         if (horizonTarget != null) {
             tag.putString(
                     "horizon_dimension", horizonTarget.dimension().location().toString());
@@ -70,7 +72,11 @@ public final class Satellite {
                 tag.getInt("power_storage"),
                 tag.getInt("max_data"));
         satellite.id = tag.getLong("satellite_id");
-        satellite.horizonBonus = Math.max(0, tag.getInt("horizon_bonus"));
+        if (tag.contains("horizon_bonus"))
+            satellite.horizonModules = HorizonModules.CODEC
+                    .parse(NbtOps.INSTANCE, tag.get("horizon_bonus"))
+                    .result()
+                    .orElse(HorizonModules.NONE);
         ResourceLocation horizonDimension = ResourceLocation.tryParse(tag.getString("horizon_dimension"));
         if (horizonDimension != null && tag.contains("horizon_position"))
             satellite.horizonTarget = GlobalPos.of(

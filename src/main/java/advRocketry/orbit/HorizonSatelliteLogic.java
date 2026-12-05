@@ -26,39 +26,35 @@ public final class HorizonSatelliteLogic {
             galaxy.setDirty();
         }
         controller.horizonSatelliteId = 0;
-        controller.horizonBonus = 0;
+        controller.horizonModules = HorizonModules.NONE;
         controller.setChanged();
     }
 
-    public static int bonus(OrbitalBlockEntity controller) {
-        if (!(controller.getLevel() instanceof ServerLevel level)) return 0;
+    public static HorizonModules linkedModules(OrbitalBlockEntity controller) {
+        if (!(controller.getLevel() instanceof ServerLevel level)) return HorizonModules.NONE;
         long id = SatelliteLink.read(controller.inventory.getStackInSlot(0));
         if (id != controller.horizonSatelliteId) {
             unlink(controller);
             controller.horizonSatelliteId = id;
             controller.setChanged();
         }
-        controller.horizonBonus = 0;
+        controller.horizonModules = HorizonModules.NONE;
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Satellite satellite = galaxy.satellites.get(id);
         int orbit = StationLogic.orbitPlanet(galaxy, level, controller.getBlockPos());
         if (satellite == null
                 || !satellite.orbits(SatelliteType.HORIZON, orbit)
                 || !blackHoleSystem(galaxy, orbit)
-                || satellite.horizonBonus <= 0) return 0;
+                || !satellite.horizonModules.active()) return HorizonModules.NONE;
         Station station = StationLogic.at(galaxy, level, controller.getBlockPos());
-        if (station != null && station.warpEta != null) return 0;
+        if (station != null && station.warpEta != null) return HorizonModules.NONE;
         GlobalPos target = GlobalPos.of(level.dimension(), controller.getBlockPos());
-        if (satellite.horizonTarget != null && !target.equals(satellite.horizonTarget)) return 0;
+        if (satellite.horizonTarget != null && !target.equals(satellite.horizonTarget)) return HorizonModules.NONE;
         if (satellite.horizonTarget == null) {
             satellite.horizonTarget = target;
             galaxy.setDirty();
         }
-        controller.horizonBonus = Math.clamp(satellite.horizonBonus, 0, 60000);
-        return controller.horizonBonus;
-    }
-
-    public static int amplifiedOutput(int base, int bonusPercent) {
-        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, (long) base * (100L + bonusPercent) / 100));
+        controller.horizonModules = satellite.horizonModules;
+        return controller.horizonModules;
     }
 }

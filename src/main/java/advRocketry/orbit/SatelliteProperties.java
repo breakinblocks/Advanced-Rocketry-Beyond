@@ -7,9 +7,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 public record SatelliteProperties(
-        long id, SatelliteType type, int powerGeneration, int powerStorage, int maxData, int horizonBonus) {
+        long id, SatelliteType type, int powerGeneration, int powerStorage, int maxData, HorizonModules horizonModules) {
     public SatelliteProperties(long id, SatelliteType type, int powerGeneration, int powerStorage, int maxData) {
-        this(id, type, powerGeneration, powerStorage, maxData, 0);
+        this(id, type, powerGeneration, powerStorage, maxData, HorizonModules.NONE);
     }
 
     public static final Codec<SatelliteProperties> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -18,9 +18,8 @@ public record SatelliteProperties(
                     Codec.INT.fieldOf("power_generation").forGetter(SatelliteProperties::powerGeneration),
                     Codec.INT.fieldOf("power_storage").forGetter(SatelliteProperties::powerStorage),
                     Codec.INT.fieldOf("max_data").forGetter(SatelliteProperties::maxData),
-                    Codec.intRange(0, 60000)
-                            .optionalFieldOf("horizon_bonus", 0)
-                            .forGetter(SatelliteProperties::horizonBonus))
+                    HorizonModules.CODEC.optionalFieldOf("horizon_bonus", HorizonModules.NONE)
+                            .forGetter(SatelliteProperties::horizonModules))
             .apply(instance, SatelliteProperties::new));
     public static final StreamCodec<ByteBuf, SatelliteProperties> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_LONG,
@@ -33,8 +32,8 @@ public record SatelliteProperties(
             SatelliteProperties::powerStorage,
             ByteBufCodecs.VAR_INT,
             SatelliteProperties::maxData,
-            ByteBufCodecs.VAR_INT,
-            SatelliteProperties::horizonBonus,
+            ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(6)).map(HorizonModules::new, HorizonModules::bonuses),
+            SatelliteProperties::horizonModules,
             SatelliteProperties::new);
 
     public static SatelliteProperties of(Satellite satellite) {
@@ -44,6 +43,6 @@ public record SatelliteProperties(
                 satellite.powerGeneration,
                 satellite.powerStorage,
                 satellite.maxData,
-                satellite.horizonBonus);
+                satellite.horizonModules);
     }
 }

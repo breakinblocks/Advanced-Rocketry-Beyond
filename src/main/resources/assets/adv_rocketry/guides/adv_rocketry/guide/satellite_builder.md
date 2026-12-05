@@ -27,7 +27,7 @@ A basic satellite panel generates **32 energy/tick** and a large one generates *
 
 To build a Horizon satellite, use a Microwave Transmitter, a blank chip, and up to six Horizon modules. Leave solar modules out. This satellite produces **no energy** and doesn't need a power module for assembly.
 
-Deploy it above a planet in a black-hole system. Put its linked chip in a Black Hole Generator on that planet or on a station orbiting it. Each Horizon module raises output by **15%**. At default settings one module gives **575 FE/t** and six give **950 FE/t**. The generator still burns items and needs its complete frame.
+Deploy it above a planet in a black-hole system. Put its linked chip in a Black Hole Generator on that planet or on a station orbiting it. Each Horizon module gives you **15%** more power than the previous setup. At the default settings one module gives **575 FE/t** and six give **1,156 FE/t**. The generator still burns items and needs its complete frame.
 
 One satellite can boost one generator at a time, even if you copy its chip. Remove the chip or break the old generator before linking a new one. The bonus stops if you recover the satellite, move to a normal-star system, or leave the satellite's orbit.
 

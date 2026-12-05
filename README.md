@@ -32,7 +32,7 @@ Satellites can map ore and beam solar power down to a receiver. An Orbital Laser
 
 The redesigned Black Hole Generator has a cylindrical containment vessel. You can watch the injector feed a stream of matter toward the singularity as the generator turns fuel into power.
 
-Build one aboard a station orbiting a black hole, or launch a Horizon satellite above a planet in a black hole system to run a generator on the surface. Insert the satellite's chip into the generator to link the pair. Each Horizon module on that satellite adds 15% more power from the same fuel, up to a 90% boost with six modules.
+Build one aboard a station orbiting a black hole, or launch a Horizon satellite above a planet in a black hole system to run a generator on the surface. Insert the satellite's chip into the generator to link the pair. Each Horizon module multiplies the generator's output by 1.15. At the default settings, six modules raise it from 500 to 1,156 FE/t on the same fuel.
 
 ## Building with a blueprint
 

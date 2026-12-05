@@ -47,14 +47,14 @@ public final class BlackHoleGeneratorLogic {
     public static void tick(OrbitalBlockEntity controller) {
         if (!(controller.getLevel() instanceof ServerLevel level)) return;
         controller.powerMadeLastTick = 0;
-        controller.horizonBonus = 0;
+        controller.horizonModules = HorizonModules.NONE;
         if (!complete(controller)) {
             controller.status = Component.translatable(
                     "status.adv_rocketry.black_hole_generator.black_hole_generator_structure_incomplete");
             return;
         }
-        int horizonBonus = HorizonSatelliteLogic.bonus(controller);
-        if (!blackHoleOrbit(controller, level) && horizonBonus <= 0) {
+        HorizonModules modules = HorizonSatelliteLogic.linkedModules(controller);
+        if (!blackHoleOrbit(controller, level) && !modules.active()) {
             controller.status = Component.translatable("status.adv_rocketry.horizon.generator_location");
             return;
         }
@@ -80,8 +80,7 @@ public final class BlackHoleGeneratorLogic {
                     Component.translatable("status.adv_rocketry.black_hole_generator.insert_fuel_into_an_item_input");
             return;
         }
-        int output = HorizonSatelliteLogic.amplifiedOutput(
-                500 * AdvancedRocketryConfig.blackHolePowerMultiplier(), horizonBonus);
+        int output = modules.output(500 * AdvancedRocketryConfig.blackHolePowerMultiplier());
         int accepted = controller.addGeneratedEnergy(output);
         controller.powerMadeLastTick = accepted;
         controller.status = Texts.translate("status.adv_rocketry.black_hole_generator.generating_fe_t", accepted);

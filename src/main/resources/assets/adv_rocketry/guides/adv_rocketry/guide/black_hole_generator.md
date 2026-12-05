@@ -14,7 +14,7 @@ Build the five-layer generator on a station orbiting a planet in a **black-hole 
 
 The generator consumes any item you put in its Input Hatch, one at a time. At the default settings, most items last **25 seconds** each. Dirt, cobblestone, stone, and netherrack last just **one tick** each.
 
-A linked **Horizon satellite** lets you run the generator on the planet below as well, provided you're in a black-hole system. Put its chip in the controller. Each Horizon module adds **15%** to output, up to **+90%** with six. At the defaults, six modules raise output from **500 FE/t** to **950 FE/t**. A stick will still last 25 seconds with all six modules.
+A linked **Horizon satellite** lets you run the generator on the planet below as well, provided you're in a black-hole system. Put its chip in the controller. Each Horizon module multiplies the output by **1.15**. At the default settings the generator starts at **500 FE/t**. One module raises it to **575 FE/t**, two to **661 FE/t**, and six to **1,156 FE/t**. A stick will still last 25 seconds with all six modules.
 
 Keep the satellite deployed above the same planet. It can boost one generator at a time. Take its chip out of the old generator before linking another. See [satellite assembly](satellite_builder.md) for the module recipe and launch steps.
 

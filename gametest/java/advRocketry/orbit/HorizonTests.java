@@ -9,6 +9,8 @@ import advRocketry.space.PlanetRuntime;
 import advRocketry.space.Star;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,6 +24,22 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("adv_rocketry")
 @PrefixGameTestTemplate(false)
 public final class HorizonTests {
+    @GameTest(template = "empty")
+    public static void horizonModulesCompoundBeforeRounding(GameTestHelper helper) {
+        int[] expected = {500, 575, 661, 760, 874, 1005, 1156};
+        for (int count = 0; count < expected.length; count++) {
+            var modules = new HorizonModules(Collections.nCopies(count, 15));
+            helper.assertTrue(modules.output(500) == expected[count], "Wrong FE/t with " + count + " modules");
+        }
+        var mixed = new HorizonModules(List.of(10, 25));
+        helper.assertTrue(mixed.output(800) == 1100, "Custom module percentages must multiply");
+        helper.assertTrue(mixed.output(3) == 4, "Fractional FE must survive until final output");
+        helper.assertTrue(HorizonModules.displayPercent(mixed.bonusPercent()).equals("37.5"), "Incorrect displayed bonus");
+        helper.assertTrue(new HorizonModules(Collections.nCopies(6, 10000)).output(500000) == Integer.MAX_VALUE,
+                "Large custom bonuses must saturate without overflowing");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void horizonAssemblyAndPersistence(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -39,9 +57,9 @@ public final class HorizonTests {
         SatelliteProperties properties = builder.inventory.getStackInSlot(10).get(ModComponents.SATELLITE);
         helper.assertTrue(
                 properties.type() == SatelliteType.HORIZON
-                        && properties.horizonBonus() == 90
+                        && properties.horizonModules().output(500) == 1156
                         && properties.powerGeneration() == 0,
-                "Six Horizon modules must give +90% and no power");
+                "Six Horizon modules must amplify 500 FE/t to 1,156 FE/t and produce no power of their own");
         var encoded = SatelliteProperties.CODEC
                 .encodeStart(JsonOps.INSTANCE, properties)
                 .getOrThrow();
@@ -60,13 +78,18 @@ public final class HorizonTests {
         } finally {
             buffer.release();
         }
+        encoded.getAsJsonObject().addProperty("horizon_bonus", 90);
+        helper.assertTrue(
+                SatelliteProperties.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow().horizonModules()
+                        .equals(properties.horizonModules()),
+                "Legacy chassis must recover its six stock modules");
         encoded.getAsJsonObject().remove("horizon_bonus");
         helper.assertTrue(
                 SatelliteProperties.CODEC
                                 .parse(JsonOps.INSTANCE, encoded)
                                 .getOrThrow()
-                                .horizonBonus()
-                        == 0,
+                                .horizonModules()
+                        .equals(HorizonModules.NONE),
                 "Old satellite components need a zero bonus default");
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Satellite record = galaxy.satellites.get(properties.id());
@@ -77,8 +100,15 @@ public final class HorizonTests {
         helper.assertTrue(record.energy == 0, "Horizon satellite produced or retained usable power");
         Satellite restored = Satellite.load(record.save());
         helper.assertTrue(
-                restored.horizonBonus == 90 && record.horizonTarget.equals(restored.horizonTarget),
+                restored.horizonModules.equals(properties.horizonModules()) && record.horizonTarget.equals(restored.horizonTarget),
                 "Satellite persistence lost bonus or exclusive target");
+        var oldSave = record.save();
+        oldSave.putInt("horizon_bonus", 90);
+        helper.assertTrue(Satellite.load(oldSave).horizonModules.equals(restored.horizonModules),
+                "Legacy deployed satellite lost its stock module count");
+        oldSave.putInt("horizon_bonus", 37);
+        helper.assertTrue(Satellite.load(oldSave).horizonModules.output(100) == 137,
+                "Unrecognized legacy total must retain its existing bonus");
         helper.assertTrue(
                 OrbitalRegistry.generation(new ItemStack(OrbitalRegistry.BASIC_SOLAR_PANEL.get())) == 32
                         && OrbitalRegistry.generation(new ItemStack(OrbitalRegistry.LARGE_SOLAR_PANEL.get())) == 160,
@@ -107,34 +137,32 @@ public final class HorizonTests {
         OrbitalBlockEntity first = (OrbitalBlockEntity) space.getBlockEntity(pos);
         OrbitalBlockEntity second = (OrbitalBlockEntity) space.getBlockEntity(pos.east());
         Satellite satellite = new Satellite(SatelliteType.HORIZON, 0, 720, 0);
-        satellite.horizonBonus = 90;
+        satellite.horizonModules = new HorizonModules(Collections.nCopies(6, 15));
         satellite.orbitPlanet = 941;
         long id = galaxy.newSatellite(satellite);
         ItemStack chip = new ItemStack(OrbitalRegistry.SATELLITE_CHIP.get());
         chip.set(ModComponents.SATELLITE_LINK, new SatelliteLink(id));
         first.inventory.setStackInSlot(0, chip.copy());
-        helper.assertTrue(HorizonSatelliteLogic.bonus(first) == 0, "Undeployed satellite applied a bonus");
+        helper.assertTrue(!HorizonSatelliteLogic.linkedModules(first).active(), "Undeployed satellite applied a bonus");
         satellite.deployed = true;
         helper.assertTrue(
-                HorizonSatelliteLogic.bonus(first) == 90, "Valid Horizon satellite did not apply its additive bonus");
+                HorizonSatelliteLogic.linkedModules(first).equals(satellite.horizonModules), "Valid Horizon satellite did not apply its module bonuses");
         helper.assertTrue(
-                HorizonSatelliteLogic.amplifiedOutput(500, first.horizonBonus) == 950
-                        && HorizonSatelliteLogic.amplifiedOutput(500, 15) == 575,
-                "Horizon output is not additive");
+                first.horizonModules.output(500) == 1156, "Linked generator lost the compound bonus");
         second.inventory.setStackInSlot(0, chip.copy());
-        helper.assertTrue(HorizonSatelliteLogic.bonus(second) == 0, "Copied chip duplicated a satellite bonus");
+        helper.assertTrue(!HorizonSatelliteLogic.linkedModules(second).active(), "Copied chip duplicated a satellite bonus");
         first.inventory.setStackInSlot(0, ItemStack.EMPTY);
         helper.assertTrue(
-                satellite.horizonTarget == null && HorizonSatelliteLogic.bonus(second) == 90,
+                satellite.horizonTarget == null && HorizonSatelliteLogic.linkedModules(second).equals(satellite.horizonModules),
                 "Removing the chip did not release the exclusive link");
         satellite.orbitPlanet = GalaxyData.EARTH_ID;
-        helper.assertTrue(HorizonSatelliteLogic.bonus(second) == 0, "Wrong orbit retained its bonus");
+        helper.assertTrue(!HorizonSatelliteLogic.linkedModules(second).active(), "Wrong orbit retained its bonus");
         satellite.orbitPlanet = 941;
         galaxy.stars.put(941, new Star(941, "Normal test star", 100, 1, 0, 0, false));
-        helper.assertTrue(HorizonSatelliteLogic.bonus(second) == 0, "Normal star applied a Horizon bonus");
+        helper.assertTrue(!HorizonSatelliteLogic.linkedModules(second).active(), "Normal star applied a Horizon bonus");
         galaxy.stars.put(941, new Star(941, "Horizon test", 100, 1, 0, 0, true));
         satellite.deployed = false;
-        helper.assertTrue(HorizonSatelliteLogic.bonus(second) == 0, "Recovered satellite retained its bonus");
+        helper.assertTrue(!HorizonSatelliteLogic.linkedModules(second).active(), "Recovered satellite retained its bonus");
         satellite.deployed = true;
         OrbitalBlock.cleanup(second);
         helper.assertTrue(satellite.horizonTarget == null, "Breaking a generator retained its exclusive link");
@@ -169,7 +197,7 @@ public final class HorizonTests {
                 "Unlinked generator FE=" + generator.powerMadeLastTick + ", input="
                         + input.inventory.getStackInSlot(0));
         Satellite satellite = new Satellite(SatelliteType.HORIZON, 0, 720, 0);
-        satellite.horizonBonus = 90;
+        satellite.horizonModules = new HorizonModules(Collections.nCopies(6, 15));
         satellite.deployed = true;
         satellite.orbitPlanet = 942;
         long id = galaxy.newSatellite(satellite);
@@ -178,9 +206,9 @@ public final class HorizonTests {
         generator.inventory.setStackInSlot(0, chip);
         BlackHoleGeneratorLogic.tick(generator);
         helper.assertTrue(
-                generator.powerMadeLastTick == 950
+                generator.powerMadeLastTick == 1156
                         && input.inventory.getStackInSlot(0).getCount() == 1,
-                "Linked planetary generator must burn one stone for 950 FE");
+                "Linked planetary generator must burn one stone for 1,156 FE");
         generator.inventory.setStackInSlot(0, ItemStack.EMPTY);
         BlackHoleGeneratorLogic.tick(generator);
         helper.assertTrue(

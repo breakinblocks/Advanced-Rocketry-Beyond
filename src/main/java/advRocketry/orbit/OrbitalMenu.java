@@ -55,8 +55,8 @@ public final class OrbitalMenu extends ModMenu {
         buffer.writeUtf(entity.dockingTarget, 32);
     }
 
-    public int horizonBonus() {
-        return data.value(39);
+    public String horizonBonus() {
+        return HorizonModules.displayPercent(Float.intBitsToFloat(data.value(39)));
     }
 
     public long asteroidSeed() {
@@ -124,7 +124,7 @@ public final class OrbitalMenu extends ModMenu {
             case 36 -> entity.observation.optionIndex;
             case 37 -> entity.observatory() ? ObservatoryLogic.researchData(entity, ResearchType.COMPOSITION) : 0;
             case 38 -> entity.observatory() ? ObservatoryLogic.researchData(entity, ResearchType.MASS) : 0;
-            case 39 -> entity.horizonBonus;
+            case 39 -> Float.floatToIntBits(entity.horizonModules.bonusPercent());
             case 40 -> entity.observatory() ? entity.artifactsInUse() : 0;
             default -> 0;
         };

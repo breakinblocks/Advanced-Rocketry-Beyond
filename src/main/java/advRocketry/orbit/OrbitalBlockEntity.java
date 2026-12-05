@@ -70,7 +70,7 @@ public final class OrbitalBlockEntity extends BlockEntity implements MenuProvide
     public int powerMadeLastTick;
     public long blackHoleBurnUntil;
     public long horizonSatelliteId;
-    public int horizonBonus;
+    public HorizonModules horizonModules = HorizonModules.NONE;
     public String elevatorDimension = "";
     public long elevatorPosition;
     long elevatorStation;
@@ -509,7 +509,7 @@ public final class OrbitalBlockEntity extends BlockEntity implements MenuProvide
         powerMadeLastTick = tag.getInt("power_last_tick");
         blackHoleBurnUntil = tag.getLong("black_hole_burn_until");
         horizonSatelliteId = tag.getLong("horizon_satellite");
-        horizonBonus = 0;
+        horizonModules = HorizonModules.NONE;
         observation.ticks = tag.getInt("observation_ticks");
         observation.openProgress = Math.clamp(tag.getInt("observatory_open_progress"), 0, 100);
         observation.candidate = tag.contains("asteroid_candidate") ? tag.getInt("asteroid_candidate") : -1;
