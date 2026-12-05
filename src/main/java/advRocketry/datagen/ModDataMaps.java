@@ -1,6 +1,7 @@
 package advRocketry.datagen;
 
 import advRocketry.DataMaps;
+import advRocketry.orbit.HorizonModules;
 import advRocketry.processing.ProcessingFluids;
 import advRocketry.space.BiomeMaterials;
 import java.util.Optional;
@@ -67,7 +68,8 @@ final class ModDataMaps extends DataMapProvider {
         builder(DataMaps.SATELLITE_MODULE)
                 .add(id("adv_rocketry:basic_satellite_solar_panel"), new DataMaps.SatelliteModule(32, 0, 0), false)
                 .add(id("adv_rocketry:large_satellite_solar_panel"), new DataMaps.SatelliteModule(160, 0, 0), false)
-                .add(id("adv_rocketry:horizon_satellite_module"), new DataMaps.SatelliteModule(0, 0, 0, 15), false)
+                .add(id("adv_rocketry:horizon_satellite_module"),
+                        new DataMaps.SatelliteModule(0, 0, 0, HorizonModules.DEFAULT_BONUS), false)
                 .add(id("adv_rocketry:battery"), new DataMaps.SatelliteModule(0, 10000, 0), false)
                 .add(id("adv_rocketry:advanced_battery"), new DataMaps.SatelliteModule(0, 40000, 0), false)
                 .add(id("adv_rocketry:item_data_storage"), new DataMaps.SatelliteModule(0, 0, 1000), false);

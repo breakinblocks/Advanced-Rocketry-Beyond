@@ -7,11 +7,18 @@ import java.util.Collections;
 import java.util.List;
 
 public final class HorizonModules {
+    public static final int DEFAULT_BONUS = 25;
     public static final HorizonModules NONE = new HorizonModules(List.of());
-    public static final Codec<HorizonModules> CODEC = Codec.withAlternative(
-            Codec.intRange(1, 60000).listOf(0, 6).xmap(HorizonModules::new, HorizonModules::bonuses),
+    private static final Codec<List<Integer>> BONUSES = Codec.intRange(1, 60000).listOf(0, 6);
+    private static final Codec<HorizonModules> LEGACY = Codec.withAlternative(
+            BONUSES.xmap(values -> new HorizonModules(values.stream()
+                    .map(value -> value == 15 ? DEFAULT_BONUS : value)
+                    .toList()), HorizonModules::bonuses),
             Codec.intRange(0, 60000),
             HorizonModules::fromLegacy);
+    // A named field distinguishes new datapack-defined 15% modules from old stock modules.
+    public static final Codec<HorizonModules> CODEC = Codec.withAlternative(
+            BONUSES.fieldOf("bonuses").codec().xmap(HorizonModules::new, HorizonModules::bonuses), LEGACY);
     private static final BigDecimal MAX_FE = BigDecimal.valueOf(Integer.MAX_VALUE);
 
     private final List<Integer> bonuses;
@@ -31,7 +38,7 @@ public final class HorizonModules {
     // Older saves stored only the sum. Recover stock module counts and preserve other totals as one bonus.
     static HorizonModules fromLegacy(int total) {
         if (total == 0) return NONE;
-        if (total <= 90 && total % 15 == 0) return new HorizonModules(Collections.nCopies(total / 15, 15));
+        if (total <= 90 && total % 15 == 0) return new HorizonModules(Collections.nCopies(total / 15, DEFAULT_BONUS));
         return new HorizonModules(List.of(total));
     }
 
