@@ -10,9 +10,11 @@ item_ids:
 
 # Black Hole Generator
 
-Build the five-layer generator on a station orbiting a planet in a **black-hole system**. Load fuel items into the Input Hatch and connect your cables or machines to the Power Output Plugs.
+Build the five-layer generator on a station orbiting a planet in a **black-hole system**. Connect your cables or machines to the Power Output Plugs.
 
-A linked **Horizon satellite** lets you run the generator on the planet below as well, provided you're in a black-hole system. Put its chip in the controller. Each Horizon module adds **15%** to output, up to **+90%** with six. At the defaults, six modules raise output from **500 FE/t** to **950 FE/t**. The boost won't change how long a given fuel item burns.
+The generator consumes any item you put in its Input Hatch, one at a time. At the default settings, most items last **25 seconds** each. Dirt, cobblestone, stone, and netherrack last just **one tick** each.
+
+A linked **Horizon satellite** lets you run the generator on the planet below as well, provided you're in a black-hole system. Put its chip in the controller. Each Horizon module adds **15%** to output, up to **+90%** with six. At the defaults, six modules raise output from **500 FE/t** to **950 FE/t**. A stick will still last 25 seconds with all six modules.
 
 Keep the satellite deployed above the same planet. It can boost one generator at a time. Take its chip out of the old generator before linking another. See [satellite assembly](satellite_builder.md) for the module recipe and launch steps.
 
