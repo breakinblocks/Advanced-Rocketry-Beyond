@@ -24,7 +24,7 @@ Two energy inputs and two outputs can sustain **10,000 FE/t**. Each output conne
 
 **Round robin** sends successive items to different destinations that can accept them. Fill-first fills one destination before moving on. Click the ghost filter with an item to match its type and components. You keep the item. Click with an empty cursor to clear the filter. It applies to this conduit's machine connections.
 
-Extraction can ignore redstone, require a signal, or require no signal. Check the source endpoint if connected cables remain idle.
+Choose whether extraction ignores the redstone signal, runs while the signal is on, or runs while it's off. Check the source endpoint if connected cables remain idle.
 
 ## Side filters and routing
 
@@ -34,21 +34,21 @@ Use the first row to change connection modes, then choose a face with the direct
 
 Higher **Priority** destinations receive items first. Anything left over goes to lower priorities. Within a priority group, the source can use legacy order, nearest, furthest, random, or round robin. Distance counts pipe hops. Source-side round robin picks a new preferred destination each operation. The shared item round-robin control distributes individual items.
 
-On the selected face, **Pull** sets the redstone condition for extraction and **Push** sets it for insertion. **Cap** cycles from one unit per extraction through larger amounts up to the network's normal maximum. **Channel** cycles between uncolored (-1) and 16 dye channels. Two pipes join only when their channels match, so an uncolored pipe can't bridge colors. Click a pipe with a dye to set its channel or use a tagged wrench to toggle the face between disconnected and Insert.
+On the selected face, **Pull** controls when a redstone signal allows extraction. **Push** controls when it allows insertion. **Cap** cycles from one unit per extraction through larger amounts up to the network's normal maximum. **Channel** cycles between uncolored (-1) and 16 dye channels. Two pipes join only when their channels match, so an uncolored pipe can't bridge colors. Click a pipe with a dye to set its channel or use a tagged wrench to toggle the face between disconnected and Insert.
 
 ## Retry delays, sensors, and overflow
 
 Turn on **Retry** if empty sources are wasting scans. It's off by default. Each face waits exponentially longer after a failed attempt, up to 80 ticks for items, 20 for fluids, or 4 for energy. Moving anything resets the delay. Changes to the configuration or a connection's capabilities wake the source. Adding stock to an outside inventory can leave it waiting until the next retry. Item pipes normally check once a second.
 
-With **Sensor on**, a successful transfer at this endpoint sends redstone strength 15 to adjacent blocks for 20 ticks. Keep the signal off the endpoint's own Pull/Push wiring unless you want it to control the next transfer.
+With **Sensor on**, a successful transfer at this endpoint sends a redstone signal at strength 15 to adjacent blocks for 20 ticks. Keep the signal off the endpoint's own Pull/Push wiring unless you want it to control the next transfer.
 
-Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and insertion redstone condition still apply. Jade shows the channel, priority, last transfer amount, retry state, and disposal setting without scanning inventories.
+Keep the default **Void off** to hold undelivered items or fluids. With **VOID ON**, an Insert face deletes matching overflow after trying every eligible receiver. The face's filter and its **Push** setting still apply. Jade shows the channel, priority, last transfer amount, retry state, and disposal setting without scanning inventories.
 
 ## Storage and crafting
 
 Open **Storage** on an Item Conduit to browse inventories on eligible Extract faces, 36 entries per page. Search by name or `@mod`. Left-click to withdraw up to a stack or right-click for one. The list refreshes while it's open and checks stock again when you click. It displays counts up to 99 and lists up to 4,096 distinct stacks. A large inventory can take several ticks to scan.
 
-**Deposit held** sends the stack on your cursor through eligible Insert faces. Both ends still obey their filters and redstone settings. Each open terminal can check 256 inventories per tick for manual transfers, independently of automatic transfers. You keep anything that won't fit, even with voiding enabled.
+**Deposit held** sends the stack on your cursor through eligible Insert faces. Both ends still check their filters and redstone signal settings. Each open terminal can check 256 inventories per tick for manual transfers, independently of automatic transfers. You keep anything that won't fit, even with voiding enabled.
 
 Place withdrawn ingredients in the crafting grid and take the result with a normal click. Shift-clicking the result is disabled. **Refill grid** pulls more of the exact ingredients you placed, up to a stack per occupied cell. Crafting uses only ingredients you've collected and handles containers like ordinary crafting. Close the terminal to stop scanning and return the grid's contents to your inventory. Anything that doesn't fit drops beside you.
 

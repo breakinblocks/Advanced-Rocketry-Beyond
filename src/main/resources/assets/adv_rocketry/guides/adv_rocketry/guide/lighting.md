@@ -15,7 +15,7 @@ item_ids:
 
 Take Thermite Torches or Circle Lights somewhere airless. Ordinary torches go out where they can't burn. You can relight them in a combustible atmosphere. Your server controls what extinguished torches drop.
 
-Supply a Force Field Projector with redstone to extend a barrier one block every five ticks in the direction it faces. Clear the path first. Cut the signal to retract it.
+While a Force Field Projector receives a redstone signal, its barrier extends one block every five ticks in the direction it faces. Clear the path first. Cut the signal to retract it.
 
 Use the Seal Detector to check whether the barrier seals your habitat.
 

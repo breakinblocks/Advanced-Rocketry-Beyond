@@ -18,7 +18,7 @@ Check that the machine has power, the exact items and fluid amounts in the recip
 
 ## A cable transfers nothing
 
-Set the face touching the source to Extract. Check the redstone setting, filters, fluid locks, and room at the destination. A disabled face breaks the connection through it. Keep the route loaded. Each energy output tops out at 5,000 FE/t.
+Set the face touching the source to Extract. Check whether the face needs a redstone signal or only runs when the signal is off. Check the filters, fluid locks, and room at the destination too. A disabled face breaks the connection through it. Keep the route loaded. Each energy output tops out at 5,000 FE/t.
 
 ## A rocket will not launch
 

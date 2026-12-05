@@ -747,7 +747,7 @@ final class ModLanguage extends LanguageProvider {
                 "Need 100 distance, mass and composition data");
         add("status.adv_rocketry.planet_discovery.no_planet_found", "No planet found");
         add("status.adv_rocketry.planet_discovery.searching_for_planets", "Searching for planets");
-        add("status.adv_rocketry.railgun.minimum_redstone", "Minimum %s, redstone %s");
+        add("status.adv_rocketry.railgun.minimum_redstone", "Minimum %s, redstone signal mode %s");
         add("status.adv_rocketry.railgun.transferred_items", "Transferred %s items");
         add("status.adv_rocketry.rocket.assembling_rocket", "Assembling rocket");
         add("status.adv_rocketry.rocket.assembly_requires_100_fe_per_tick", "Assembly requires 100 FE per tick");
@@ -1222,7 +1222,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.processing.not_consumed", "Not consumed");
         add("gui.adv_rocketry.processing.outputs", "Outputs");
         add("gui.adv_rocketry.processing.per_roll", "%s%% per roll");
-        add("gui.adv_rocketry.processing.redstone_press", "Redstone press; no power");
+        add("gui.adv_rocketry.processing.redstone_press", "Redstone signal, no FE");
         add("gui.adv_rocketry.processing.ticks", "%s ticks");
         add(
                 "gui.adv_rocketry.processing_category.preserves_the_armor_s_components",
@@ -1318,7 +1318,7 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "gui.adv_rocketry.transport.network_wide_round_robin_gives_each",
                 "Network-wide round robin gives each accepting destination one item per turn.");
-        add("gui.adv_rocketry.transport.redstone_ignore", "Ignore redstone");
+        add("gui.adv_rocketry.transport.redstone_ignore", "Ignore redstone signal");
         add("gui.adv_rocketry.transport.redstone_no_signal", "Needs no signal");
         add("gui.adv_rocketry.transport.redstone_signal", "Needs signal");
         add("gui.adv_rocketry.transport.routing_fill_first", "Routing: fill first");

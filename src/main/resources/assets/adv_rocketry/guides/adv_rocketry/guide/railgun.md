@@ -12,7 +12,7 @@ item_ids:
 
 A pair of Railguns sends item stacks between two sites in the same planetary system. Build an eleven-layer frame at each end of the route, then pair the controllers with a Linker.
 
-Feed items and FE to the sending railgun, and leave space at the receiver. If a stack won't launch, check the minimum stack size and redstone setting. Connect the local conduits to the hatches and keep both ends loaded.
+Feed items and FE to the sending railgun, and leave space at the receiver. If a stack won't launch, check the minimum stack size and whether the railgun requires a redstone signal to be on or off. Connect the local conduits to the hatches and keep both ends loaded.
 
 ## Build example
 
