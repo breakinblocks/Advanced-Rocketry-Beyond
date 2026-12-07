@@ -38,7 +38,7 @@ public final class PlanetClouds {
         }
     }
 
-    public static void render(PoseStack pose, Planet planet, float size, float alpha, float phase) {
+    public static void render(PoseStack pose, Planet planet, float size, float alpha) {
         var profile = EffectProfiles.get("planet");
         if (shader == null || !profile.enabled() || size < 1 || AdvancedRocketryConfig.effectDetail() == 0) return;
         var state = PlanetSkyState.resolve(planet, 80, 0, 0, 0, .8f);
@@ -49,7 +49,6 @@ public final class PlanetClouds {
         shader.safeGetUniform("CloudColor").set((float) tint.x, (float) tint.y, (float) tint.z);
         shader.safeGetUniform("Coverage").set(state.coverage());
         shader.safeGetUniform("Seed").set((float) Math.floorMod(planet.id + planet.sky.seed(), 997));
-        shader.safeGetUniform("LightDirection").set((float) Math.sin(phase), 0f, (float) Math.cos(phase));
         shader.safeGetUniform("Motion")
                 .set(
                         AdvancedRocketryConfig.reducedMotion()

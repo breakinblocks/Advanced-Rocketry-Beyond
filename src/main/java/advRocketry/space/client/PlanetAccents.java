@@ -16,10 +16,10 @@ import net.minecraft.client.Minecraft;
 public final class PlanetAccents {
     private PlanetAccents() {}
 
-    public static void render(PoseStack pose, Planet planet, float size, float alpha, float phase) {
+    public static void render(PoseStack pose, Planet planet, float size, float alpha) {
         if (!AdvancedRocketryConfig.advancedVfx() || !planet.hasShading() || planet.atmosphere <= 25) return;
         var profile = EffectProfiles.get("planet");
-        PlanetClouds.render(pose, planet, size, alpha, phase);
+        PlanetClouds.render(pose, planet, size, alpha);
         var aurora = EffectProfiles.get("celestial");
         if (!profile.enabled() && !(aurora.enabled() && planet.sky.aurora() > 0)) return;
         RenderSystem.setShaderColor(1, 1, 1, 1);

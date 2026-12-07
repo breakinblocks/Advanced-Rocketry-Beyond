@@ -105,16 +105,6 @@
       "values": [
         0
       ]
-    },
-    {
-      "name": "LightDirection",
-      "type": "float",
-      "count": 3,
-      "values": [
-        0,
-        0,
-        1
-      ]
     }
   ]
 }

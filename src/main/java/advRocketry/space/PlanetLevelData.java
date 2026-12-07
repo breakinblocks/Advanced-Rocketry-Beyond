@@ -25,16 +25,30 @@ public final class PlanetLevelData extends DerivedLevelData {
 
     @Override
     public long getDayTime() {
-        return scaledDayTime() + planet.dayTimeOffset;
+        return (long) Math.floor(scaledDayTime()) + planet.dayTimeOffset;
     }
 
-    private long scaledDayTime() {
-        return (long) (base.getDayTime() * 24000d / planet.rotationPeriod);
+    private double scaledDayTime() {
+        return (base.getDayTime() + (double) base.getDayTimeFraction()) * 24000d / planet.rotationPeriod;
+    }
+
+    // NeoForge sends these alongside the integer day time so clients can advance the same clock.
+    @Override
+    public float getDayTimeFraction() {
+        double time = scaledDayTime();
+        return (float) (time - Math.floor(time));
+    }
+
+    @Override
+    public float getDayTimePerTick() {
+        float rate = base.getDayTimePerTick();
+        if (planet.rotationPeriod == 24000) return rate;
+        return (float) ((rate < 0 ? 1 : rate) * 24000d / planet.rotationPeriod);
     }
 
     @Override
     public void setDayTime(long time) {
-        planet.dayTimeOffset = time - scaledDayTime();
+        planet.dayTimeOffset = time - (long) Math.floor(scaledDayTime());
         changed.run();
     }
 

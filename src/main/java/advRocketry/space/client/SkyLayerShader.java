@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
  */
 public final class SkyLayerShader {
     private static ShaderInstance color, texture;
-    static ShaderInstance stars, galaxy;
+    static ShaderInstance stars, galaxy, planetLighting;
 
     private SkyLayerShader() {}
 
@@ -24,6 +24,7 @@ public final class SkyLayerShader {
         texture = null;
         stars = null;
         galaxy = null;
+        planetLighting = null;
         try {
             event.registerShader(
                     new ShaderInstance(
@@ -49,6 +50,12 @@ public final class SkyLayerShader {
                             ResourceLocation.fromNamespaceAndPath(Main.MODID, "sky_galaxy"),
                             DefaultVertexFormat.POSITION_COLOR),
                     loaded -> galaxy = ShaderCompatibility.allowPlanetShader(loaded) ? loaded : null);
+            event.registerShader(
+                    new ShaderInstance(
+                            event.getResourceProvider(),
+                            ResourceLocation.fromNamespaceAndPath(Main.MODID, "sky_planet_lighting"),
+                            DefaultVertexFormat.POSITION_TEX_COLOR),
+                    loaded -> planetLighting = ShaderCompatibility.allowPlanetShader(loaded) ? loaded : null);
         } catch (IOException error) {
             LogUtils.getLogger().warn("Planet sky programs unavailable; using standard sky layers", error);
         }

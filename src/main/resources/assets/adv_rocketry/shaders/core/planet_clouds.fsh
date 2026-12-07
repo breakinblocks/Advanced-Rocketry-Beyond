@@ -4,7 +4,6 @@ uniform float Motion;
 uniform vec3 CloudColor;
 uniform float Coverage;
 uniform float Seed;
-uniform vec3 LightDirection;
 uniform vec4 ColorModulator;
 in vec2 texCoord;
 out vec4 fragColor;
@@ -26,6 +25,6 @@ void main() {
     float density = noise(uv) * .55 + noise(uv * 2.1) * .3 + noise(uv * 4.3) * .15;
     float cloud = smoothstep(.75 - Coverage * .5, .93 - Coverage * .5, density);
     float limb = smoothstep(0.0, .35, z);
-    fragColor = vec4(CloudColor * ColorModulator.rgb * (.15 + .85 * max(0.0, dot(vec3(p.x, p.y, z), LightDirection))),
+    fragColor = vec4(CloudColor * ColorModulator.rgb,
         cloud * limb * ColorModulator.a);
 }

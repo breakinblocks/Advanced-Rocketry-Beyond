@@ -29,11 +29,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** Native sky buffers retaining the original atmosphere fade and apparent celestial-body size. */
 public final class PlanetSky {
@@ -45,7 +48,6 @@ public final class PlanetSky {
     private static final ResourceLocation ACCRETION_DISK =
             ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/legacy/advancedrocketry/env/accretiondisk.png");
     private static final ResourceLocation RINGS = planetTexture("rings");
-    private static final ResourceLocation SHADOW = planetTexture("shadow");
     private static final ResourceLocation ATMOSPHERE = planetTexture("atmosphere");
 
     private static ResourceLocation planetTexture(String name) {
@@ -60,12 +62,13 @@ public final class PlanetSky {
     public static void render(ClientLevel level, Planet planet, Matrix4f view, float partialTick, Runnable setupFog) {
         if (ShaderCompatibility.shadowPass()) return;
         Matrix4f skyView = new Matrix4f(view);
+        double ticks = level.getGameTime() + (double) partialTick;
+        float dayAngle = dayAngle(level, partialTick);
         Station station = null;
         if (planet.id == GalaxyData.SPACE_ID && Minecraft.getInstance().player != null) {
             station = GalaxySync.clientStationAt(Minecraft.getInstance().player.blockPosition());
             if (station != null) {
-                double elapsed =
-                        station.anchored ? 0 : Math.max(0, level.getGameTime() - station.rotationTime + partialTick);
+                double elapsed = station.anchored ? 0 : Math.max(0, ticks - station.rotationTime);
                 for (int axis = 0; axis < 3; axis++) {
                     float angle = (float)
                             -Math.toRadians(station.rotationAngle[axis] + station.rotationVelocity[axis] * elapsed);
@@ -82,7 +85,7 @@ public final class PlanetSky {
         Star star = GalaxySync.clientStar(source.star);
         int distance = source.orbitalDistance;
         double visual = AtmosphereVisuals.perceivedLight(star, distance);
-        float daylight = (float) (Math.max(0, Math.cos(level.getTimeOfDay(partialTick) * Math.PI * 2))
+        float daylight = (float) (Math.max(0, Math.cos(dayAngle * Math.PI * 2))
                 * (PlanetEffects.visor("night_vision_upgrade") ? 1 : Math.clamp(visual, .05, 1.5)));
         float density = AtmosphereVisuals.densityAtHeight(
                 planet.atmosphere,
@@ -92,8 +95,7 @@ public final class PlanetSky {
         if (!planet.colorOverride)
             color = color.multiply(level.getSkyColor(
                     Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), partialTick));
-        double illumination =
-                illumination(planet, level.getTimeOfDay(partialTick), level.getGameTime() + (double) partialTick);
+        double illumination = illumination(planet, dayAngle, ticks);
         if (planet.id != GalaxyData.EARTH_ID) color = color.scale(illumination);
         color = new Vec3(Math.clamp(color.x, 0, 1), Math.clamp(color.y, 0, 1), Math.clamp(color.z, 0, 1));
         double thickness = Math.sqrt(Math.max(density, .81));
@@ -111,7 +113,7 @@ public final class PlanetSky {
         var state = PlanetSkyState.resolve(
                         planet,
                         camera.y,
-                        level.getTimeOfDay(partialTick),
+                        dayAngle,
                         level.getRainLevel(partialTick),
                         level.getThunderLevel(partialTick),
                         level.getBiome(Minecraft.getInstance()
@@ -121,8 +123,8 @@ public final class PlanetSky {
                                 .value()
                                 .getBaseTemperature())
                 .litBy(illumination);
-        PlanetAtmosphere.background(skyView, planet, state, color, level.getTimeOfDay(partialTick));
-        PlanetAtmosphere.night(skyView, planet, state, level.getGameTime() + (double) partialTick);
+        PlanetAtmosphere.background(skyView, planet, state, color, dayAngle);
+        PlanetAtmosphere.night(skyView, planet, state, ticks);
         float starBrightness = Math.clamp(
                 Math.max(state.night(), 1 - Math.min(1, state.density()))
                         * (1 - state.weather())
@@ -133,10 +135,10 @@ public final class PlanetSky {
         Matrix4f starView = new Matrix4f(RenderSystem.getModelViewMatrix())
                 .mul(skyView)
                 .rotateY((float) (-Math.PI / 2))
-                .rotateX(level.getTimeOfDay(partialTick) * (float) (Math.PI * 2));
-        GalacticSky.render(starView, planet, star, state, starBrightness, level.getGameTime() + (double) partialTick);
+                .rotateX(dayAngle * (float) (Math.PI * 2));
+        GalacticSky.render(starView, planet, star, state, starBrightness, ticks);
         if (station != null && station.inWarp()) {
-            drawWarp(skyView, station, level.getGameTime() + (double) partialTick);
+            drawWarp(skyView, station, ticks);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
             RenderSystem.enableCull();
@@ -148,7 +150,7 @@ public final class PlanetSky {
         SpaceNavigation navigation =
                 player != null && player.getVehicle() instanceof RocketEntity rocket ? rocket.navigation() : null;
         if (navigation != null) {
-            drawNavigation(skyView, navigation, level.getGameTime() + (double) partialTick);
+            drawNavigation(skyView, navigation, ticks);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
             RenderSystem.enableCull();
@@ -159,16 +161,15 @@ public final class PlanetSky {
         PoseStack pose = new PoseStack();
         pose.mulPose(skyView);
         pose.mulPose(Axis.YP.rotationDegrees(-90));
-        pose.mulPose(Axis.XP.rotationDegrees(level.getTimeOfDay(partialTick) * 360));
+        pose.mulPose(Axis.XP.rotationDegrees(dayAngle * 360));
         float bodyScale = 100f / Math.max(1, distance);
-        float time = level.getGameTime() + partialTick;
         drawStar(
                 pose,
                 star == null ? 100 : star.temperature(),
                 star == null ? 1 : star.size(),
                 star != null && star.blackHole(),
                 bodyScale,
-                time);
+                ticks);
         if (star != null && !star.companions().isEmpty()) {
             pose.pushPose();
             float phase = 360f / star.companions().size();
@@ -176,7 +177,7 @@ public final class PlanetSky {
                 pose.mulPose(Axis.YP.rotationDegrees(phase));
                 pose.pushPose();
                 pose.mulPose(Axis.XP.rotationDegrees(companion.separation() * bodyScale));
-                drawStar(pose, companion.temperature(), companion.size(), companion.blackHole(), bodyScale, time);
+                drawStar(pose, companion.temperature(), companion.size(), companion.blackHole(), bodyScale, ticks);
                 pose.popPose();
             }
             pose.popPose();
@@ -186,36 +187,38 @@ public final class PlanetSky {
             pose.pushPose();
             pose.mulPose(Axis.XP.rotationDegrees(180));
             float altitude = station.altitude;
-            drawPlanet(pose, orbiting, apparentSize(orbiting, altitude), 0, 1);
+            drawPlanet(pose, orbiting, apparentSize(orbiting, altitude), new Vector3f(0, 0, 1), 1, null);
             pose.popPose();
         } else if (planet.parent >= 0) {
             Planet parent = GalaxySync.clientPlanet(planet.parent);
             if (parent != null) {
-                double angle = planet.orbitalAngle(level.getGameTime() + (double) partialTick, star, parent);
+                double angle = planet.orbitalAngle(ticks, star, parent);
                 pose.pushPose();
-                pose.mulPose(Axis.ZP.rotationDegrees((float) planet.orbitalPhi));
-                pose.mulPose(Axis.XP.rotation((float) (Math.PI + angle)));
+                var orbit = Axis.ZP.rotationDegrees((float) planet.orbitalPhi).rotateX((float) (Math.PI + angle));
+                pose.mulPose(orbit);
                 drawPlanet(
                         pose,
                         parent,
                         apparentSize(parent, planet.orbitalDistance),
-                        (float) angle,
-                        1 - atmosphere * daylight * .6f * (float) Math.clamp(illumination, 0, 1));
+                        spriteLight(orbit, new Vector3f(0, 1, 0)),
+                        1 - atmosphere * daylight * .6f * (float) Math.clamp(illumination, 0, 1),
+                        planet);
                 pose.popPose();
             }
         }
         for (Planet moon : GalaxySync.clientPlanets()) {
             if (moon.parent != planet.id) continue;
-            double angle = moon.orbitalAngle(level.getGameTime() + (double) partialTick, star, planet);
+            double angle = moon.orbitalAngle(ticks, star, planet);
             pose.pushPose();
-            pose.mulPose(Axis.ZP.rotationDegrees((float) moon.orbitalPhi));
-            pose.mulPose(Axis.XP.rotation((float) angle));
+            var orbit = Axis.ZP.rotationDegrees((float) moon.orbitalPhi).rotateX((float) angle);
+            pose.mulPose(orbit);
             drawPlanet(
                     pose,
                     moon,
                     apparentSize(moon, moon.orbitalDistance),
-                    (float) angle,
-                    1 - atmosphere * daylight * .6f * (float) Math.clamp(illumination, 0, 1));
+                    spriteLight(orbit, new Vector3f(0, 1, 0)),
+                    1 - atmosphere * daylight * .6f * (float) Math.clamp(illumination, 0, 1),
+                    null);
             pose.popPose();
         }
         if (planet.rings) {
@@ -225,12 +228,28 @@ public final class PlanetSky {
             quad(pose.last().pose(), RINGS, 150);
             pose.popPose();
         }
-        PlanetAtmosphere.clouds(skyView, planet, state, level.getGameTime() + (double) partialTick, camera);
+        PlanetAtmosphere.clouds(skyView, planet, state, ticks, camera);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         setupFog.run();
+    }
+
+    static float dayAngle(ClientLevel level, float partialTick) {
+        var type = level.dimensionType();
+        long day = level.getDayTime();
+        if (type.hasFixedTime()) return type.timeOfDay(day);
+        float rate = level.getDayTimePerTick();
+        double fraction = level.getDayTimeFraction();
+        if (level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT))
+            fraction += partialTick * (double) (rate < 0 ? 1 : rate);
+        long whole = (long) Math.floor(fraction);
+        long start = Math.floorMod(day + whole, 24000);
+        float from = type.timeOfDay(start);
+        float to = type.timeOfDay(start + 1);
+        // Minecraft's angle wraps from one turn to zero at noon.
+        return (float) ((from + (fraction - whole) * (to < from ? to + 1 - from : to - from)) % 1);
     }
 
     static double illumination(Planet planet, float celestialAngle, double ticks) {
@@ -266,7 +285,7 @@ public final class PlanetSky {
                 ? Vec3.ZERO
                 : SpaceNavigation.bodyPosition(focus, star, null, ticks).scale(-1);
         Vec3 sunDirection = stellarPosition.subtract(navigation.position);
-        PoseStack pose = facing(view, sunDirection);
+        PoseStack pose = facing(view, facingRotation(sunDirection));
         float scale = (float) (10000 / Math.max(1, sunDirection.length()));
         drawStar(
                 pose,
@@ -274,14 +293,14 @@ public final class PlanetSky {
                 star == null ? 1 : star.size(),
                 star != null && star.blackHole(),
                 scale,
-                (float) ticks);
+                ticks);
         if (star != null && !star.companions().isEmpty()) {
             float phase = 360f / star.companions().size();
             for (Star.Companion companion : star.companions()) {
                 pose.mulPose(Axis.YP.rotationDegrees(phase));
                 pose.pushPose();
                 pose.mulPose(Axis.XP.rotationDegrees(companion.separation() * scale));
-                drawStar(pose, companion.temperature(), companion.size(), companion.blackHole(), scale, (float) ticks);
+                drawStar(pose, companion.temperature(), companion.size(), companion.blackHole(), scale, ticks);
                 pose.popPose();
             }
         }
@@ -295,7 +314,10 @@ public final class PlanetSky {
             Vec3 delta = bodyPosition.subtract(navigation.position);
             float size = (float) Math.clamp(
                     SpaceNavigation.radius(body, focus == null) * 100 / Math.max(1, delta.length()), .05, 160);
-            drawPlanet(facing(view, delta), body, size, (float) Math.atan2(delta.z, delta.x), 1);
+            var orientation = facingRotation(delta);
+            PoseStack bodyPose = facing(view, orientation);
+            Vec3 light = stellarPosition.subtract(bodyPosition).normalize();
+            drawPlanet(bodyPose, body, size, spriteLight(orientation, light.toVector3f()), 1, null);
             if (focus != null) {
                 var stations = GalaxySync.clientStations().entrySet().stream()
                         .filter(entry -> entry.getValue().orbits(body.id)
@@ -306,7 +328,7 @@ public final class PlanetSky {
                     Vec3 location = SpaceNavigation.stationPosition(body, bodyPosition, index, stations.size())
                             .subtract(navigation.position);
                     tint(0x70ffff, 1);
-                    quad(facing(view, location).last().pose(), SUN, (float)
+                    quad(facing(view, facingRotation(location)).last().pose(), SUN, (float)
                             Math.clamp(3000 / Math.max(1, location.length()), .2, 12));
                 }
             }
@@ -348,20 +370,30 @@ public final class PlanetSky {
         RenderSystem.defaultBlendFunc();
     }
 
-    private static PoseStack facing(Matrix4f view, Vec3 direction) {
-        Vec3 normalized = direction.lengthSqr() < .0001 ? new Vec3(0, 1, 0) : direction.normalize();
+    private static PoseStack facing(Matrix4f view, Quaternionf orientation) {
         PoseStack pose = new PoseStack();
         pose.mulPose(view);
-        pose.mulPose(new Quaternionf()
-                .rotationTo(0, 1, 0, (float) normalized.x, (float) normalized.y, (float) normalized.z));
+        pose.mulPose(orientation);
         return pose;
+    }
+
+    private static Quaternionf facingRotation(Vec3 direction) {
+        Vec3 normalized = direction.lengthSqr() < .0001 ? new Vec3(0, 1, 0) : direction.normalize();
+        return new Quaternionf().rotationTo(0, 1, 0, (float) normalized.x, (float) normalized.y, (float) normalized.z);
+    }
+
+    private static Vector3f spriteLight(Quaternionf orientation, Vector3f light) {
+        orientation.transformInverse(light);
+        // U runs along local X, V along Z, and the visible hemisphere faces local -Y.
+        return light.set(light.x, light.z, -light.y);
     }
 
     private static void tint(int color, float alpha) {
         RenderSystem.setShaderColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha);
     }
 
-    private static void drawPlanet(PoseStack pose, Planet planet, float size, float shadowAngle, float alpha) {
+    private static void drawPlanet(
+            PoseStack pose, Planet planet, float size, Vector3f light, float alpha, Planet observerMoon) {
         ResourceLocation icon = planet.customIcon.isBlank()
                 ? planet.icon()
                 : ICONS.computeIfAbsent(planet.customIcon, ignored -> customIcon(planet));
@@ -371,17 +403,25 @@ public final class PlanetSky {
         }
         RenderSystem.setShaderColor(1, 1, 1, alpha);
         quad(pose.last().pose(), icon, size);
-        PlanetAccents.render(pose, planet, size, alpha, shadowAngle);
-        if (planet.hasShading()) {
-            if (planet.atmosphere > 25) {
-                tint(planet.skyColor, alpha * .5f);
-                quad(pose.last().pose(), ATMOSPHERE, size);
+        // The shipped planet sprites have a 60-pixel disc on a 72-pixel canvas.
+        float discScale = planet.customIcon.isBlank() ? 5f / 6 : 1;
+        PlanetAccents.render(pose, planet, size * discScale, alpha);
+        var lighting = SkyLayerShader.planetLighting;
+        if (planet.hasShading() && lighting != null && size > 0) {
+            lighting.safeGetUniform("LightDirection").set(light);
+            lighting.safeGetUniform("DiscScale").set(discScale);
+            float moonRadius =
+                    observerMoon == null ? 0 : apparentSize(observerMoon, observerMoon.orbitalDistance) / size;
+            lighting.safeGetUniform("ObserverMoon").set(100 / (size * discScale), moonRadius);
+            tint(planet.skyColor, alpha);
+            lighting.safeGetUniform("Atmosphere").set(planet.atmosphere > 25 ? .5f : 0f);
+            int previousTexture = RenderSystem.getShaderTexture(1);
+            RenderSystem.setShaderTexture(1, ATMOSPHERE);
+            try {
+                quad(pose.last().pose(), icon, size, 100, lighting);
+            } finally {
+                RenderSystem.setShaderTexture(1, previousTexture);
             }
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotation((float) Math.PI / 2 - shadowAngle));
-            RenderSystem.setShaderColor(0, 0, 0, alpha);
-            quad(pose.last().pose(), SHADOW, size * 1.05f);
-            pose.popPose();
         }
         RenderSystem.setShaderColor(1, 1, 1, 1);
     }
@@ -402,7 +442,7 @@ public final class PlanetSky {
     }
 
     private static void drawStar(
-            PoseStack pose, int temperature, float size, boolean blackHole, float bodyScale, float time) {
+            PoseStack pose, int temperature, float size, boolean blackHole, float bodyScale, double time) {
         if (!blackHole) {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             float[] color = Star.color(temperature);
@@ -413,7 +453,7 @@ public final class PlanetSky {
         }
         pose.pushPose();
         pose.translate(0, 100, 0);
-        pose.mulPose(Axis.YP.rotationDegrees(-time * 5));
+        pose.mulPose(Axis.YP.rotationDegrees((float) (-time * 5 % 360)));
         RenderSystem.setShaderColor(1, .5f, .4f, 1);
         quad(pose.last().pose(), BLACK_HOLE, size * 2.5f * bodyScale, 0);
         pose.popPose();
@@ -421,7 +461,7 @@ public final class PlanetSky {
             pose.pushPose();
             pose.translate(0, 100, 0);
             pose.mulPose(Axis.XP.rotationDegrees(80));
-            pose.mulPose(Axis.YP.rotationDegrees(time / (2f + layer)));
+            pose.mulPose(Axis.YP.rotationDegrees((float) (time / (2 + layer) % 360)));
             RenderSystem.setShaderColor(1, .5f + layer * .15f, .4f + layer * .2f, 1);
             quad(pose.last().pose(), ACCRETION_DISK, size * (20 - layer * 6.25f) * bodyScale, 0);
             pose.popPose();
@@ -433,7 +473,12 @@ public final class PlanetSky {
     }
 
     private static void quad(Matrix4f matrix, ResourceLocation texture, float size, float height) {
-        RenderSystem.setShader(SkyLayerShader::texture);
+        quad(matrix, texture, size, height, SkyLayerShader.texture());
+    }
+
+    private static void quad(
+            Matrix4f matrix, ResourceLocation texture, float size, float height, ShaderInstance shader) {
+        RenderSystem.setShader(() -> shader);
         RenderSystem.setShaderTexture(0, texture);
         // These sky sprites are magnified far beyond their native resolution.
         // Restore the resource pack's filter after this draw, including on failure.

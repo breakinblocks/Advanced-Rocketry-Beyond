@@ -53,6 +53,14 @@ public final class PlanetTests {
         planet.rotationPeriod = 48000;
         boolean[] changed = {false};
         var data = new PlanetLevelData(world, planet, () -> changed[0] = true);
+        float baseRate = world.overworldData().getDayTimePerTick();
+        helper.assertTrue(
+                data.getDayTimePerTick() == .5f * (baseRate < 0 ? 1 : baseRate),
+                "Client clock rate does not match the planet's rotation period");
+        double expectedTime = (original + (double) world.overworldData().getDayTimeFraction()) * .5;
+        helper.assertTrue(
+                Math.abs(data.getDayTime() + (double) data.getDayTimeFraction() - expectedTime) < .00001,
+                "Client time sync lost the fractional planet day");
         long morning = (data.getDayTime() / 24000 + 1) * 24000;
         data.setDayTime(morning);
         helper.assertTrue(data.getDayTime() == morning, "Sleep did not advance local time");
