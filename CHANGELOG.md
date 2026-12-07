@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+
+- Smoothed the motion of the Sun, stars, and planets between game ticks.
+- Removed the faint square behind Earth when viewed from Luna.
+- Earth now waxes and wanes as Luna orbits, and Luna's shadow crosses Earth during an eclipse.
+
 ## 1.1.1
 
 - Planet lookups by dimension now use a map instead of searching the whole planet list, which cuts the server time spent on mob spawning in busy worlds.

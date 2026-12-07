@@ -32,7 +32,9 @@ public final class PlanetLevelData extends DerivedLevelData {
         return (base.getDayTime() + (double) base.getDayTimeFraction()) * 24000d / planet.rotationPeriod;
     }
 
+    // Note for me so I dont forget later.
     // NeoForge sends these alongside the integer day time so clients can advance the same clock.
+    // Used to render the smooth sky transition instead of jerky updates
     @Override
     public float getDayTimeFraction() {
         double time = scaledDayTime();
