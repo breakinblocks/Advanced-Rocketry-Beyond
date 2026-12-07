@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Planet lookups by dimension now use a map instead of searching the whole planet list, which cuts the server time spent on mob spawning in busy worlds.
+
 ## 1.1.0
 
 - Rewrote nearly all the Field Guide pages.

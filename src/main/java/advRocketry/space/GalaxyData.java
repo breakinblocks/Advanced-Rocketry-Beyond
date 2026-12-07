@@ -7,11 +7,14 @@ import advRocketry.Main;
 import advRocketry.orbit.Mission;
 import advRocketry.orbit.Satellite;
 import advRocketry.orbit.Station;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -30,7 +33,88 @@ public final class GalaxyData extends SavedData {
     public final Map<Integer, Star> stars = new LinkedHashMap<>();
     public final Map<ResourceLocation, Integer> starDefinitions = new LinkedHashMap<>();
     public final Map<ResourceLocation, Integer> planetIds = new LinkedHashMap<>();
-    public final Map<Integer, Planet> planets = new LinkedHashMap<>();
+    public final Map<Integer, Planet> planets = new LinkedHashMap<>() {
+        @Override
+        public Planet put(Integer key, Planet value) {
+            dimensionIndex = null;
+            return super.put(key, value);
+        }
+
+        @Override
+        public void putAll(Map<? extends Integer, ? extends Planet> map) {
+            dimensionIndex = null;
+            super.putAll(map);
+        }
+
+        @Override
+        public Planet putIfAbsent(Integer key, Planet value) {
+            dimensionIndex = null;
+            return super.putIfAbsent(key, value);
+        }
+
+        @Override
+        public Planet remove(Object key) {
+            dimensionIndex = null;
+            return super.remove(key);
+        }
+
+        @Override
+        public boolean remove(Object key, Object value) {
+            dimensionIndex = null;
+            return super.remove(key, value);
+        }
+
+        @Override
+        public Planet replace(Integer key, Planet value) {
+            dimensionIndex = null;
+            return super.replace(key, value);
+        }
+
+        @Override
+        public boolean replace(Integer key, Planet oldValue, Planet newValue) {
+            dimensionIndex = null;
+            return super.replace(key, oldValue, newValue);
+        }
+
+        @Override
+        public void replaceAll(BiFunction<? super Integer, ? super Planet, ? extends Planet> function) {
+            dimensionIndex = null;
+            super.replaceAll(function);
+        }
+
+        @Override
+        public Planet computeIfAbsent(Integer key, Function<? super Integer, ? extends Planet> function) {
+            dimensionIndex = null;
+            return super.computeIfAbsent(key, function);
+        }
+
+        @Override
+        public Planet computeIfPresent(
+                Integer key, BiFunction<? super Integer, ? super Planet, ? extends Planet> function) {
+            dimensionIndex = null;
+            return super.computeIfPresent(key, function);
+        }
+
+        @Override
+        public Planet compute(Integer key, BiFunction<? super Integer, ? super Planet, ? extends Planet> function) {
+            dimensionIndex = null;
+            return super.compute(key, function);
+        }
+
+        @Override
+        public Planet merge(
+                Integer key, Planet value, BiFunction<? super Planet, ? super Planet, ? extends Planet> function) {
+            dimensionIndex = null;
+            return super.merge(key, value, function);
+        }
+
+        @Override
+        public void clear() {
+            dimensionIndex = null;
+            super.clear();
+        }
+    };
+    private volatile Map<ResourceLocation, Planet> dimensionIndex;
     public final Map<Long, Satellite> satellites = new LinkedHashMap<>();
     public final Map<String, String> pendingElevatorUnlinks = new LinkedHashMap<>();
     public final Map<Long, Station> stations = new LinkedHashMap<>();
@@ -77,10 +161,8 @@ public final class GalaxyData extends SavedData {
     }
 
     public Planet planet(Level level) {
-        return planets.values().stream()
-                .filter(planet -> planet.dimension.equals(level.dimension().location()))
-                .findFirst()
-                .orElse(planets.get(EARTH_ID));
+        Planet planet = byDimension(level.dimension().location());
+        return planet != null ? planet : planets.get(EARTH_ID);
     }
 
     public Planet find(Level level) {
@@ -88,10 +170,13 @@ public final class GalaxyData extends SavedData {
     }
 
     public Planet byDimension(ResourceLocation key) {
-        return planets.values().stream()
-                .filter(planet -> planet.dimension.equals(key))
-                .findFirst()
-                .orElse(null);
+        Map<ResourceLocation, Planet> index = dimensionIndex;
+        if (index == null) {
+            index = new HashMap<>();
+            for (Planet planet : planets.values()) index.putIfAbsent(planet.dimension, planet);
+            dimensionIndex = index;
+        }
+        return index.get(key);
     }
 
     public Planet ensureExternalPlanet(ServerLevel level) {
