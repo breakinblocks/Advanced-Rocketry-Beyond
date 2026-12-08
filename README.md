@@ -1,66 +1,48 @@
 # Advanced Rocketry Beyond
 
-![Advanced Rocketry Beyond logo](metadata/ar_logo_transparent.png)
+![Advanced Rocketry Beyond](https://raw.githubusercontent.com/breakinblocks/Advanced-Rocketry-Beyond/1.21.1/metadata/ar_logo_transparent.png)
 
-Advanced Rocketry: Beyond carries the original Advanced Rocketry forward into NeoForge and more modern MC versions. The first thing you'll notice is that it's now a self contained mod, no need for external Lib dependencies like libvulpes. 
+**Advanced Rocketry Beyond** brings the original space exploration mod to NeoForge. You can build a rocket on your launch pad and then you and your friends and launch into space. You can use the same pad to send station modules into orbit or send a rocket mining while you're off exploring. The mod works out of the box and no longer relies on a separate LibVulpes installation.
 
-You still design and fly your own rockets as you always did. Beyond gives you new worlds to explore and new ways to plan missions, build machines, and build a warp capable space station or starship.
+## Exploring other worlds
 
-## Revamped planets with improved worldgen and data driven opportunities
+You can land your rocket on a floating island on a fractured planet and you might see a second layer of islands below you. Higher gravity makes the islands thicker. On worlds with rivers, it cuts deeper riverbeds based on the gravity of that world. You can explore a variety of new procedurally generated worlds like our new ocean worlds, frozen plains, skyland gas giants, earthlike and volcanic fields. We've added a lot of new customized presets for you to explore as well as tons of pack maker tools to completely customize the experience. Basically we've added a lot more to the procedural generation of these random gen planets.
 
-Set down on the ice fields of Rime, explore an ocean world, or pick out a landing spot among the floating islands of a fractured planet. Gravity shapes the data driven terrain, and a cave can have an ecosystem all its own depending on the atmospheric pressure, temperature, gravity and other defined data points. Look for mineral blooms underground or collect jointed reeds along a riverbank. You can cultivate both back home. Spin a harvest of mineral blooms in a centrifuge for quartz, or turn the reeds into paper.
+From orbit, you can see bands of cloud following the curve of the planet. The clouds thicken during storms. On some worlds you'll see auroras after dark. From an airless moon, you can see the dusty band of the galaxy across the clear sky. These skies work with vanilla rendering and with compatible shader packs through Iris.
 
-Each planet has a dynamic sky. Storms thicken and darken the clouds, and on some worlds auroras appear after nightfall. From orbit, you can see cloud bands along the curve of the planet. On an airless moon, the dusty band of the galaxy stretches across a cloudless sky. These skies work with vanilla rendering and compatible shader packs through Iris.
+## Take your station with you
 
-Down on the surface, volcanic fields and caves have their own ambient sounds.
+You start by building a basic module on the ground and then launching it into orbit. Once you've got your basic space station (Or starship if you decide to build in that sort of manner) you can join pieces to the station or build directly off of it. You can even install an Area Gravity Controller in your workshop that lets you control the amount of gravity, from none to earthlike or even higher. Sliding airlocks and sealable blocks (easily added to with block tags) keep the air inside to allow you to make a pressurized room. If a room loses pressure a new system lets the Seal Detector draw a trail you can visibly follow to find the gap in the hull.
 
-## Life aboard a station
+Between launches, a Space Elevator can carry you back to the surface without needing to spend rocket fuel each trip. When you're ready to leave orbit, add a Warp Core and choose a destination on the Warp Controller. When you initiate a warp the entire spacestation/starship warps with you, include all of the infrastructure you've setup on it. From there you can launch down to new worlds in whatever solar system you've chosen to warp to.
 
-Launch station modules from the ground and join them at docking ports. Drift through the finished station in zero gravity, or fit a gravity controller so you can walk around your workshop. you can build a space elevator to give you a faster way back to the surface between launches.
+## Give your rockets a day job
 
-Sliding airlocks keep pressurized rooms sealed. If a room loses air, your Seal Detector shows a trail to the gap in the hull. Your suit's oxygen supply also works underwater when you wear the helmet and chest plate.
+You can use the Observatory to program an Asteroid Chip for a mining run. Cargo loaders and unloaders can handle the freight between flights. For gas mining, launch a rocket from a station orbiting a gas giant. Just Enough Items (JEI) shows what a mission can bring back and which fuel your engine takes (Customizable further by datapacks).
 
-When you're ready to move the station, pick a destination on the Warp Controller. You can watch the stars streak past and see how much of the trip is left.
+Satellites allow you to survey for ore or beam solar power down to a receiver you've setup at a base you're orbiting to transfer energy. To mine the planet below your station, build an Orbital Laser aboard it. If you decide to settle on the surface, an Atmosphere Terraformer lets you change the biome and atmosphere there.
 
-## Missions and orbital industry
+A **Black Hole Generator** can run aboard a station orbiting a black hole. You feed it junk items into its input hatch and the injector sends it into the singularity to generate a large amount of FE depending on how many gravity modules you've installed.
 
-Send uncrewed rockets to mine asteroids or scoop gas from gas giants. The Observatory can program asteroid mining chips automatically, and cargo loaders and unloaders handle the freight between flights. With Just Enough Items (JEI), you can check what an asteroid might yield, which gases a planet supplies, and what fuel your rocket takes.
+## Specialized machines for your workshop
 
-Satellites can map ore and beam solar power down to a receiver. An Orbital Laser Drill lets you mine from your station. Back on the ground, you can use an Atmosphere Terraformer to change the air on a planet.
+The Holographic Projector shows a full-size blueprint for the currently selected multiblock and well render it where you plan to build. Check the materials list and you can scroll through the layers as you build it. A red outline will show you if a block is out of place so you can fix the structure placement. The optional **Advanced Rocketry Field Guide** for GuideMe covers all of the various builds.
 
-### Power from a black hole
+The machines all have various working animations. For example, you can watch as the Precision Laser Etcher's beam traces the circuitry in real time as you make a processor. On the Solar Array, the output bar lights up while it's generating power and several other functional texture animation additions have made it into the mod. The Electric Arc Furnace has new recipes, and you can speed up compatible machines with better motors and coils. If a machine loses power or its Output Hatch fills up, the current batch will resume once power or space is available again.
 
-The redesigned Black Hole Generator has a cylindrical containment vessel. You can watch the injector feed a stream of matter toward the singularity as the generator turns fuel into power.
+## For pack makers
 
-Build one aboard a station orbiting a black hole, or launch a Horizon satellite above a planet in a black hole system to run a generator on the surface. Insert the satellite's chip into the generator to link the pair. Each Horizon module multiplies the generator's output by 1.25. At the default settings, six modules raise it from 500 to 1,907 FE/t on the same fuel.
+You can generate a galaxy of your own or build a star system around dimensions your players already know about. You can use the included world presets or disable them. You can also do things like making the End or a modded dimension reachable by rocket, then choose which ores and structures players will find on each world. You can bury a fluid reservoir under a moon or make a particular gas giant the only source of another mod's fluid.
 
-## Building with a blueprint
-
-The Holo Projector shows the whole machine where you plan to build it. Step through the layers, check which materials you need, and spot a misplaced block by its red outline. The optional GuideME Field Guide covers everything from assembling your first rocket to fitting a warp core.
-
-Machines have new faces and sounds, the hovercraft has a visible seat, and the glass in a sliding airlock lets you see who's on the other side. Launch pad blocks now form a single border around the pad, even around gaps you leave in the concrete.
-
-The machinery redesign goes beyond the controller blocks. You can complete new recipes in an Electric Arc Furnace. On a working Precision Laser Etcher, you can watch the beam etch the piece its actually working on. Solar Arrays lights up along its output bar while it's generating power. 
-
-You can tune the machines themselves, too. Better motors and coils shorten processing times in machines that accept them. If the power cuts out or the output hatch fills up, the batch picks up where it left off once power or storage is available again.
-
-## Vast improvements for Pack developers
-
-The entire mod is now datapack driven. All galaxies, solar systems, planets, moons and other celestial bodies can be either randomly generated or defined to your specification. You can even target existing dimensions like The end, or Twilight forest (for example) as valid planetary bodies. You can define custom ore generation, map it to your own custom data driven dimensions or use one of the many presets that are now included to carve out the planets you want to bring for your players.
-
-You can further gate or restrict access to certain planets with artifact keys which must be crafted and inserted into either your warp core to allow warping to those destinations, or into the observatory which will restrict mining missions to those celestial bodies.
-
-You can build a reason to visit each world. Give a moon buried fluid reservoirs, choose which structures can appear there, or make a particular gas giant the source of a fluid from another mod. Asteroid missions have their own ore mix and travel time, so a longer expedition can bring home something players can't mine near their first launch pad.
-
-The workshop can fit your pack's progression as well. Change a multiblock's layout and the Holo Projector will show players the new build. Processing recipes can use other mods' materials and fluids, require a reusable catalyst, or give a chance at a byproduct. You can also choose which fluids fuel each kind of rocket engine and how long an item burns in the Black Hole Generator. The [datapack reference](DATAPACKS.md) has the details and examples.
+You can require an artifact key for a warp destination or an asteroid mining mission. Set a mission's travel time and ore yield, choose which fuels the rockets burn, or use datapacks/kubejs to write machine recipes that use your pack's materials. If you change a machine's shape (nbt file override), the Holographic Projector will show players your layout. [Datapack reference and examples](https://github.com/breakinblocks/Advanced-Rocketry-Beyond/blob/1.21.1/DATAPACKS.md)
 
 ## Credits
 
-Block, item, and space suit art by xMausie, including the machines, airlocks, and hovercraft.
+**xMausie** created Beyond's new block, item, and space suit art, including the artwork for its machines, airlocks, and hovercraft.
 
-Thank you to everyone who built the original Advanced Rocketry. zmaster587 created the mod, dmodoomsirius maintained it, and voidsong-dragonfly contributed to its development. Proxy_Player created textures for the original mod's texture pack. [Original project and team credits](https://www.curseforge.com/minecraft/mc-mods/advanced-rocketry)
+**zmaster587** created Advanced Rocketry, **dmodoomsirius** maintained it, and **voidsong-dragonfly** contributed to its development. **Proxy\_Player** made textures for the original mod's texture pack.
 
-Beyond builds on the original team's code for rockets, stations, and planetary travel. This project exists because people wrote and maintained that code, fixed bugs, translated the mod, and shared their work. Our thanks also go to everyone else listed in the [original repository's contributor history](https://github.com/Advanced-Rocketry/AdvancedRocketry/graphs/contributors).
+Thank you to everyone who built the original rockets, stations, and planetary travel systems, fixed bugs, and translated the mod. Your work gave us a place to start with Beyond. [Original project](https://www.curseforge.com/minecraft/mc-mods/advanced-rocketry) · [Contributor credits](https://github.com/breakinblocks/Advanced-Rocketry-Beyond/blob/1.21.1/README.md#credits)
 
 1478599553, AnodeCathode, axieum, Brycey92, Burchard36, CallMeFoxie, codetaylor, darkfusion58, DarkGuardsman, DRKV333, ErdbeerbaerLP, ezeiger92, fimzks, Foxgreat, IMarvinTPA, itsmeow, IvanSteklow, josephcsible, Jummit, KuroPeach, Lanse505, m3gagluk, Mazdallier, metehus, MouJouNakki, phit, Quarris, ROMVoid95, SFort, StargateMC, Storm-HF, TheRandomLabs, Thutmose, Thysium, tomasbjerre, TotalHamman, tterrag1098, wlich, wormzjl, and zack-emmert.
 
