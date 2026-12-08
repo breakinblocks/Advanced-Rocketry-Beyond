@@ -13,12 +13,14 @@ import advRocketry.processing.ProcessingRegistry;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.PlanetRuntime;
 import advRocketry.util.AssemblyFailure;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
@@ -136,8 +138,7 @@ public final class RocketTests {
                         && RocketFuelRegistry.multiplier(
                                         RocketPartBlock.Fuel.MONOPROPELLANT,
                                         ResourceLocation.withDefaultNamespace("water"))
-                                == 0
-                        && RocketFuelRegistry.maximumMultiplier(RocketPartBlock.Fuel.MONOPROPELLANT) == 2,
+                                == 0,
                 "Original rocket-fuel multiplier did not convert fuel points to millibuckets");
         helper.succeed();
     }
@@ -156,6 +157,92 @@ public final class RocketTests {
         helper.assertTrue(
                 RocketTrajectory.injectionBurn(earth, moon, true, 100, 4, 10) == 200,
                 "Asteroid burn multiplier was ignored");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nuclearThrustFollowsTheFilledFluid(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var ship = new RocketStructure();
+        ship.fuel = RocketPartBlock.Fuel.NUCLEAR;
+        ship.capacity = 1000;
+        ship.consumption = 1;
+        ship.cells.add(new RocketStructure.Cell(
+                BlockPos.ZERO,
+                RocketRegistry.PARTS.get("nuclear_rocket_motor").get().defaultBlockState(),
+                new CompoundTag()));
+        var tankData = new CompoundTag();
+        ship.cells.add(new RocketStructure.Cell(
+                BlockPos.ZERO.above(),
+                RocketRegistry.PARTS.get("nuclear_fuel_tank").get().defaultBlockState(),
+                tankData));
+        ship.cells.add(new RocketStructure.Cell(
+                BlockPos.ZERO.above(2),
+                ProcessingRegistry.part("nuclear_core").defaultBlockState(),
+                new CompoundTag()));
+        ship.countNuclearParts();
+        var builder = new RocketBlockEntity(
+                BlockPos.ZERO, RocketRegistry.PARTS.get("rocket_builder").get().defaultBlockState());
+        int amount = RocketAssembly.scanFuel(builder, level, ship, 1f, candidate -> 100);
+        helper.assertTrue(
+                amount == 100 && builder.thrust == 35,
+                "Empty scan combined the weak fluid's efficiency with another fuel's thrust");
+        var methane = new FluidStack(
+                ProcessingFluids.DEFINITIONS.get("liquid_methane").source.get(), 400);
+        var rocket = RocketRegistry.ROCKET.get().create(level);
+        rocket.initialize(ship, helper.absolutePos(BlockPos.ZERO));
+        rocket.fluids.fill(methane, IFluidHandler.FluidAction.SIMULATE);
+        helper.assertTrue(ship.thrust == 35 && rocket.propellant() == 0, "Simulated fill changed the rocket");
+        int filled = rocket.fluids.fill(methane, IFluidHandler.FluidAction.EXECUTE);
+        helper.assertTrue(
+                filled == 400 && ship.thrust == 80 && rocket.enoughFuel(100) && !rocket.enoughFuel(101),
+                "Fueling an assembled rocket ignored the selected fluid's thrust or efficiency");
+        var tank = new FluidTank(1000);
+        tank.setFluid(methane);
+        tankData.put("tank", tank.writeToNBT(level.registryAccess(), new CompoundTag()));
+        amount = RocketAssembly.scanFuel(builder, level, ship, 1f, candidate -> 100);
+        helper.assertTrue(amount == 400 && builder.thrust == 80, "Pre-filled scan used another fluid's stats");
+        var loaded = RocketStructure.load(ship.save(true));
+        helper.assertTrue(
+                loaded.nuclearThrust(RocketFuelRegistry.fluidId(methane)) == 80,
+                "Reload lost nuclear motor or core counts");
+        ship.cells.removeLast();
+        ship.countNuclearParts();
+        helper.assertTrue(
+                ship.nuclearThrust(RocketFuelRegistry.fluidId(methane)) == 0, "Motor produced thrust without a core");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void retiredRocketPartsLoadAsStandardParts(GameTestHelper helper) {
+        var ship = new RocketStructure();
+        ship.cells.add(new RocketStructure.Cell(
+                BlockPos.ZERO,
+                RocketRegistry.PARTS.get("advanced_rocket_motor").get().defaultBlockState(),
+                new CompoundTag()));
+        ship.cells.add(new RocketStructure.Cell(
+                BlockPos.ZERO.above(),
+                RocketRegistry.PARTS.get("fuel_tank").get().defaultBlockState(),
+                new CompoundTag()));
+        var saved = ship.save(true);
+        var palette = saved.getList("palette", Tag.TAG_COMPOUND);
+        palette.getCompound(0).putString("Name", "adv_rocketry:advanced_bipropellant_rocket_motor");
+        palette.getCompound(1).putString("Name", "adv_rocketry:oxidizer_fuel_tank");
+        saved.putString("fuel", "BIPROPELLANT");
+        saved.putInt("capacity", 1000);
+        saved.putInt("oxidizer_capacity", 1000);
+        var mission = new CompoundTag();
+        mission.put("ship", saved);
+        mission.putInt("propellant", 120);
+        mission.putInt("oxidizer", 80);
+        var rocket = RocketEntity.returnFromMission(helper.getLevel(), mission, List.of());
+        helper.assertTrue(rocket.structure().cells.equals(ship.cells), "Saved rocket palette lost its parts");
+        helper.assertTrue(
+                rocket.fluids.getTanks() == 1
+                        && rocket.fluids.getTankCapacity(0) == 2000
+                        && rocket.propellant() == 200
+                        && rocket.enoughFuel(400),
+                "Legacy rocket failed to recover standard tank capacity and fuel");
         helper.succeed();
     }
 

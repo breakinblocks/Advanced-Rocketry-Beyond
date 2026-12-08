@@ -21,7 +21,6 @@ final class ModItemModels extends ModItemModelHelpers {
                 model("item/" + name, "minecraft:item/generated", null, true, "layer0", "block/" + name);
             else model("item/" + name, "block/" + name, null, true);
         model("item/advanced_battery", "minecraft:item/generated", null, true, "layer0", "item/battery1");
-        model("item/advanced_bipropellant_rocket_motor", "block/advanced_bipropellant_rocket_motor", null, true);
         model("item/advanced_circuit", "minecraft:item/generated", null, true, "layer0", "item/advancedcircuit");
         model(
                 "item/advanced_circuit_plate",
@@ -77,8 +76,6 @@ final class ModItemModels extends ModItemModelHelpers {
         model("item/beacon_finder", "minecraft:item/generated", null, true, "layer0", "item/beaconfinder");
         model("item/biome_changer_remote", "minecraft:item/generated", null, true, "layer0", "item/biomechanger");
         model("item/biome_scanner", "block/biome_scanner", null, true);
-        model("item/bipropellant_fuel_tank", "block/bipropellant_fuel_tank", null, true);
-        model("item/bipropellant_rocket_motor", "block/bipropellant_rocket_motor", null, true);
         model("item/black_hole_generator", "block/black_hole_generator", null, true);
         model("item/blast_brick", "block/blast_brick", null, true);
         model("item/block_advanced_structure_block", "block/block_advanced_structure_block", null, true);
@@ -232,7 +229,6 @@ final class ModItemModels extends ModItemModelHelpers {
         model("item/orbital_laser", "block/orbital_laser", null, true);
         model("item/ore_mapper", "minecraft:item/generated", null, true, "layer0", "item/satelliteprimaryfunction4");
         model("item/ore_scanner", "minecraft:item/generated", null, true, "layer0", "item/orescanner");
-        model("item/oxidizer_fuel_tank", "block/oxidizer_fuel_tank", null, true);
         bucket("item/oxygen_bucket", "adv_rocketry:oxygen");
         model("item/oxygen_charger", "block/oxygen_charger", null, true);
         model("item/oxygen_vent", "block/oxygen_vent", null, true);

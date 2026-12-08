@@ -7,7 +7,9 @@ import advRocketry.DataMaps;
 import advRocketry.Main;
 import java.util.Optional;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /** Parses the original per-engine fuel fluid lists and fuel-point multipliers. */
@@ -30,29 +32,30 @@ public final class RocketFuelRegistry {
         Optional<Float> value =
                 switch (type) {
                     case MONOPROPELLANT -> propellant.monopropellant();
-                    case BIPROPELLANT -> propellant.bipropellant();
-                    case OXIDIZER -> propellant.oxidizer();
                     case NUCLEAR -> propellant.nuclear();
                 };
         return value.orElse(0f);
     }
 
     public static ResourceLocation defaultFluid(RocketPartBlock.Fuel type) {
-        return ResourceLocation.fromNamespaceAndPath(
-                Main.MODID,
-                switch (type) {
-                    case MONOPROPELLANT -> "rocket_fuel";
-                    case BIPROPELLANT, NUCLEAR -> "hydrogen";
-                    case OXIDIZER -> "oxygen";
-                });
+        var preferred = ResourceLocation.fromNamespaceAndPath(
+                Main.MODID, type == RocketPartBlock.Fuel.NUCLEAR ? "hydrogen" : "rocket_fuel");
+        if (multiplier(type, preferred) > 0) return preferred;
+        return BuiltInRegistries.FLUID.getDataMap(DataMaps.ROCKET_PROPELLANT).keySet().stream()
+                .map(ResourceKey::location)
+                .filter(fluid -> multiplier(type, fluid) > 0)
+                .sorted()
+                .findFirst()
+                .orElse(BuiltInRegistries.FLUID.getKey(Fluids.EMPTY));
     }
 
-    public static double maximumMultiplier(RocketPartBlock.Fuel type) {
-        double maximum = 0;
-        for (DataMaps.Propellant propellant :
-                BuiltInRegistries.FLUID.getDataMap(DataMaps.ROCKET_PROPELLANT).values())
-            maximum = Math.max(maximum, multiplier(type, propellant));
-        return maximum;
+    public static int nuclearThrust(ResourceLocation fluid) {
+        return BuiltInRegistries.FLUID
+                .getHolder(fluid)
+                .map(holder -> holder.getData(DataMaps.ROCKET_PROPELLANT))
+                .filter(fuel -> fuel.nuclear().isPresent())
+                .map(DataMaps.Propellant::nuclearThrust)
+                .orElse(0);
     }
 
     public static int cost(int fuelPoints, RocketPartBlock.Fuel type, ResourceLocation fluid) {
@@ -63,7 +66,7 @@ public final class RocketFuelRegistry {
     public static double availablePoints(
             int millibuckets, double carry, RocketPartBlock.Fuel type, ResourceLocation fluid) {
         double multiplier = multiplier(type, fluid);
-        return (millibuckets - carry) * (multiplier > 0 ? multiplier : 1);
+        return (millibuckets - carry) * multiplier;
     }
 
     public static double unroundedCost(

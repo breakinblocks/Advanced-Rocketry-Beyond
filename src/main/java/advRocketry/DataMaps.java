@@ -25,16 +25,14 @@ public final class DataMaps {
                 .apply(instance, BlackHoleFuel::new));
     }
 
-    public record Propellant(
-            Optional<Float> monopropellant,
-            Optional<Float> bipropellant,
-            Optional<Float> oxidizer,
-            Optional<Float> nuclear) {
+    public record Propellant(Optional<Float> monopropellant, Optional<Float> nuclear, int nuclearThrust) {
+        public static final int DEFAULT_NUCLEAR_THRUST = 35;
         public static final Codec<Propellant> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         POSITIVE.optionalFieldOf("monopropellant").forGetter(Propellant::monopropellant),
-                        POSITIVE.optionalFieldOf("bipropellant").forGetter(Propellant::bipropellant),
-                        POSITIVE.optionalFieldOf("oxidizer").forGetter(Propellant::oxidizer),
-                        POSITIVE.optionalFieldOf("nuclear").forGetter(Propellant::nuclear))
+                        POSITIVE.optionalFieldOf("nuclear").forGetter(Propellant::nuclear),
+                        ExtraCodecs.POSITIVE_INT
+                                .optionalFieldOf("nuclear_thrust", DEFAULT_NUCLEAR_THRUST)
+                                .forGetter(Propellant::nuclearThrust))
                 .apply(instance, Propellant::new));
     }
 

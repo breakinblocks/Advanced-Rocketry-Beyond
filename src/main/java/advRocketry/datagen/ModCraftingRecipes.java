@@ -111,16 +111,6 @@ final class ModCraftingRecipes extends ModRecipeHelpers {
                 tag("c:plates/copper"));
         shaped(
                 output,
-                "legacy/advbipropellantengine",
-                "adv_rocketry:advanced_bipropellant_rocket_motor",
-                1,
-                List.of("sss", " t ", "t t"),
-                's',
-                tag("c:ingots/titanium_iridium"),
-                't',
-                tag("c:plates/titanium_aluminide"));
-        shaped(
-                output,
                 "legacy/advengine",
                 "adv_rocketry:advanced_rocket_motor",
                 1,
@@ -253,16 +243,6 @@ final class ModCraftingRecipes extends ModRecipeHelpers {
                 tag("c:batteries"));
         shaped(
                 output,
-                "legacy/bipropellantengine",
-                "adv_rocketry:bipropellant_rocket_motor",
-                1,
-                List.of("sss", " t ", "t t"),
-                's',
-                tag("c:ingots/titanium"),
-                't',
-                tag("c:plates/steel"));
-        shaped(
-                output,
                 "legacy/blackholegenerator",
                 "adv_rocketry:black_hole_generator",
                 1,
@@ -286,18 +266,6 @@ final class ModCraftingRecipes extends ModRecipeHelpers {
                 16,
                 item("minecraft:magma_cream"),
                 item("minecraft:bricks"));
-        shaped(
-                output,
-                "legacy/blockbipropellantfueltank",
-                "adv_rocketry:bipropellant_fuel_tank",
-                1,
-                List.of("s s", "pSp", "s s"),
-                's',
-                tag("c:rods/steel"),
-                'S',
-                tag("c:sheets/steel"),
-                'p',
-                tag("c:plates/steel"));
         shapeless(
                 output,
                 "legacy/blockconcrete",
@@ -330,18 +298,6 @@ final class ModCraftingRecipes extends ModRecipeHelpers {
                 tag("c:sheets/titanium"),
                 'p',
                 tag("c:plates/titanium"));
-        shaped(
-                output,
-                "legacy/blockoxidizerfueltank",
-                "adv_rocketry:oxidizer_fuel_tank",
-                1,
-                List.of("sSs", "p p", "s s"),
-                's',
-                tag("c:rods/steel"),
-                'S',
-                tag("c:sheets/steel"),
-                'p',
-                tag("c:plates/steel"));
         shaped(
                 output,
                 "legacy/blockpump",

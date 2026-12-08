@@ -205,6 +205,18 @@ public final class OriginalRecipeParityTests {
         for (var entry : rows) {
             var row = entry.getAsJsonArray();
             String name = row.get(1).getAsString();
+            if (name.equals("advbipropellantengine")
+                    || name.equals("bipropellantengine")
+                    || name.equals("blockbipropellantfueltank")
+                    || name.equals("blockoxidizerfueltank")) {
+                helper.assertTrue(
+                        helper.getLevel()
+                                .getRecipeManager()
+                                .byKey(ResourceLocation.parse("adv_rocketry:legacy/" + name))
+                                .isEmpty(),
+                        "Retired rocket recipe is still available: " + name);
+                continue;
+            }
             var original = row.get(2).getAsJsonObject();
             var expected = LegacyArtifactIds.resolve(
                     ResourceLocation.parse(original.get("item").getAsString().toLowerCase(Locale.ROOT)),

@@ -89,17 +89,8 @@ public final class RocketRegistry {
         ITEMS.register("monitoring_station", () -> new BlockItem(MONITORING_STATION.get(), new Item.Properties()));
         part("rocket_motor", RocketPartBlock.Kind.ENGINE, RocketPartBlock.Fuel.MONOPROPELLANT, 10, 1);
         part("advanced_rocket_motor", RocketPartBlock.Kind.ENGINE, RocketPartBlock.Fuel.MONOPROPELLANT, 50, 3);
-        part("bipropellant_rocket_motor", RocketPartBlock.Kind.ENGINE, RocketPartBlock.Fuel.BIPROPELLANT, 10, 1);
-        part(
-                "advanced_bipropellant_rocket_motor",
-                RocketPartBlock.Kind.ENGINE,
-                RocketPartBlock.Fuel.BIPROPELLANT,
-                50,
-                3);
-        part("nuclear_rocket_motor", RocketPartBlock.Kind.ENGINE, RocketPartBlock.Fuel.NUCLEAR, 35, 1);
+        part("nuclear_rocket_motor", RocketPartBlock.Kind.ENGINE, RocketPartBlock.Fuel.NUCLEAR, 0, 1);
         part("fuel_tank", RocketPartBlock.Kind.TANK, RocketPartBlock.Fuel.MONOPROPELLANT, 0, 0);
-        part("bipropellant_fuel_tank", RocketPartBlock.Kind.TANK, RocketPartBlock.Fuel.BIPROPELLANT, 0, 0);
-        part("oxidizer_fuel_tank", RocketPartBlock.Kind.TANK, RocketPartBlock.Fuel.OXIDIZER, 0, 0);
         part("nuclear_fuel_tank", RocketPartBlock.Kind.TANK, RocketPartBlock.Fuel.NUCLEAR, 0, 0);
         part("guidance_computer", RocketPartBlock.Kind.GUIDANCE, RocketPartBlock.Fuel.MONOPROPELLANT, 0, 0);
         part("rocket_builder", RocketPartBlock.Kind.BUILDER, RocketPartBlock.Fuel.MONOPROPELLANT, 0, 0);
@@ -185,6 +176,22 @@ public final class RocketRegistry {
     }
 
     public static void register(IEventBus bus) {
+        // Resolve retired parts in saved chunks, inventories and rocket palettes.
+        Map.of(
+                        "bipropellant_rocket_motor",
+                        "rocket_motor",
+                        "advanced_bipropellant_rocket_motor",
+                        "advanced_rocket_motor",
+                        "bipropellant_fuel_tank",
+                        "fuel_tank",
+                        "oxidizer_fuel_tank",
+                        "fuel_tank")
+                .forEach((oldName, newName) -> {
+                    var from = ResourceLocation.fromNamespaceAndPath(Main.MODID, oldName);
+                    var to = ResourceLocation.fromNamespaceAndPath(Main.MODID, newName);
+                    BLOCKS.addAlias(from, to);
+                    ITEMS.addAlias(from, to);
+                });
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);

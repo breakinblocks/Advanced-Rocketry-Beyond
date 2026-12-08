@@ -3,7 +3,6 @@ package advRocketry.rocket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -39,15 +38,12 @@ final class RocketDisassembly {
             }
         }
         int primary = Math.max(0, (int) Math.floor(rocket.propellant - rocket.primaryFuelCarry + 1e-9));
-        int secondary = Math.max(0, (int) Math.floor(rocket.oxidizer - rocket.oxidizerFuelCarry + 1e-9));
-        int primaryTanks = 0, secondaryTanks = 0;
+        int tanks = 0;
         for (var cell : rocket.structure.cells)
-            if (cell.state().getBlock() instanceof RocketPartBlock part && part.kind == RocketPartBlock.Kind.TANK) {
-                if (part.fuel == RocketPartBlock.Fuel.OXIDIZER) secondaryTanks++;
-                else primaryTanks++;
-            }
+            if (cell.state().getBlock() instanceof RocketPartBlock part && part.kind == RocketPartBlock.Kind.TANK)
+                tanks++;
         int perTank = RocketBlockEntity.tankCapacity();
-        if ((long) primaryTanks * perTank < primary || (long) secondaryTanks * perTank < secondary) {
+        if ((long) tanks * perTank < primary) {
             refuseDisassembly(
                     player, Component.translatable("message.adv_rocketry.rocket.the_rocket_tanks_cannot_hold_its"));
             return;
@@ -89,12 +85,9 @@ final class RocketDisassembly {
                 if (entity instanceof RocketBlockEntity component
                         && cell.state().getBlock() instanceof RocketPartBlock part
                         && part.kind == RocketPartBlock.Kind.TANK) {
-                    boolean oxidizerTank = part.fuel == RocketPartBlock.Fuel.OXIDIZER;
-                    int amount = Math.min(perTank, oxidizerTank ? secondary : primary);
-                    ResourceLocation fuel = oxidizerTank ? rocket.oxidizerFluid : rocket.primaryFluid;
-                    component.tank.setFluid(new FluidStack(BuiltInRegistries.FLUID.get(fuel), amount));
-                    if (oxidizerTank) secondary -= amount;
-                    else primary -= amount;
+                    int amount = Math.min(perTank, primary);
+                    component.tank.setFluid(new FluidStack(BuiltInRegistries.FLUID.get(rocket.primaryFluid), amount));
+                    primary -= amount;
                 }
                 entity.setChanged();
             }

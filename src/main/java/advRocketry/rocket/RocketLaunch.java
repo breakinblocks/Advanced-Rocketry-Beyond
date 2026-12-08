@@ -108,6 +108,19 @@ final class RocketLaunch {
                 && current.parent != target.id
                 && !(target.parent >= 0 && target.parent == current.parent))
             error = Component.translatable("message.adv_rocketry.rocket.this_flight_requires_a_trans_body");
+        if (rocket.propellant > 0) {
+            rocket.updateNuclearThrust();
+            if (error == null
+                    && AdvancedRocketryConfig.rocketsRequireFuel()
+                    && RocketFuelRegistry.multiplier(rocket.structure.fuel, rocket.primaryFluid) <= 0)
+                error = Component.translatable(
+                        "message.adv_rocketry.rocket_structure.rocket_tank_contains_an_unconfigured_fuel");
+        }
+        if (error == null
+                && rocket.structure.fuel == RocketPartBlock.Fuel.NUCLEAR
+                && rocket.propellant > 0
+                && rocket.structure.acceleration(rocket.deployable ? 1f : current.gravity) <= 0)
+            error = Component.translatable("message.adv_rocketry.rocket_assembly.thrust_must_exceed_rocket_mass_under");
         int needed = gasMission
                 ? rocket.structure.capacity
                 : rocket.structure.requiredFuel(

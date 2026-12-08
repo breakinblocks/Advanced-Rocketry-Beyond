@@ -2,6 +2,7 @@ package advRocketry.compat.jei;
 
 import advRocketry.DataMaps;
 import advRocketry.client.ui.UiTheme;
+import advRocketry.rocket.RocketFuelRegistry;
 import advRocketry.rocket.RocketPartBlock;
 import advRocketry.rocket.RocketRegistry;
 import advRocketry.util.Texts;
@@ -46,8 +47,6 @@ public final class RocketPropellantCategory implements IRecipeCategory<RocketPro
                     var propellant = entry.getValue();
                     List<Use> uses = new ArrayList<>();
                     use(uses, RocketPartBlock.Fuel.MONOPROPELLANT, propellant.monopropellant());
-                    use(uses, RocketPartBlock.Fuel.BIPROPELLANT, propellant.bipropellant());
-                    use(uses, RocketPartBlock.Fuel.OXIDIZER, propellant.oxidizer());
                     use(uses, RocketPartBlock.Fuel.NUCLEAR, propellant.nuclear());
                     if (!uses.isEmpty()) displays.add(new Display(entry.getKey().location(), fluid, List.copyOf(uses)));
                 });
@@ -59,13 +58,9 @@ public final class RocketPropellantCategory implements IRecipeCategory<RocketPro
     }
 
     static List<ItemStack> parts(RocketPartBlock.Fuel fuel, RocketPartBlock.Kind kind) {
-        RocketPartBlock.Fuel engineFuel =
-                fuel == RocketPartBlock.Fuel.OXIDIZER ? RocketPartBlock.Fuel.BIPROPELLANT : fuel;
-        RocketPartBlock.Fuel tankFuel = fuel;
         return RocketRegistry.PARTS.values().stream()
                 .map(supplier -> supplier.get())
-                .filter(part ->
-                        part.kind == kind && part.fuel == (kind == RocketPartBlock.Kind.ENGINE ? engineFuel : tankFuel))
+                .filter(part -> part.kind == kind && part.fuel == fuel)
                 .map(ItemStack::new)
                 .toList();
     }
@@ -148,7 +143,8 @@ public final class RocketPropellantCategory implements IRecipeCategory<RocketPro
                     Texts.translate(
                             "gui.adv_rocketry.jei.rocket_propellant."
                                     + use.fuel().name().toLowerCase(Locale.ROOT),
-                            String.format("%.2f", use.multiplier())),
+                            String.format("%.2f", use.multiplier()),
+                            RocketFuelRegistry.nuclearThrust(display.id())),
                     48,
                     32 + i * ROW,
                     UiTheme.TEXT,

@@ -1,11 +1,7 @@
 {
   "values": {
     "#c:hydrogen": {
-      "bipropellant": 1.0,
       "nuclear": 1.0
-    },
-    "#c:oxygen": {
-      "oxidizer": 1.0
     },
     "#c:rocket_fuel": {
       "monopropellant": 2.0

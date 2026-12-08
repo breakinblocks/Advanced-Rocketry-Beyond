@@ -50,7 +50,7 @@ Suits, oxygen vents and chargers accept `#c:oxygen`; jetpacks and chargers accep
 `#c:hydrogen`. Terraformers consume `#c:oxygen` and `#c:nitrogen`. Tanks preserve
 the supplied fluid ID and components; a partly filled tank only mixes identical
 fluid stacks. AR supplies source and flowing entries in these common tags.
-Rocket propellant defaults use `#c:hydrogen`, `#c:oxygen`, and `#c:rocket_fuel`
+Rocket propellant defaults use `#c:hydrogen` and `#c:rocket_fuel`
 through the `adv_rocketry:rocket_propellant` fluid data map. The Fuel Generator's
 rocket-fuel recipe also accepts `#c:rocket_fuel`.
 
@@ -413,9 +413,26 @@ Under `data/<namespace>/data_maps/<registry>/`:
 | Data map | Registry | Fields |
 |---|---|---|
 | `adv_rocketry:black_hole_fuel` | item | `burn_time` in ticks |
-| `adv_rocketry:rocket_propellant` | fluid | Multipliers for `monopropellant`, `bipropellant`, `oxidizer`, `nuclear` |
+| `adv_rocketry:rocket_propellant` | fluid | Fuel points per mB for `monopropellant` or `nuclear`, plus optional `nuclear_thrust` per motor |
 | `adv_rocketry:gas_giant_gas` | fluid | `min_gravity`, `max_gravity`, `chance` |
 | `adv_rocketry:satellite_module` | item | `power_generation`, `energy_storage`, `data_storage` |
+
+### Nuclear rocket propellants
+
+Place `data/adv_rocketry/data_maps/fluid/rocket_propellant.json` in a datapack with higher priority than the mod defaults. This example replaces the defaults, keeps ordinary Rocket Fuel, and gives nuclear rockets two alternatives to hydrogen.
+
+```json
+{
+  "replace": true,
+  "values": {
+    "#c:rocket_fuel": { "monopropellant": 2.0 },
+    "adv_rocketry:liquid_methane": { "nuclear": 1.0, "nuclear_thrust": 50 },
+    "minecraft:water": { "nuclear": 0.5, "nuclear_thrust": 20 }
+  }
+}
+```
+
+`nuclear` is a positive number of fuel points per mB. `nuclear_thrust` is a positive integer giving thrust per Nuclear Rocket Motor and defaults to 35. Nuclear Cores cap the combined motor thrust before the server's rocket thrust multiplier applies. Omit `replace` to add fuels alongside existing entries.
 
 ## Client effect resource packs
 

@@ -4,18 +4,23 @@
 package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.DataMaps;
 import advRocketry.ModTags;
 import advRocketry.processing.ProcessingRegistry;
 import advRocketry.space.GalaxyData;
 import advRocketry.util.AssemblyFailure;
 import advRocketry.util.Texts;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -56,27 +61,15 @@ public final class RocketAssembly {
                         Component.translatable("message.adv_rocketry.rocket_assembly.a_guidance_computer_is_required"));
             var launchPlanet = GalaxyData.get(level.getServer()).planet(level);
             float gravity = launchPlanet.gravity;
-            if (structure.acceleration(gravity) <= 0)
-                throw new AssemblyFailure(Component.translatable(
-                        "message.adv_rocketry.rocket_assembly.thrust_must_exceed_rocket_mass_under"));
-            int needed = structure.requiredFuel(
-                    origin.getY(),
+            int targetHeight = launchPlanet.id == GalaxyData.SPACE_ID
+                    ? AdvancedRocketryConfig.stationClearanceHeight()
+                    : AdvancedRocketryConfig.orbitHeight();
+            int minimumFuel = scanFuel(
+                    builder,
+                    level,
+                    structure,
                     gravity,
-                    launchPlanet.id == GalaxyData.SPACE_ID
-                            ? AdvancedRocketryConfig.stationClearanceHeight()
-                            : AdvancedRocketryConfig.orbitHeight());
-            if (AdvancedRocketryConfig.rocketsRequireFuel()
-                    && (structure.capacity * RocketFuelRegistry.maximumMultiplier(structure.fuel) < needed
-                            || structure.fuel == RocketPartBlock.Fuel.BIPROPELLANT
-                                    && structure.oxidizerCapacity
-                                                    * RocketFuelRegistry.maximumMultiplier(
-                                                            RocketPartBlock.Fuel.OXIDIZER)
-                                            < needed))
-                throw new AssemblyFailure(Texts.translate(
-                        "message.adv_rocketry.rocket_assembly.insufficient_tank_capacity_for_orbit_requires", needed));
-            int minimumFuel =
-                    (int) Math.ceil(needed / Math.max(.001, RocketFuelRegistry.maximumMultiplier(structure.fuel)));
-            structure.storedFuel(level.registryAccess());
+                    ship -> ship.requiredFuel(origin.getY(), gravity, targetHeight));
             builder.status =
                     Texts.translate("status.adv_rocketry.rocket_assembly.ready_at_least_mb_required_for", minimumFuel);
             builder.ready = true;
@@ -94,6 +87,48 @@ public final class RocketAssembly {
         publish(builder, level);
     }
 
+    // An empty rocket can be fueled after assembly. Estimate with one viable fluid at a time:
+    // its thrust and its fuel multiplier must come from the same data-map entry.
+    static int scanFuel(
+            RocketBlockEntity builder,
+            ServerLevel level,
+            RocketStructure ship,
+            float gravity,
+            ToIntFunction<RocketStructure> requiredPoints) {
+        var stored = ship.storedFuel(level.registryAccess());
+        var fluids = stored.primaryAmount() > 0
+                ? List.of(stored.primaryFluid())
+                : BuiltInRegistries.FLUID.getDataMap(DataMaps.ROCKET_PROPELLANT).keySet().stream()
+                        .map(ResourceKey::location)
+                        .sorted()
+                        .toList();
+        double minimum = Double.POSITIVE_INFINITY;
+        int bestThrust = ship.thrust;
+        boolean configured = false;
+        for (var fluid : fluids) {
+            double multiplier = RocketFuelRegistry.multiplier(ship.fuel, fluid);
+            if (multiplier <= 0) continue;
+            configured = true;
+            if (ship.fuel == RocketPartBlock.Fuel.NUCLEAR) ship.thrust = ship.nuclearThrust(fluid);
+            if (ship.acceleration(gravity) <= 0) continue;
+            double amount = Math.ceil(requiredPoints.applyAsInt(ship) / multiplier);
+            if (amount < minimum || amount == minimum && ship.thrust > bestThrust) {
+                minimum = amount;
+                bestThrust = ship.thrust;
+            }
+        }
+        builder.thrust = ship.thrust = bestThrust;
+        if (!configured)
+            throw new AssemblyFailure(Component.translatable("message.adv_rocketry.rocket.no_configured_propellant"));
+        if (!Double.isFinite(minimum))
+            throw new AssemblyFailure(Component.translatable(
+                    "message.adv_rocketry.rocket_assembly.thrust_must_exceed_rocket_mass_under"));
+        if (AdvancedRocketryConfig.rocketsRequireFuel() && ship.capacity < minimum)
+            throw new AssemblyFailure(
+                    Texts.translate("message.adv_rocketry.rocket_assembly.insufficient_tank_capacity", (long) minimum));
+        return (int) minimum;
+    }
+
     static boolean capture(
             RocketBlockEntity builder,
             ServerLevel level,
@@ -103,7 +138,6 @@ public final class RocketAssembly {
             Component noun,
             Component engineError) {
         Set<RocketPartBlock.Fuel> engines = new HashSet<>();
-        int nuclearCore = 0;
         boolean guidance = false;
         for (int y = 0; y < structure.height; y++)
             for (int z = 0; z < structure.depth; z++)
@@ -124,8 +158,6 @@ public final class RocketAssembly {
                     CompoundTag data =
                             entity == null ? new CompoundTag() : entity.saveWithFullMetadata(level.registryAccess());
                     structure.cells.add(new RocketStructure.Cell(new BlockPos(x, y, z), state, data));
-                    if (state.is(ProcessingRegistry.part("nuclear_core")))
-                        nuclearCore += (int) Math.round(1000 * AdvancedRocketryConfig.nuclearCoreThrustRatio());
                     if (state.is(ProcessingRegistry.part("gas_intake"))) structure.intakePower += 10;
                     if (!(state.getBlock() instanceof RocketPartBlock part)) continue;
                     switch (part.kind) {
@@ -162,35 +194,29 @@ public final class RocketAssembly {
                         default -> {}
                     }
                 }
-        aggregate(builder, structure, engines, nuclearCore, noun);
+        aggregate(builder, structure, engines, noun);
         return guidance;
     }
 
     private static void aggregate(
-            RocketBlockEntity builder,
-            RocketStructure structure,
-            Set<RocketPartBlock.Fuel> engines,
-            int nuclearCore,
-            Component noun) {
+            RocketBlockEntity builder, RocketStructure structure, Set<RocketPartBlock.Fuel> engines, Component noun) {
         builder.mass = structure.cells.size();
         builder.thrust = structure.thrust;
         if (engines.size() != 1)
             throw new AssemblyFailure(
                     Texts.translate("message.adv_rocketry.rocket_assembly.use_one_engine_and_fuel_type", noun));
         structure.fuel = engines.iterator().next();
-        if (structure.fuel == RocketPartBlock.Fuel.NUCLEAR) structure.thrust = Math.min(structure.thrust, nuclearCore);
-        int tanks = 0, oxidizerTanks = 0;
+        structure.countNuclearParts();
+        int tanks = 0;
         for (var cell : structure.cells)
             if (cell.state().getBlock() instanceof RocketPartBlock part && part.kind == RocketPartBlock.Kind.TANK) {
-                if (part.fuel == RocketPartBlock.Fuel.OXIDIZER) oxidizerTanks++;
-                else if (part.fuel == structure.fuel) tanks++;
+                if (part.fuel == structure.fuel) tanks++;
                 else
                     throw new AssemblyFailure(Component.translatable(
                             "message.adv_rocketry.rocket_assembly.do_not_mix_propellant_tank_types"));
             }
         structure.thrust = (int) Math.round(structure.thrust * AdvancedRocketryConfig.rocketThrustMultiplier());
         structure.capacity = tanks * RocketBlockEntity.tankCapacity();
-        structure.oxidizerCapacity = oxidizerTanks * RocketBlockEntity.tankCapacity();
         builder.thrust = structure.thrust;
         builder.fuel = structure.capacity;
         builder.scannedVolume = structure.width * structure.depth * structure.height;

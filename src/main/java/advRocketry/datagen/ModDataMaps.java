@@ -47,15 +47,13 @@ final class ModDataMaps extends DataMapProvider {
         builder(DataMaps.ROCKET_PROPELLANT)
                 .add(
                         ProcessingFluids.ROCKET_FUEL,
-                        new DataMaps.Propellant(Optional.of(2f), Optional.empty(), Optional.empty(), Optional.empty()),
+                        new DataMaps.Propellant(
+                                Optional.of(2f), Optional.empty(), DataMaps.Propellant.DEFAULT_NUCLEAR_THRUST),
                         false)
                 .add(
                         ProcessingFluids.HYDROGEN,
-                        new DataMaps.Propellant(Optional.empty(), Optional.of(1f), Optional.empty(), Optional.of(1f)),
-                        false)
-                .add(
-                        ProcessingFluids.OXYGEN,
-                        new DataMaps.Propellant(Optional.empty(), Optional.empty(), Optional.of(1f), Optional.empty()),
+                        new DataMaps.Propellant(
+                                Optional.empty(), Optional.of(1f), DataMaps.Propellant.DEFAULT_NUCLEAR_THRUST),
                         false);
         builder(DataMaps.GAS_GIANT_GAS)
                 .add(id("adv_rocketry:hydrogen"), new DataMaps.GasGiantGas(1.25f, 16, 1), false)

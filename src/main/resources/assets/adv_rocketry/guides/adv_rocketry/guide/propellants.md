@@ -7,12 +7,8 @@ navigation:
 item_ids:
   - adv_rocketry:rocket_motor
   - adv_rocketry:advanced_rocket_motor
-  - adv_rocketry:bipropellant_rocket_motor
-  - adv_rocketry:advanced_bipropellant_rocket_motor
   - adv_rocketry:nuclear_rocket_motor
   - adv_rocketry:fuel_tank
-  - adv_rocketry:bipropellant_fuel_tank
-  - adv_rocketry:oxidizer_fuel_tank
   - adv_rocketry:nuclear_fuel_tank
   - adv_rocketry:nuclear_core
   - adv_rocketry:fueling_station
@@ -20,7 +16,9 @@ item_ids:
 
 # Engines and propellants
 
-Match the tanks to your engines. Monopropellant engines burn Rocket Fuel by default. Bipropellant engines need both fuel and oxidizer, and nuclear engines take their own propellant. Look up the engine's uses in JEI to see which fluids your server accepts and what each is worth.
+Use Fuel Tanks with Rocket Motors and Advanced Rocket Motors. Both burn Rocket Fuel by default.
+
+Use Nuclear Fuel Tanks and a Nuclear Core with Nuclear Rocket Motors. Hydrogen provides 35 thrust per motor by default. A datapack can change which fluids the motor accepts, how long each fluid lasts, and how much thrust it provides. Check the motor's uses in JEI for your server's values. An empty rocket's scan estimates the best available fuel. Pre-fill a tank before scanning to check a specific fluid.
 
 Read the scan and fuel display after changing the rocket. Extra tanks carry more but add mass. Extra engines add thrust and use more fuel. Gravity, destination, and server settings also affect how much you'll need.
 

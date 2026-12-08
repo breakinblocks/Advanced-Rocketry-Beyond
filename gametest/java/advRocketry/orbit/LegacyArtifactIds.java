@@ -163,7 +163,6 @@ public final class LegacyArtifactIds {
         String resolved =
                 switch (name) {
                     case "advancedmotor" -> "advanced_motor";
-                    case "advbipropellantrocketmotor" -> "advanced_bipropellant_rocket_motor";
                     case "advrocketmotor" -> "advanced_rocket_motor";
                     case "advstructuremachine" -> "block_advanced_structure_block";
                     case "airlock_door" -> "airlock_door";
@@ -177,8 +176,6 @@ public final class LegacyArtifactIds {
                     case "beaconfinder" -> "beacon_finder";
                     case "biomechanger" -> "biome_changer_remote";
                     case "biomescanner" -> "biome_scanner";
-                    case "bipropellantfueltank" -> "bipropellant_fuel_tank";
-                    case "bipropellantrocketmotor" -> "bipropellant_rocket_motor";
                     case "blackholegenerator" -> "black_hole_generator";
                     case "blastbrick" -> "blast_brick";
                     case "blocklens" -> "lens_block";
@@ -232,7 +229,6 @@ public final class LegacyArtifactIds {
                     case "orescanner" -> "ore_scanner";
                     case "orientationcontroller" -> "station_orientation_controller";
                     case "outputhatch" -> "block_item_output_block";
-                    case "oxidizerfueltank" -> "oxidizer_fuel_tank";
                     case "oxygencharger" -> "oxygen_charger";
                     case "oxygendetection" -> "atmosphere_detector";
                     case "oxygenscrubber" -> "carbon_scrubber";

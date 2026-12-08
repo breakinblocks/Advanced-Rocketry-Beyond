@@ -74,17 +74,6 @@ final class ModAdvancements implements AdvancementProvider.AdvancementGenerator 
                 hasAny("adv_rocketry:biome_changer_remote"));
         advancement(
                 saver,
-                "normal/bipropellant",
-                "normal/rocket_builder",
-                "adv_rocketry:bipropellant_rocket_motor",
-                "advancement.twiceTheThrust",
-                AdvancementType.TASK,
-                false,
-                0,
-                "bipropellant_rocket_motor",
-                hasAny("adv_rocketry:bipropellant_rocket_motor"));
-        advancement(
-                saver,
                 "normal/black_hole_generator",
                 "normal/space_station",
                 "adv_rocketry:black_hole_generator",
@@ -284,7 +273,7 @@ final class ModAdvancements implements AdvancementProvider.AdvancementGenerator 
         advancement(
                 saver,
                 "normal/nuclear",
-                "normal/bipropellant",
+                "normal/rocket_builder",
                 "adv_rocketry:nuclear_rocket_motor",
                 "advancement.atomicAge",
                 AdvancementType.GOAL,

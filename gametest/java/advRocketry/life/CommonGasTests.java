@@ -109,13 +109,11 @@ public final class CommonGasTests {
         var oxygen = new FluidStack(
                 ProcessingFluids.DEFINITIONS.get("oxygen").flowing.get(), 100);
         helper.assertTrue(
-                RocketFuelRegistry.allowed(RocketPartBlock.Fuel.BIPROPELLANT, hydrogen),
+                RocketFuelRegistry.allowed(RocketPartBlock.Fuel.NUCLEAR, hydrogen),
                 "Hydrogen tag data map did not expand");
         helper.assertTrue(
-                RocketFuelRegistry.allowed(RocketPartBlock.Fuel.OXIDIZER, oxygen),
-                "Oxygen tag data map did not expand");
-        helper.assertTrue(
-                !RocketFuelRegistry.allowed(RocketPartBlock.Fuel.OXIDIZER, hydrogen), "Hydrogen accepted as oxidizer");
+                !RocketFuelRegistry.allowed(RocketPartBlock.Fuel.NUCLEAR, oxygen),
+                "Oxygen accepted as default nuclear propellant");
         helper.succeed();
     }
 }

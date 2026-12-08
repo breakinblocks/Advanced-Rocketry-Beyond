@@ -385,7 +385,7 @@ public final class ProcessingTests {
         long craftingCount = recipes.getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .filter(holder -> holder.id().getNamespace().equals("adv_rocketry"))
                 .count();
-        helper.assertTrue(craftingCount >= 140, "Fewer than 140 original crafting recipes loaded: " + craftingCount);
+        helper.assertTrue(craftingCount >= 136, "Fewer than 136 original crafting recipes loaded: " + craftingCount);
         for (var holder : recipes.getAllRecipesFor(RecipeType.CRAFTING)) {
             if (!holder.id().getNamespace().equals("adv_rocketry")) continue;
             var recipe = holder.value();

@@ -96,9 +96,7 @@ public final class GasMission {
         CompoundTag returning = mission.rocket.copy();
         returning.put("ship", ship.save(true));
         returning.putInt("propellant", 0);
-        returning.putInt("oxidizer", 0);
         returning.putDouble("primary_fuel_carry", 0);
-        returning.putDouble("oxidizer_fuel_carry", 0);
         return RocketEntity.returnFromMission(level, returning, List.of());
     }
 }

@@ -3,7 +3,6 @@
 
 package advRocketry.rocket;
 
-import advRocketry.AdvancedRocketryConfig;
 import advRocketry.orbit.GasMission;
 import advRocketry.orbit.Station;
 import advRocketry.orbit.StationLogic;
@@ -95,18 +94,13 @@ public final class DeployableAssembly {
         if (ship.intakePower <= 0 || GasMission.capacity(ship) <= 0)
             throw new AssemblyFailure(
                     Component.translatable("message.adv_rocketry.deployable_assembly.gas_rocket_needs_an_intake_and"));
-        if (AdvancedRocketryConfig.rocketsRequireFuel()
-                        && ship.capacity * RocketFuelRegistry.maximumMultiplier(ship.fuel) < ship.consumption
-                || ship.thrust <= ship.cells.size())
-            throw new AssemblyFailure(Component.translatable(
-                    "message.adv_rocketry.deployable_assembly.deployable_rocket_needs_working_engines_and"));
+        RocketAssembly.scanFuel(builder, level, ship, 1f, structure -> structure.consumption);
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Station station = StationLogic.at(galaxy, level, frame);
         Planet orbit = station == null ? null : galaxy.planets.get(station.orbitPlanet);
         if (galaxy.planet(level).id != GalaxyData.SPACE_ID || orbit == null || !orbit.gasGiant)
             throw new AssemblyFailure(Component.translatable(
                     "message.adv_rocketry.deployable_assembly.deployable_rockets_require_a_gas_giant"));
-        ship.storedFuel(level.registryAccess());
         builder.ready = true;
         builder.status = Texts.translate(
                 "status.adv_rocketry.deployable_assembly.ready_mb_propellant_and_mb_gas",

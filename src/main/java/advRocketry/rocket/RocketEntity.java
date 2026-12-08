@@ -83,11 +83,8 @@ public final class RocketEntity extends ServerDrivenEntity {
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     RocketStructure structure = new RocketStructure();
     int propellant;
-    int oxidizer;
     ResourceLocation primaryFluid = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.MONOPROPELLANT);
-    ResourceLocation oxidizerFluid = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.OXIDIZER);
     double primaryFuelCarry;
-    double oxidizerFuelCarry;
     private int selectedGas;
     boolean deployable;
     private Direction forwardDirection = Direction.NORTH;
@@ -228,11 +225,11 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     public int monitorFuel() {
-        return propellant + oxidizer;
+        return propellant;
     }
 
     public int monitorCapacity() {
-        return structure.capacity + structure.oxidizerCapacity;
+        return structure.capacity;
     }
 
     public int monitorVelocity() {
@@ -429,13 +426,10 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     public void initialize(RocketStructure structure, BlockPos origin) {
         this.structure = structure;
-        primaryFluid = RocketFuelRegistry.defaultFluid(structure.fuel);
         moveTo(origin.getX() + structure.width / 2d, origin.getY(), origin.getZ() + structure.depth / 2d, 0, 0);
         RocketStructure.StoredFuel stored = structure.storedFuel(registryAccess());
         primaryFluid = stored.primaryFluid();
         propellant = Math.clamp(stored.primaryAmount(), 0, Math.max(0, structure.capacity));
-        oxidizerFluid = stored.oxidizerFluid();
-        oxidizer = Math.clamp(stored.oxidizerAmount(), 0, Math.max(0, structure.oxidizerCapacity));
         entityData.set(SHIP, structure.save(false));
         refreshDimensions();
     }
@@ -677,18 +671,21 @@ public final class RocketEntity extends ServerDrivenEntity {
             return;
         }
         if (flight() == 1) {
+            if (propellant > 0) updateNuclearThrust();
             if (deployable) {
                 tickDeployable(serverLevel);
                 return;
             }
-            if (AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
+            float gravity = GalaxyData.get(serverLevel.getServer()).planet(serverLevel).gravity;
+            double acceleration = structure.acceleration(gravity);
+            if (structure.fuel == RocketPartBlock.Fuel.NUCLEAR && acceleration <= 0
+                    || AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
                 landingY = findLandingHeight(serverLevel);
                 verticalSpeed = 0;
                 entityData.set(FLIGHT, 2);
                 return;
             }
-            float gravity = GalaxyData.get(serverLevel.getServer()).planet(serverLevel).gravity;
-            verticalSpeed += structure.acceleration(gravity);
+            verticalSpeed += acceleration;
             setPos(getX(), getY() + verticalSpeed, getZ());
             if (getY() >= transferHeight) {
                 if (guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {
@@ -743,12 +740,13 @@ public final class RocketEntity extends ServerDrivenEntity {
             setPos(getX(), Math.max(launchY - clearance, getY() - speed), getZ());
             return;
         }
-        if (AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
+        double acceleration = structure.fuel == RocketPartBlock.Fuel.NUCLEAR ? structure.acceleration(1f) : .01;
+        if (acceleration <= 0 || AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
             entityData.set(FLIGHT, 2);
             horizontalSpeed = 0;
             return;
         }
-        horizontalSpeed += .01;
+        horizontalSpeed += acceleration;
         setPos(
                 getX() + forwardDirection.getStepX() * horizontalSpeed,
                 getY(),
@@ -783,15 +781,16 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     boolean enoughFuel(int fuelPoints) {
         return RocketFuelRegistry.availablePoints(propellant, primaryFuelCarry, structure.fuel, primaryFluid) + 1e-9
-                        >= fuelPoints
-                && (structure.fuel != RocketPartBlock.Fuel.BIPROPELLANT
-                        || RocketFuelRegistry.availablePoints(
-                                                oxidizer,
-                                                oxidizerFuelCarry,
-                                                RocketPartBlock.Fuel.OXIDIZER,
-                                                oxidizerFluid)
-                                        + 1e-9
-                                >= fuelPoints);
+                >= fuelPoints;
+    }
+
+    void updateNuclearThrust() {
+        if (structure.fuel != RocketPartBlock.Fuel.NUCLEAR) return;
+        int thrust = structure.nuclearThrust(primaryFluid);
+        if (structure.thrust != thrust) {
+            structure.thrust = thrust;
+            entityData.set(SHIP, structure.save(false));
+        }
     }
 
     private boolean burnFuel(int fuelPoints) {
@@ -801,13 +800,6 @@ public final class RocketEntity extends ServerDrivenEntity {
         int primaryDrain = (int) Math.floor(primaryCost + 1e-9);
         propellant -= primaryDrain;
         primaryFuelCarry = Math.max(0, primaryCost - primaryDrain);
-        if (structure.fuel == RocketPartBlock.Fuel.BIPROPELLANT) {
-            double secondaryCost = RocketFuelRegistry.unroundedCost(
-                    fuelPoints, oxidizerFuelCarry, RocketPartBlock.Fuel.OXIDIZER, oxidizerFluid);
-            int secondaryDrain = (int) Math.floor(secondaryCost + 1e-9);
-            oxidizer -= secondaryDrain;
-            oxidizerFuelCarry = Math.max(0, secondaryCost - secondaryDrain);
-        }
         return true;
     }
 
@@ -819,11 +811,8 @@ public final class RocketEntity extends ServerDrivenEntity {
     private void writeState(CompoundTag tag) {
         tag.put("ship", structure.save(true));
         tag.putInt("propellant", propellant);
-        tag.putInt("oxidizer", oxidizer);
         tag.putString("primary_fluid", primaryFluid.toString());
-        tag.putString("oxidizer_fluid", oxidizerFluid.toString());
         tag.putDouble("primary_fuel_carry", primaryFuelCarry);
-        tag.putDouble("oxidizer_fuel_carry", oxidizerFuelCarry);
         tag.putInt("selected_gas", selectedGas);
         tag.putBoolean("deployable", deployable);
         tag.putString("forward_direction", forwardDirection.getName());
@@ -837,13 +826,11 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private void readState(CompoundTag tag) {
+        RocketStructure.migrateLegacyPropellant(tag);
         structure = RocketStructure.load(tag.getCompound("ship"));
-        propellant = tag.getInt("propellant");
-        oxidizer = tag.getInt("oxidizer");
+        propellant = Math.clamp(tag.getInt("propellant"), 0, structure.capacity);
         primaryFluid = savedFluid(tag, "primary_fluid", structure.fuel);
-        oxidizerFluid = savedFluid(tag, "oxidizer_fluid", RocketPartBlock.Fuel.OXIDIZER);
         primaryFuelCarry = Math.clamp(tag.getDouble("primary_fuel_carry"), 0, 1);
-        oxidizerFuelCarry = Math.clamp(tag.getDouble("oxidizer_fuel_carry"), 0, 1);
         selectedGas = tag.getInt("selected_gas");
         deployable = tag.getBoolean("deployable");
         Direction direction = Direction.byName(tag.getString("forward_direction"));
@@ -1003,56 +990,38 @@ public final class RocketEntity extends ServerDrivenEntity {
     private final class RocketFluidHandler implements IFluidHandler {
         @Override
         public int getTanks() {
-            return structure.fuel == RocketPartBlock.Fuel.BIPROPELLANT ? 2 : 1;
+            return 1;
         }
 
         @Override
         public FluidStack getFluidInTank(int tank) {
-            return new FluidStack(
-                    BuiltInRegistries.FLUID.get(tank == 0 ? primaryFluid : oxidizerFluid),
-                    tank == 0 ? propellant : oxidizer);
+            return tank == 0 ? new FluidStack(BuiltInRegistries.FLUID.get(primaryFluid), propellant) : FluidStack.EMPTY;
         }
 
         @Override
         public int getTankCapacity(int tank) {
-            return tank == 0 ? structure.capacity : structure.oxidizerCapacity;
+            return tank == 0 ? structure.capacity : 0;
         }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            if (tank < 0 || tank >= getTanks()) return false;
-            RocketPartBlock.Fuel type = tank == 0 ? structure.fuel : RocketPartBlock.Fuel.OXIDIZER;
-            if (!RocketFuelRegistry.allowed(type, stack)) return false;
             return tank == 0
-                    ? propellant == 0 || primaryFluid.equals(RocketFuelRegistry.fluidId(stack))
-                    : oxidizer == 0 || oxidizerFluid.equals(RocketFuelRegistry.fluidId(stack));
+                    && RocketFuelRegistry.allowed(structure.fuel, stack)
+                    && (propellant == 0 || primaryFluid.equals(RocketFuelRegistry.fluidId(stack)));
         }
 
         @Override
         public int fill(FluidStack stack, FluidAction action) {
-            if (flight() != 0) return 0;
-            for (int tank = 0; tank < getTanks(); tank++)
-                if (isFluidValid(tank, stack)) {
-                    int filled = Math.max(
-                            0,
-                            Math.min(stack.getAmount(), getTankCapacity(tank) - (tank == 0 ? propellant : oxidizer)));
-
-                    if (action.execute()) {
-                        if (tank == 0) {
-                            if (propellant == 0 && !primaryFluid.equals(RocketFuelRegistry.fluidId(stack)))
-                                primaryFuelCarry = 0;
-                            primaryFluid = RocketFuelRegistry.fluidId(stack);
-                            propellant += filled;
-                        } else {
-                            if (oxidizer == 0 && !oxidizerFluid.equals(RocketFuelRegistry.fluidId(stack)))
-                                oxidizerFuelCarry = 0;
-                            oxidizerFluid = RocketFuelRegistry.fluidId(stack);
-                            oxidizer += filled;
-                        }
-                    }
-                    return filled;
-                }
-            return 0;
+            if (flight() != 0 || !isFluidValid(0, stack)) return 0;
+            int filled = Math.clamp(structure.capacity - propellant, 0, stack.getAmount());
+            if (action.execute() && filled > 0) {
+                ResourceLocation fluid = RocketFuelRegistry.fluidId(stack);
+                if (!fluid.equals(primaryFluid)) primaryFuelCarry = 0;
+                primaryFluid = fluid;
+                propellant += filled;
+                updateNuclearThrust();
+            }
+            return filled;
         }
 
         @Override

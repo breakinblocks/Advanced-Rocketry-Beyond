@@ -1,5 +1,6 @@
 package advRocketry.orbit;
 
+import advRocketry.rocket.RocketStructure;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +29,7 @@ public final class Mission {
 
     public Mission(Kind kind, CompoundTag rocket) {
         this.kind = kind;
+        RocketStructure.migrateLegacyPropellant(rocket);
         this.rocket = rocket;
     }
 

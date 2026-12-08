@@ -1,5 +1,5 @@
 {
-  "parent": "adv_rocketry:normal/bipropellant",
+  "parent": "adv_rocketry:normal/rocket_builder",
   "criteria": {
     "nuclear_rocket_motor": {
       "conditions": {

@@ -48,8 +48,6 @@ public final class RocketPartBlock extends Block implements EntityBlock {
 
     public enum Fuel {
         MONOPROPELLANT,
-        BIPROPELLANT,
-        OXIDIZER,
         NUCLEAR
     }
 

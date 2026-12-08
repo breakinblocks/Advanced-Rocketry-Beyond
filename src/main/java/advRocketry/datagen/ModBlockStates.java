@@ -185,10 +185,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
                 states(name, NONE, "", "block/" + name);
             }
         }
-        obj(
-                "block/advanced_bipropellant_rocket_motor",
-                "models/rocket/advbipropellantrocketmotor.obj",
-                "block/rocket/advbipropellantrocketmotor");
         obj("block/advanced_motor", "models/libvulpes/advancedmotor.obj", "block/motor/advancedmotor");
         obj("block/advanced_rocket_motor", "models/rocket/advrocketmotor.obj", "block/rocket/advrocketmotor");
         airlockFrame("block/airlock_door_lower", "block/smallairlockdoor_lower", false);
@@ -228,14 +224,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
         model("block/basalt", "minecraft:block/cube_all", null, true, "all", "legacy/advancedrocketry/blocks/basalt");
         machineCabinet("beacon");
         machineCabinet("biome_scanner");
-        obj("block/bipropellant_fuel_tank", "models/rocket/middletank.obj", "block/rocket/middletank");
-        obj("block/bipropellant_fuel_tank_bottom", "models/rocket/bottomtank.obj", "block/rocket/bottomtank");
-        obj("block/bipropellant_fuel_tank_middle", "models/rocket/middletank.obj", "block/rocket/middletank");
-        obj("block/bipropellant_fuel_tank_top", "models/rocket/toptank.obj", "block/rocket/toptank");
-        obj(
-                "block/bipropellant_rocket_motor",
-                "models/rocket/bipropellantrocketmotor.obj",
-                "block/rocket/bipropellantrocketmotor");
         machineCabinet("black_hole_generator");
         connected("block/blast_brick", "block/ctm/blast_brick", -1);
         connected("block/block_advanced_structure_block", "block/ctm/advstructureblock", -1);
@@ -350,10 +338,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
         obj("block/nuclear_rocket_motor", "models/rocket/nuclearrocketmotor.obj", "block/rocket/nuclearrocketmotor");
         machineCabinet("observatory", true);
         machineCabinet("orbital_laser");
-        obj("block/oxidizer_fuel_tank", "models/rocket/middletank.obj", "block/rocket/middletank");
-        obj("block/oxidizer_fuel_tank_bottom", "models/rocket/bottomtank.obj", "block/rocket/bottomtank");
-        obj("block/oxidizer_fuel_tank_middle", "models/rocket/middletank.obj", "block/rocket/middletank");
-        obj("block/oxidizer_fuel_tank_top", "models/rocket/toptank.obj", "block/rocket/toptank");
         machineSlab("oxygen_charger", true);
         connected("block/oxygen_vent", "block/ctm/oxygen_vent", -1);
         machineCabinet("pipe_sealer");
@@ -439,11 +423,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
         machineCabinet("warp_controller", true);
         machineCabinet("warp_core");
         states(
-                "advanced_bipropellant_rocket_motor",
-                FACING_POINTS_DOWN,
-                "",
-                "block/advanced_bipropellant_rocket_motor");
-        states(
                 "advanced_motor",
                 HORIZONTAL,
                 "assembled=false",
@@ -480,16 +459,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
         states("basalt", NONE, "", "block/basalt");
         states("beacon", NONE, "", "block/beacon");
         states("biome_scanner", NONE, "", "block/biome_scanner");
-        states(
-                "bipropellant_fuel_tank",
-                NONE,
-                "tankstates=bottom",
-                "block/bipropellant_fuel_tank_bottom",
-                "tankstates=middle",
-                "block/bipropellant_fuel_tank_middle",
-                "tankstates=top",
-                "block/bipropellant_fuel_tank_top");
-        states("bipropellant_rocket_motor", FACING_POINTS_DOWN, "", "block/bipropellant_rocket_motor");
         states("black_hole_generator", HORIZONTAL, "", "block/black_hole_generator");
         states("blast_brick", NONE, "", "block/blast_brick");
         states("block_advanced_structure_block", NONE, "", "block/block_advanced_structure_block");
@@ -652,15 +621,6 @@ final class ModBlockStates extends ModBlockStateHelpers {
         states("nuclear_rocket_motor", FACING_POINTS_DOWN, "", "block/nuclear_rocket_motor");
         states("observatory", HORIZONTAL, "", "block/observatory");
         states("orbital_laser", HORIZONTAL, "", "block/orbital_laser");
-        states(
-                "oxidizer_fuel_tank",
-                NONE,
-                "tankstates=bottom",
-                "block/oxidizer_fuel_tank_bottom",
-                "tankstates=middle",
-                "block/oxidizer_fuel_tank_middle",
-                "tankstates=top",
-                "block/oxidizer_fuel_tank_top");
         states("oxygen", NONE, "", "minecraft:block/water");
         states("oxygen_charger", NONE, "", "block/oxygen_charger");
         states("oxygen_vent", NONE, "", "block/oxygen_vent");

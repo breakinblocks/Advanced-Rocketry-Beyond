@@ -4,6 +4,7 @@
 package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.processing.ProcessingRegistry;
 import advRocketry.util.AssemblyFailure;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,11 +25,33 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /** Palette-compressed ship contents, including native block-entity inventories and components. */
 public final class RocketStructure {
+    private static final String LEGACY_BIPROPELLANT = "BIPROPELLANT";
+
+    // Convert the liquid volume once, before a saved mission or entity rewrites its block palette.
+    public static void migrateLegacyPropellant(CompoundTag rocket) {
+        if (!LEGACY_BIPROPELLANT.equals(rocket.getCompound("ship").getString("fuel")) || !rocket.contains("oxidizer"))
+            return;
+        double carry = Math.clamp(rocket.getDouble("primary_fuel_carry"), 0, 1)
+                + Math.clamp(rocket.getDouble("oxidizer_fuel_carry"), 0, 1);
+        rocket.putInt(
+                "propellant",
+                Math.clamp(
+                        (long) rocket.getInt("propellant") + rocket.getInt("oxidizer") - (long) carry,
+                        0,
+                        Integer.MAX_VALUE));
+        rocket.putDouble("primary_fuel_carry", carry - (long) carry);
+        rocket.putString("primary_fluid", "adv_rocketry:rocket_fuel");
+        rocket.remove("oxidizer");
+        rocket.remove("oxidizer_fluid");
+        rocket.remove("oxidizer_fuel_carry");
+    }
+
     public record Cell(BlockPos position, BlockState state, CompoundTag data) {}
 
     public final List<Cell> cells = new ArrayList<>();
     public int width = 1, height = 1, depth = 1;
-    public int thrust, consumption, capacity, oxidizerCapacity;
+    public int thrust, consumption, capacity;
+    private int nuclearMotors, nuclearCores;
     public int seats;
     public float drillingPower;
     public int intakePower;
@@ -36,13 +59,11 @@ public final class RocketStructure {
     public int destination = 1;
     public long stationId;
 
-    public record StoredFuel(
-            ResourceLocation primaryFluid, int primaryAmount, ResourceLocation oxidizerFluid, int oxidizerAmount) {}
+    public record StoredFuel(ResourceLocation primaryFluid, int primaryAmount) {}
 
     public StoredFuel storedFuel(HolderLookup.Provider registries) {
         ResourceLocation primary = RocketFuelRegistry.defaultFluid(fuel);
-        ResourceLocation oxidizer = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.OXIDIZER);
-        int primaryAmount = 0, oxidizerAmount = 0;
+        int primaryAmount = 0;
         for (Cell cell : cells) {
             if (!(cell.state().getBlock() instanceof RocketPartBlock part) || part.kind != RocketPartBlock.Kind.TANK)
                 continue;
@@ -53,21 +74,34 @@ public final class RocketStructure {
             if (!RocketFuelRegistry.allowed(part.fuel, tank.getFluid()))
                 throw new AssemblyFailure(Component.translatable(
                         "message.adv_rocketry.rocket_structure.rocket_tank_contains_an_unconfigured_fuel"));
-            if (part.fuel == fuel) {
-                if (primaryAmount > 0 && !primary.equals(fluid))
-                    throw new AssemblyFailure(Component.translatable(
-                            "message.adv_rocketry.rocket_structure.do_not_mix_propellants_in_rocket"));
-                primary = fluid;
-                primaryAmount += tank.getFluidAmount();
-            } else if (part.fuel == RocketPartBlock.Fuel.OXIDIZER) {
-                if (oxidizerAmount > 0 && !oxidizer.equals(fluid))
-                    throw new AssemblyFailure(Component.translatable(
-                            "message.adv_rocketry.rocket_structure.do_not_mix_oxidizers_in_rocket"));
-                oxidizer = fluid;
-                oxidizerAmount += tank.getFluidAmount();
-            }
+            if (primaryAmount > 0 && !primary.equals(fluid))
+                throw new AssemblyFailure(Component.translatable(
+                        "message.adv_rocketry.rocket_structure.do_not_mix_propellants_in_rocket"));
+            primary = fluid;
+            primaryAmount += tank.getFluidAmount();
         }
-        return new StoredFuel(primary, primaryAmount, oxidizer, oxidizerAmount);
+        return new StoredFuel(primary, primaryAmount);
+    }
+
+    void countNuclearParts() {
+        if (fuel != RocketPartBlock.Fuel.NUCLEAR) return;
+        nuclearMotors = 0;
+        nuclearCores = 0;
+        for (Cell cell : cells) {
+            if (cell.state().getBlock() instanceof RocketPartBlock part
+                    && part.kind == RocketPartBlock.Kind.ENGINE
+                    && part.fuel == RocketPartBlock.Fuel.NUCLEAR) nuclearMotors++;
+            if (cell.state().is(ProcessingRegistry.part("nuclear_core"))) nuclearCores++;
+        }
+    }
+
+    int nuclearThrust(ResourceLocation fluid) {
+        long motorThrust = (long) nuclearMotors * RocketFuelRegistry.nuclearThrust(fluid);
+        long coreThrust = nuclearCores * Math.round(1000 * AdvancedRocketryConfig.nuclearCoreThrustRatio());
+        return Math.clamp(
+                Math.round(Math.min(motorThrust, coreThrust) * AdvancedRocketryConfig.rocketThrustMultiplier()),
+                0,
+                Integer.MAX_VALUE);
     }
 
     public CompoundTag save(boolean inventories) {
@@ -102,7 +136,6 @@ public final class RocketStructure {
         tag.putInt("thrust", thrust);
         tag.putInt("consumption", consumption);
         tag.putInt("capacity", capacity);
-        tag.putInt("oxidizer_capacity", oxidizerCapacity);
         tag.putInt("seats", seats);
         tag.putFloat("drilling_power", drillingPower);
         tag.putInt("intake_power", intakePower);
@@ -140,13 +173,19 @@ public final class RocketStructure {
         structure.thrust = tag.getInt("thrust");
         structure.consumption = tag.getInt("consumption");
         structure.capacity = tag.getInt("capacity");
-        structure.oxidizerCapacity = tag.getInt("oxidizer_capacity");
         structure.seats = tag.getInt("seats");
         structure.drillingPower = tag.getFloat("drilling_power");
         structure.intakePower = tag.getInt("intake_power");
         structure.destination = tag.getInt("destination");
         structure.stationId = tag.getLong("station_id");
-        structure.fuel = RocketPartBlock.Fuel.valueOf(tag.getString("fuel"));
+        if (LEGACY_BIPROPELLANT.equals(tag.getString("fuel"))) {
+            // Both retired tank blocks resolve to standard tanks via their registry aliases.
+            structure.capacity =
+                    Math.clamp((long) structure.capacity + tag.getInt("oxidizer_capacity"), 0, Integer.MAX_VALUE);
+        } else {
+            structure.fuel = RocketPartBlock.Fuel.valueOf(tag.getString("fuel"));
+        }
+        structure.countNuclearParts();
         return structure;
     }
 

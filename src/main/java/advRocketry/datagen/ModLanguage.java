@@ -360,14 +360,11 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.jei.rocket_propellant", "Rocket Propellant");
         add("gui.adv_rocketry.jei.rocket_propellant.header", "Fuel value per mB, by tank and engine");
         add("gui.adv_rocketry.jei.rocket_propellant.monopropellant", "Monopropellant x%s");
-        add("gui.adv_rocketry.jei.rocket_propellant.bipropellant", "Bipropellant x%s");
-        add("gui.adv_rocketry.jei.rocket_propellant.oxidizer", "Oxidizer x%s");
-        add("gui.adv_rocketry.jei.rocket_propellant.nuclear", "Nuclear x%s");
+        add("gui.adv_rocketry.jei.rocket_propellant.nuclear", "Nuclear x%1$s, %2$s thrust");
         add("block.adv_rocketry.creative_energy_input", "Creative Power Input");
         add("block.adv_rocketry.landing_float", "Landing Float");
         add("block.adv_rocketry.deployable_rocket_builder", "Deployable Rocket Assembler");
         add("block.adv_rocketry.holographic_planet_selector", "Holographic Planet Selector");
-        add("block.adv_rocketry.advanced_bipropellant_rocket_motor", "Advanced Bipropellant Rocket Motor");
         add("block.adv_rocketry.advanced_rocket_motor", "Advanced Rocket Motor");
         add("block.adv_rocketry.airlock_door", "Airlock Door");
         add("block.adv_rocketry.ammonia", "Ammonia");
@@ -377,8 +374,6 @@ final class ModLanguage extends LanguageProvider {
         add("block.adv_rocketry.atmosphere_terraformer", "Atmosphere Terraformer");
         add("block.adv_rocketry.beacon", "Beacon");
         add("block.adv_rocketry.biome_scanner", "Biome Scanner");
-        add("block.adv_rocketry.bipropellant_fuel_tank", "Bipropellant Fuel Tank");
-        add("block.adv_rocketry.bipropellant_rocket_motor", "Bipropellant Rocket Motor");
         add("block.adv_rocketry.black_hole_generator", "Black Hole Generator");
         add("block.adv_rocketry.carbon_scrubber", "Carbon Scrubber");
         add("block.adv_rocketry.circle_light", "Circle Light");
@@ -409,7 +404,6 @@ final class ModLanguage extends LanguageProvider {
         add("block.adv_rocketry.nuclear_rocket_motor", "Nuclear Rocket Motor");
         add("block.adv_rocketry.observatory", "Observatory");
         add("block.adv_rocketry.orbital_laser", "Orbital Laser");
-        add("block.adv_rocketry.oxidizer_fuel_tank", "Oxidizer Fuel Tank");
         add("block.adv_rocketry.oxygen", "Oxygen");
         add("block.adv_rocketry.oxygen_charger", "Oxygen Charger");
         add("block.adv_rocketry.oxygen_vent", "Oxygen Vent");
@@ -574,8 +568,6 @@ final class ModLanguage extends LanguageProvider {
         add("advancement.rocketScience.desc", "Craft a Rocket Builder");
         add("advancement.liftoff", "Liftoff!");
         add("advancement.liftoff.desc", "Launch a rocket with you on board");
-        add("advancement.twiceTheThrust", "Twice the Thrust");
-        add("advancement.twiceTheThrust.desc", "Craft a Bipropellant Rocket Motor");
         add("advancement.atomicAge", "Atomic Age");
         add("advancement.atomicAge.desc", "Craft a Nuclear Rocket Motor");
         add("advancement.someAssemblyRequired", "Some Assembly Required");
@@ -853,9 +845,6 @@ final class ModLanguage extends LanguageProvider {
                 "message.adv_rocketry.deployable_assembly.deployable_gas_rockets_cannot_carry_passengers",
                 "Deployable gas rockets cannot carry passengers");
         add(
-                "message.adv_rocketry.deployable_assembly.deployable_rocket_needs_working_engines_and",
-                "Deployable rocket needs working engines and fuel tanks");
-        add(
                 "message.adv_rocketry.deployable_assembly.deployable_rockets_require_a_gas_giant",
                 "Deployable rockets require a gas-giant orbit station");
         add(
@@ -953,8 +942,9 @@ final class ModLanguage extends LanguageProvider {
                 "Do not mix propellant tank types");
         add("message.adv_rocketry.rocket_assembly.engines_face_down", "Rocket engines must face down");
         add(
-                "message.adv_rocketry.rocket_assembly.insufficient_tank_capacity_for_orbit_requires",
-                "Insufficient tank capacity for orbit: requires %s fuel points");
+                "message.adv_rocketry.rocket_assembly.insufficient_tank_capacity",
+                "Insufficient tank capacity for orbit: requires %s mB");
+        add("message.adv_rocketry.rocket.no_configured_propellant", "No propellant is configured for this motor");
         add("message.adv_rocketry.rocket_assembly.launch_pad_exceeds_16_by_16", "Launch pad exceeds 16 by 16 blocks");
         add(
                 "message.adv_rocketry.rocket_assembly.launch_pad_must_be_a_solid",
@@ -982,9 +972,6 @@ final class ModLanguage extends LanguageProvider {
         add("message.adv_rocketry.rocket_console.no_onboard_inventory", "No onboard inventory");
         add("message.adv_rocketry.rocket_console.rocket_controls", "Rocket Controls");
         add("message.adv_rocketry.rocket_part_block.engine_facing", "Engine facing %s");
-        add(
-                "message.adv_rocketry.rocket_structure.do_not_mix_oxidizers_in_rocket",
-                "Do not mix oxidizers in rocket tanks");
         add(
                 "message.adv_rocketry.rocket_structure.do_not_mix_propellants_in_rocket",
                 "Do not mix propellants in rocket tanks");

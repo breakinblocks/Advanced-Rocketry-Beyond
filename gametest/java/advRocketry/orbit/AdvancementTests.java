@@ -133,7 +133,6 @@ public final class AdvancementTests {
                 {"rocket_fuel", "adv_rocketry:rocket_fuel_bucket"},
                 {"power", "adv_rocketry:coal_generator"},
                 {"rocket_builder", "adv_rocketry:rocket_builder"},
-                {"bipropellant", "adv_rocketry:bipropellant_rocket_motor"},
                 {"nuclear", "adv_rocketry:nuclear_rocket_motor"},
                 {"station_builder", "adv_rocketry:station_builder"},
                 {"orbital_laser", "adv_rocketry:orbital_laser"},
@@ -441,7 +440,7 @@ public final class AdvancementTests {
             else inspect(server, id.toString(), json.get("criteria"), failures);
         }
         if (!roots.equals(List.of(Main.MODID + ":normal/root"))) failures.add("Expected a single root, found " + roots);
-        if (ids.size() < 46) failures.add("Only " + ids.size() + " advancement files were found");
+        if (ids.size() < 45) failures.add("Only " + ids.size() + " advancement files were found");
         for (var holder : server.getAdvancements().getAllAdvancements())
             if (holder.id().getNamespace().equals(Main.MODID) && !ids.contains(holder.id()))
                 failures.add(holder.id() + " loaded without a matching file");
