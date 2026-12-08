@@ -994,6 +994,9 @@ final class ModLanguage extends LanguageProvider {
                 "message.adv_rocketry.showcase.showcase_built_blocks_multiblocks_items",
                 "Showcase built: %s blocks, %s multiblocks, %s items%s");
         add("message.adv_rocketry.space_suit.oxygen_mb", "Oxygen: %s mB");
+        add("message.adv_rocketry.tp.not_landable", "%s has no surface to land on");
+        add("message.adv_rocketry.tp.teleported", "Teleported to %s");
+        add("message.adv_rocketry.tp.unknown_planet", "No planet with the id %s");
         add(
                 "message.adv_rocketry.space_suit.sneak_and_use_to_configure_suit",
                 "Sneak and use to configure suit modules");

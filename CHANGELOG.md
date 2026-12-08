@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+- Added `/advancedrocketry tp <planet>` for operators. It teleports you to the surface of any landable planet and creates the planet's dimension first if nobody has visited it yet, so `/execute in` works for it afterwards.
+
 ## 1.1.2
 
 - Smoothed the motion of the Sun, stars, and planets between game ticks.
