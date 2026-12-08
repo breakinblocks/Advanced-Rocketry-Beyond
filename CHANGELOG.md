@@ -5,6 +5,11 @@
 - Smoothed the motion of the Sun, stars, and planets between game ticks.
 - Removed the faint square behind Earth when viewed from Luna.
 - Earth now waxes and wanes as Luna orbits, and Luna's shadow crosses Earth during an eclipse.
+- Removed both Bipropellant Rocket Motors, the Bipropellant and Oxidizer Fuel Tanks, and their crafting recipes. Existing parts become their standard equivalents, and assembled bipropellant rockets convert their stored propellant and oxidizer to Rocket Fuel.
+- Removed the Twice the Thrust advancement. Atomic Age now follows Rocket Science.
+- Datapacks can choose which fluids Nuclear Rocket Motors burn and set fuel points per mB and thrust per motor for each fluid. The default is hydrogen at 35 thrust per motor, subject to the Nuclear Core limit.
+- JEI shows each nuclear propellant's fuel value and thrust. The Field Guide explains which tanks and fuels go with each motor.
+- Rocket scans use the fluid already in the tanks. With empty tanks, the scan reports the smallest volume of any configured fuel that can lift the rocket. Capacity errors now give the required mB, and launch checks use the fuel actually loaded.
 
 ## 1.1.1
 
