@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- Stations can warp to gas giants. The Warp Controller and the Planet Selectors only accepted planets with a surface, so no station could reach the orbit that gas collection missions and the Deployable Rocket Assembler need.
+
 ## 1.3.2
 
 - Sitting in a Seat inside an oxygenated room no longer hurts players without a suit.
