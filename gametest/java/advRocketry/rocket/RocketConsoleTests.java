@@ -229,7 +229,7 @@ public final class RocketConsoleTests {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atCenterOf(pos));
         var menu = new RocketMenu(1, player.getInventory(), computer);
-        var planets = GuidanceComputer.destinations(level, pos);
+        var planets = GuidanceComputer.destinations(level, pos, RocketPartStats.Guidance.DEFAULT);
         helper.assertTrue(planets.size() >= 2, "Expected two landable destinations");
         var first = planets.getFirst();
         var chip = new ItemStack(OrbitalRegistry.PLANET_CHIP.get());
