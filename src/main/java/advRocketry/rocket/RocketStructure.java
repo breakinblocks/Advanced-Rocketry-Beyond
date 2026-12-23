@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,6 +58,7 @@ public final class RocketStructure {
     public float drillingPower;
     public int intakePower;
     public RocketPartBlock.Fuel fuel = RocketPartBlock.Fuel.MONOPROPELLANT;
+    public RocketPartStats.Guidance guidance = RocketPartStats.Guidance.DEFAULT;
     public int destination = 1;
     public long stationId;
 
@@ -72,7 +74,7 @@ public final class RocketStructure {
             tank.readFromNBT(registries, cell.data().getCompound("tank"));
             if (tank.isEmpty()) continue;
             ResourceLocation fluid = RocketFuelRegistry.fluidId(tank.getFluid());
-            if (!RocketFuelRegistry.allowed(part.fuel, tank.getFluid()))
+            if (!RocketFuelRegistry.allowed(part.tank().fuel(), tank.getFluid()))
                 throw new AssemblyFailure(Component.translatable(
                         "message.adv_rocketry.rocket_structure.rocket_tank_contains_an_unconfigured_fuel"));
             if (primaryAmount > 0 && !primary.equals(fluid))
@@ -91,7 +93,7 @@ public final class RocketStructure {
         for (Cell cell : cells) {
             if (cell.state().getBlock() instanceof RocketPartBlock part
                     && part.kind == RocketPartBlock.Kind.ENGINE
-                    && part.fuel == RocketPartBlock.Fuel.NUCLEAR) nuclearMotors++;
+                    && part.engine().fuel() == RocketPartBlock.Fuel.NUCLEAR) nuclearMotors++;
             if (cell.state().is(ProcessingRegistry.part("nuclear_core"))) nuclearCores++;
         }
     }
@@ -145,7 +147,13 @@ public final class RocketStructure {
         tag.putInt("destination", destination);
         tag.putLong("station_id", stationId);
         tag.putString("fuel", fuel.name());
+        guidance.minOrbit().ifPresent(min -> tag.putInt("guidance_min_orbit", min));
+        guidance.maxOrbit().ifPresent(max -> tag.putInt("guidance_max_orbit", max));
         return tag;
+    }
+
+    private static Optional<Integer> optionalInt(CompoundTag tag, String key) {
+        return tag.contains(key) ? Optional.of(tag.getInt(key)) : Optional.empty();
     }
 
     public static RocketStructure load(CompoundTag tag) {
@@ -186,6 +194,8 @@ public final class RocketStructure {
         structure.intakePower = tag.getInt("intake_power");
         structure.destination = tag.getInt("destination");
         structure.stationId = tag.getLong("station_id");
+        structure.guidance = new RocketPartStats.Guidance(
+                optionalInt(tag, "guidance_min_orbit"), optionalInt(tag, "guidance_max_orbit"));
         if (LEGACY_BIPROPELLANT.equals(tag.getString("fuel"))) {
             // Both retired tank blocks resolve to standard tanks via their registry aliases.
             structure.capacity =
