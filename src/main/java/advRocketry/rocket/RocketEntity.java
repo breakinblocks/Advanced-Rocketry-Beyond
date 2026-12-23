@@ -31,6 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -125,6 +126,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
     Vec3 asteroidVelocity = Vec3.ZERO;
     boolean freeLaunch;
+    SeamlessFlight seamless = SeamlessFlight.ABSENT;
     private int forwardInput, turnInput, verticalInput, inputAge;
     final TicketedTransit<RocketEntity>.Tracker transit = TRANSIT.track(this);
     final List<ItemStack> missionCargo = new ArrayList<>();
@@ -169,7 +171,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     public void spaceControls(Player pilot, int forward, int turn, int vertical, boolean toggleRcs) {
-        if (level().isClientSide || getFirstPassenger() != pilot) return;
+        if (level().isClientSide || getFirstPassenger() != pilot || seamless.present()) return;
         if (flight() == 0
                 && level() instanceof ServerLevel level
                 && GalaxyData.get(level.getServer()).planet(level).terrain == TerrainType.ASTEROID) {
@@ -396,6 +398,16 @@ public final class RocketEntity extends ServerDrivenEntity {
         return true;
     }
 
+    private void seatReturningCrew(ServerLevel level) {
+        if (flight() == 0) return;
+        for (UUID id : List.copyOf(awaitingCrew)) {
+            ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
+            if (member == null || !member.isAlive() || member.level() != level || member.isPassenger()) continue;
+            member.teleportTo(getX(), getY(), getZ());
+            member.startRiding(this, true);
+        }
+    }
+
     @Override
     public void onRemovedFromLevel() {
         transit.removed();
@@ -404,6 +416,11 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     public static void serverStopped(ServerStoppedEvent event) {
         TRANSIT.clear();
+    }
+
+    static Stream<RocketEntity> loaded(MinecraftServer server) {
+        return TRANSIT.active()
+                .filter(rocket -> !rocket.isRemoved() && rocket.level().getServer() == server);
     }
 
     @Nullable
@@ -618,7 +635,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private boolean beginLaunch(@Nullable Player pilot) {
-        return RocketLaunch.begin(this, pilot);
+        return !refuseSuspended(pilot) && RocketLaunch.begin(this, pilot);
     }
 
     @Override
@@ -632,6 +649,10 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (!(level() instanceof ServerLevel serverLevel)) return;
         transit.ticked(serverLevel);
         transit.update();
+        if (seamless.present()) {
+            seatReturningCrew(serverLevel);
+            return;
+        }
         if (holdForCrew(serverLevel)) return;
         if (flight() == 3 && navigation != null) {
             if (++inputAge > 10 || !(getFirstPassenger() instanceof Player))
@@ -931,7 +952,18 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     void disassemble(@Nullable Player player) {
-        RocketDisassembly.disassemble(this, player);
+        if (!refuseSuspended(player)) RocketDisassembly.disassemble(this, player);
+    }
+
+    private boolean refuseSuspended(@Nullable Player player) {
+        if (!seamless.present()) return false;
+        if (player != null)
+            player.displayClientMessage(
+                    Component.translatableWithFallback(
+                            "message.adv_rocketry.rocket.flight_suspended",
+                            "This rocket is suspended because its saved flight data cannot be used by this version. Ask an operator to run /advancedrocketry flight status"),
+                    true);
+        return true;
     }
 
     private static ResourceLocation savedFluid(CompoundTag tag, String key, RocketPartBlock.Fuel type) {
@@ -944,6 +976,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         if (missionSource != null) tag.putUUID("mission_source", missionSource);
+        seamless.write(tag);
         writeState(tag);
         tag.putDouble("horizontal_speed", horizontalSpeed);
         tag.putBoolean("coasting", entityData.get(COASTING));
@@ -973,6 +1006,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         missionSource = tag.hasUUID("mission_source") ? tag.getUUID("mission_source") : null;
+        seamless = SeamlessFlight.read(tag);
         readState(tag);
         horizontalSpeed = tag.getDouble("horizontal_speed");
         entityData.set(COASTING, tag.getBoolean("coasting"));

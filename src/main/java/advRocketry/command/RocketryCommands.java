@@ -14,6 +14,7 @@ public final class RocketryCommands {
                                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .executes(context -> Showcase.build(context.getSource())))
                         .then(StationCommands.create())
+                        .then(FlightCommands.create())
                         .then(Commands.literal("tp")
                                 .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                                 .then(Commands.argument("planet", ResourceLocationArgument.id())

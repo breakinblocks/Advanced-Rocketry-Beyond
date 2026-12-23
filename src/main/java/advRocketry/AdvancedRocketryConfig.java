@@ -53,6 +53,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.DoubleValue MICROWAVE_RECEIVER_MULTIPLIER;
     private static final ModConfigSpec.BooleanValue ROCKETS_REQUIRE_FUEL;
     private static final ModConfigSpec.BooleanValue EXPERIMENTAL_SPACE_FLIGHT;
+    private static final ModConfigSpec.BooleanValue SEAMLESS_CREWED_LAUNCHES;
     private static final ModConfigSpec.DoubleValue ROCKET_THRUST_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue FUEL_CAPACITY_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue BUILD_SPEED_MULTIPLIER;
@@ -211,6 +212,9 @@ public final class AdvancedRocketryConfig {
         LAUNCH_BLOCK_DESTRUCTION = builder.define("launchBlockDestruction", false);
         ROCKETS_REQUIRE_FUEL = builder.define("rocketsRequireFuel", true);
         EXPERIMENTAL_SPACE_FLIGHT = builder.define("experimentalSpaceFlight", false);
+        SEAMLESS_CREWED_LAUNCHES = builder.comment(
+                        "In development. New launches still use the existing flight rules in this version")
+                .define("seamlessCrewedLaunches", false);
         ROCKET_THRUST_MULTIPLIER = builder.defineInRange("thrustMultiplier", 1d, .01d, 100d);
         FUEL_CAPACITY_MULTIPLIER = builder.defineInRange("fuelCapacityMultiplier", 1d, .01d, 100d);
         BUILD_SPEED_MULTIPLIER = builder.defineInRange("buildSpeedMultiplier", 1d, .01d, 100d);
@@ -497,6 +501,10 @@ public final class AdvancedRocketryConfig {
 
     public static boolean experimentalSpaceFlight() {
         return get(EXPERIMENTAL_SPACE_FLIGHT);
+    }
+
+    public static boolean seamlessCrewedLaunches() {
+        return get(SEAMLESS_CREWED_LAUNCHES);
     }
 
     public static double rocketThrustMultiplier() {
