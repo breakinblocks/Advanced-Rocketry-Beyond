@@ -49,6 +49,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -89,6 +90,12 @@ public final class RocketEntity extends ServerDrivenEntity {
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.COMPOUND_TAG);
     static final EntityDataAccessor<Integer> FLIGHT =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Float> TILT =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
+    private float tiltShown = Float.NaN;
+    private float tiltShownOld;
+    private boolean poweredLanding;
+    private double uprightHeight = Double.NaN;
     RocketStructure structure = new RocketStructure();
     int propellant;
     ResourceLocation primaryFluid = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.MONOPROPELLANT);
@@ -152,6 +159,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         builder.define(NAVIGATION, new CompoundTag());
         builder.define(ASTEROID_RCS, false);
         builder.define(COASTING, false);
+        builder.define(TILT, 0f);
     }
 
     <T> void sync(EntityDataAccessor<T> key, T value) {
@@ -226,8 +234,46 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     public boolean enginesActive() {
-        return !entityData.get(COASTING)
-                && (flight() == 1 || flight() == 2 && getY() < 300 && AdvancedRocketryConfig.automaticRetroRockets());
+        if (entityData.get(COASTING)) return false;
+        if (flight() == 1) return true;
+        if (flight() != 2 || !AdvancedRocketryConfig.automaticRetroRockets()) return false;
+        return tilt() > 0 ? tilt() < RocketAttitude.FLAT : getY() < 300;
+    }
+
+    public float tilt() {
+        return flight() == 3 || asteroidRcs() ? RocketAttitude.FLAT : entityData.get(TILT);
+    }
+
+    public float tilt(float partialTick) {
+        return Float.isNaN(tiltShown) ? tilt() : Mth.lerp(partialTick, tiltShownOld, tiltShown);
+    }
+
+    public float heading(float yaw, float tilt) {
+        return flight() == 3 || asteroidRcs() ? yaw : RocketAttitude.heading(yaw, tilt);
+    }
+
+    public Vec3 rotated(Vec3 local) {
+        float tilt = tilt(1);
+        return RocketAttitude.rotate(local, tilt, heading(getYRot(), tilt));
+    }
+
+    private double uprightHeight(ServerLevel level) {
+        int reach = Math.min(48, structure.height + Math.max(structure.width, structure.depth));
+        int top = landingY;
+        for (int x = blockPosition().getX() - reach; x <= blockPosition().getX() + reach; x++)
+            for (int z = blockPosition().getZ() - reach; z <= blockPosition().getZ() + reach; z++)
+                if (level.hasChunk(x >> 4, z >> 4))
+                    top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
+        return top - landingY + 4d;
+    }
+
+    private void tiltForLanding(ServerLevel level) {
+        float tilt = entityData.get(TILT);
+        if (tilt <= 0) return;
+        poweredLanding = true;
+        if (tilt >= RocketAttitude.FLAT && tickCount % 5 == 0 || Double.isNaN(uprightHeight))
+            uprightHeight = uprightHeight(level);
+        entityData.set(TILT, RocketAttitude.step(tilt, RocketAttitude.descent(getY() - landingY, uprightHeight)));
     }
 
     public int propellant() {
@@ -536,7 +582,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
-        if (structure != null && (accessor.equals(FLIGHT) || accessor.equals(ASTEROID_RCS)))
+        if (structure != null && (accessor.equals(FLIGHT) || accessor.equals(ASTEROID_RCS) || accessor.equals(TILT)))
             setBoundingBox(makeBoundingBox());
         if (accessor.equals(SHIP)
                 && level().isClientSide
@@ -556,7 +602,10 @@ public final class RocketEntity extends ServerDrivenEntity {
     protected AABB makeBoundingBox() {
         if (structure == null) return super.makeBoundingBox();
         AABB local = cellBounds();
-        if (flight() != 3 && !asteroidRcs()) return local.move(getX(), getY(), getZ());
+        float tilt = tilt();
+        if (tilt <= 0) return local.move(getX(), getY(), getZ());
+        if (flight() != 3 && !asteroidRcs())
+            return RocketAttitude.bounds(local, tilt, heading(getYRot(), tilt)).move(getX(), getY(), getZ());
         double minX = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
         double maxX = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
         for (double x : new double[] {local.minX, local.maxX})
@@ -616,6 +665,16 @@ public final class RocketEntity extends ServerDrivenEntity {
                                 -structure.depth / 2d + seat.getZ() + .5)
                         .xRot((float) -Math.PI / 2)
                         .yRot((float) -Math.toRadians(getYRot()));
+                callback.accept(passenger, getX() + offset.x, getY() + offset.y, getZ() + offset.z);
+                return;
+            }
+            float tilt = tilt(1);
+            if (tilt > 0) {
+                double upright = RocketPartBlock.SEAT_HEIGHT - passenger.getVehicleAttachmentPoint(this).y;
+                Vec3 offset = rotated(new Vec3(
+                        -structure.width / 2d + seat.getX() + .5,
+                        seat.getY() + Mth.lerp(tilt / RocketAttitude.FLAT, upright, .5),
+                        -structure.depth / 2d + seat.getZ() + .5));
                 callback.accept(passenger, getX() + offset.x, getY() + offset.y, getZ() + offset.z);
                 return;
             }
@@ -710,6 +769,10 @@ public final class RocketEntity extends ServerDrivenEntity {
             discard();
             return;
         }
+        if (level().isClientSide) {
+            tiltShownOld = Float.isNaN(tiltShown) ? tilt() : tiltShown;
+            tiltShown = tilt();
+        }
         super.tick();
         if (level().isClientSide) return;
         if (!(level() instanceof ServerLevel serverLevel)) return;
@@ -776,6 +839,8 @@ public final class RocketEntity extends ServerDrivenEntity {
             }
             verticalSpeed += acceleration;
             setPos(getX(), getY() + verticalSpeed, getZ());
+            if (freeLaunch && AdvancedRocketryConfig.seamlessCrewedLaunches())
+                entityData.set(TILT, RocketAttitude.ascent(getY(), launchY, transferHeight));
             if (getY() >= transferHeight) {
                 if (guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {
                     SatelliteLogic.recoverCargo(serverLevel, structure, guidanceChip());
@@ -806,7 +871,10 @@ public final class RocketEntity extends ServerDrivenEntity {
                 tickDeployableReturn();
                 return;
             }
+            tiltForLanding(serverLevel);
             verticalSpeed = Math.max(-1, verticalSpeed - .02);
+            if (poweredLanding)
+                verticalSpeed = Math.max(verticalSpeed, -RocketAttitude.landingSpeed(getY() - landingY));
             double next = Math.max(landingY, getY() + verticalSpeed);
             setPos(getX(), next, getZ());
             if (next <= landingY) {
@@ -815,6 +883,12 @@ public final class RocketEntity extends ServerDrivenEntity {
                 LandingFloatLogic.placeIfNeeded(
                         serverLevel, getX(), getZ(), landingY, structure.width, structure.depth);
                 verticalSpeed = 0;
+                if (poweredLanding) {
+                    poweredLanding = false;
+                    uprightHeight = Double.NaN;
+                    entityData.set(TILT, 0f);
+                    setYRot(0);
+                }
                 entityData.set(FLIGHT, 0);
             }
         }
@@ -1055,6 +1129,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         tag.putDouble("horizontal_speed", horizontalSpeed);
         tag.putBoolean("coasting", entityData.get(COASTING));
         tag.putInt("flight", flight());
+        if (entityData.get(TILT) > 0) tag.putFloat("tilt", entityData.get(TILT));
         tag.putBoolean("free_launch", freeLaunch);
         tag.putBoolean("asteroid_rcs", asteroidRcs());
         tag.putDouble("rcs_vx", asteroidVelocity.x);
@@ -1085,6 +1160,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         horizontalSpeed = tag.getDouble("horizontal_speed");
         entityData.set(COASTING, tag.getBoolean("coasting"));
         entityData.set(FLIGHT, tag.getInt("flight"));
+        entityData.set(TILT, Math.clamp(tag.getFloat("tilt"), 0, RocketAttitude.FLAT));
         freeLaunch = tag.getBoolean("free_launch");
         entityData.set(ASTEROID_RCS, tag.getBoolean("asteroid_rcs"));
         asteroidVelocity = new Vec3(tag.getDouble("rcs_vx"), tag.getDouble("rcs_vy"), tag.getDouble("rcs_vz"));

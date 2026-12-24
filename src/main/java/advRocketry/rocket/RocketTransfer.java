@@ -110,13 +110,18 @@ final class RocketTransfer {
         SpaceNavigation previousNavigation = rocket.navigation;
         rocket.navigation = null;
         rocket.sync(RocketEntity.NAVIGATION, new CompoundTag());
+        boolean flat = previousNavigation != null
+                && station == null
+                && AdvancedRocketryConfig.seamlessCrewedLaunches()
+                && rocket.getFirstPassenger() instanceof Player;
+        rocket.sync(RocketEntity.TILT, flat ? RocketAttitude.FLAT : 0f);
         ChunkPos departure = rocket.chunkPosition();
         rocket.transit.release();
         Entity transferred = rocket.changeDimension(new DimensionTransition(
                 destination,
                 new Vec3(x, top + (target.id == GalaxyData.SPACE_ID ? 100 : 200), z),
                 Vec3.ZERO,
-                0,
+                flat ? rocket.getYRot() : 0,
                 0,
                 DimensionTransition.PLACE_PORTAL_TICKET));
         if (transferred == null) {

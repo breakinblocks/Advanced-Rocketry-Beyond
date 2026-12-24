@@ -40,10 +40,10 @@ public final class RocketExhaust {
                 continue;
             if (++engines > 32) break;
             SceneDistortion.submitHeat(rocket.getPosition(partialTick)
-                    .add(
+                    .add(rocket.rotated(new Vec3(
                             cell.position().getX() + .5 - rocket.structure().width / 2d,
                             cell.position().getY(),
-                            cell.position().getZ() + .5 - rocket.structure().depth / 2d));
+                            cell.position().getZ() + .5 - rocket.structure().depth / 2d))));
             pose.pushPose();
             pose.translate(
                     cell.position().getX() + .5,
@@ -75,18 +75,18 @@ public final class RocketExhaust {
                 if ((client.level.getGameTime() + cell.position().hashCode()) % 4 != 0) continue;
                 if (--budget < 0) return;
                 Vec3 nozzle = rocket.position()
-                        .add(
+                        .add(rocket.rotated(new Vec3(
                                 cell.position().getX() + .5 - rocket.structure().width / 2d,
                                 cell.position().getY(),
-                                cell.position().getZ() + .5 - rocket.structure().depth / 2d);
+                                cell.position().getZ() + .5 - rocket.structure().depth / 2d)));
                 var planet = GalaxySync.clientPlanet(client.level.dimension().location());
                 if (planet != null && planet.atmosphere <= 0) continue;
-                Vec3 end = nozzle.add(0, -12, 0);
+                Vec3 end = nozzle.add(rocket.rotated(new Vec3(0, -12, 0)));
                 if (!client.level.hasChunkAt(BlockPos.containing(end))) continue;
                 var hit = client.level.clip(
                         new ClipContext(nozzle, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rocket));
                 boolean ground = hit.getType() == HitResult.Type.BLOCK;
-                Vec3 point = ground ? hit.getLocation().add(0, 1.5, 0) : nozzle.add(0, -7, 0);
+                Vec3 point = ground ? hit.getLocation().add(0, 1.5, 0) : nozzle.add(rocket.rotated(new Vec3(0, -7, 0)));
                 RocketSmoke.emit(point, ground);
             }
         }

@@ -213,7 +213,7 @@ public final class AdvancedRocketryConfig {
         ROCKETS_REQUIRE_FUEL = builder.define("rocketsRequireFuel", true);
         EXPERIMENTAL_SPACE_FLIGHT = builder.define("experimentalSpaceFlight", false);
         SEAMLESS_CREWED_LAUNCHES = builder.comment(
-                        "In development. New launches still use the existing flight rules in this version")
+                        "In development. With experimentalSpaceFlight, crewed free flights tip over on the way up, fall flat on arrival and flip upright to land. Travel rules are unchanged")
                 .define("seamlessCrewedLaunches", false);
         ROCKET_THRUST_MULTIPLIER = builder.defineInRange("thrustMultiplier", 1d, .01d, 100d);
         FUEL_CAPACITY_MULTIPLIER = builder.defineInRange("fuelCapacityMultiplier", 1d, .01d, 100d);

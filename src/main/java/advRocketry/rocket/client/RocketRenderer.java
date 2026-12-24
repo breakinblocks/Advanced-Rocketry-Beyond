@@ -38,9 +38,10 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
             RocketEntity rocket, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         var structure = rocket.structure();
         pose.pushPose();
-        if (rocket.flight() == 3 || rocket.asteroidRcs()) {
-            pose.mulPose(Axis.YP.rotationDegrees(-yaw));
-            pose.mulPose(Axis.XP.rotationDegrees(90));
+        float tilt = rocket.tilt(partialTick);
+        if (tilt > 0) {
+            pose.mulPose(Axis.YP.rotationDegrees(-rocket.heading(yaw, tilt)));
+            pose.mulPose(Axis.XP.rotationDegrees(tilt));
         }
         pose.translate(-structure.width / 2d, 0, -structure.depth / 2d);
         for (var cell : structure.cells) {
