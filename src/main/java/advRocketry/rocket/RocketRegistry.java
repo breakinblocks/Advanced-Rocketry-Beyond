@@ -197,6 +197,7 @@ public final class RocketRegistry {
         bus.addListener(RocketRegistry::capabilities);
         bus.addListener(RocketRegistry::creative);
         NeoForge.EVENT_BUS.addListener(RocketEntity::serverStopped);
+        NeoForge.EVENT_BUS.addListener(RocketEntity::playerLoggedOut);
     }
 
     private static @Nullable ResourceHandler<ItemResource> items(@Nullable IItemHandler handler) {
