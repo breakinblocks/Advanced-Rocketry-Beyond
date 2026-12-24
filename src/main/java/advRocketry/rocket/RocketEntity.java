@@ -50,6 +50,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -65,6 +66,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -468,6 +470,11 @@ public final class RocketEntity extends ServerDrivenEntity {
                 && !rocket.awaitingCrew.contains(id)) rocket.awaitingCrew.add(id);
     }
 
+    static void protectPassengers(EntityInvulnerabilityCheckEvent event) {
+        boolean inFlight = event.getEntity().getVehicle() instanceof RocketEntity rocket && rocket.flight() != 0;
+        if (inFlight && event.getSource().is(DamageTypes.IN_WALL)) event.setInvulnerable(true);
+    }
+
     @Nullable
     static RocketEntity loaded(MinecraftServer server, UUID id) {
         return TRANSIT.active()
@@ -498,8 +505,12 @@ public final class RocketEntity extends ServerDrivenEntity {
         RocketStructure.StoredFuel stored = structure.storedFuel(registryAccess());
         primaryFluid = stored.primaryFluid();
         propellant = Math.clamp(stored.primaryAmount(), 0, Math.max(0, structure.capacity));
-        entityData.set(SHIP, structure.save(false));
+        syncShip();
         refreshDimensions();
+    }
+
+    void syncShip() {
+        entityData.set(SHIP, structure.clientSave(registryAccess()));
     }
 
     public void initializeDeployable(RocketStructure structure, BlockPos origin, Direction forwardDirection) {
@@ -865,7 +876,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         int thrust = structure.nuclearThrust(primaryFluid);
         if (structure.thrust != thrust) {
             structure.thrust = thrust;
-            entityData.set(SHIP, structure.save(false));
+            syncShip();
         }
     }
 
@@ -939,7 +950,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         double x = mission.getDouble("x"), z = mission.getDouble("z");
         if (rocket.deployable && mission.contains("launch_y")) {
             rocket.entityData.set(FLIGHT, 2);
-            rocket.entityData.set(SHIP, rocket.structure.save(false));
+            rocket.syncShip();
             rocket.setPos(
                     rocket.launchX + rocket.forwardDirection.getStepX() * 64d,
                     mission.getDouble("y"),
@@ -952,7 +963,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         rocket.landingY = rocket.findLandingHeight(level, x, z);
         rocket.verticalSpeed = -1;
         rocket.entityData.set(FLIGHT, 2);
-        rocket.entityData.set(SHIP, rocket.structure.save(false));
+        rocket.syncShip();
         int returnHeight = GalaxyData.get(level.getServer()).planet(level).id == GalaxyData.SPACE_ID ? 100 : 200;
         rocket.setPos(
                 x,
@@ -1068,7 +1079,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         awaitingCrew.clear();
         for (Tag id : tag.getList("crew", Tag.TAG_INT_ARRAY)) awaitingCrew.add(NbtUtils.loadUUID(id));
         crewWait = tag.getInt("crew_wait");
-        entityData.set(SHIP, structure.save(false));
+        syncShip();
         refreshDimensions();
     }
 

@@ -3,6 +3,7 @@
 
 package advRocketry.orbit;
 
+import advRocketry.AdvancedRocketryConfig;
 import advRocketry.ModComponents;
 import advRocketry.rocket.RocketBlockEntity;
 import advRocketry.rocket.RocketPartBlock;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 /** Programs a guidance computer with a specific deployed station. */
 public final class StationChipItem extends Item {
@@ -90,28 +92,41 @@ public final class StationChipItem extends Item {
             return linkAtPad(context);
         if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof RocketBlockEntity guidance)
                 || guidance.kind() != RocketPartBlock.Kind.GUIDANCE) return InteractionResult.PASS;
-        if (context.getLevel() instanceof ServerLevel level) {
-            long id = StationLink.read(context.getItemInHand());
-            GalaxyData galaxy = GalaxyData.get(level.getServer());
-            int source = StationLogic.orbitPlanet(galaxy, level, context.getClickedPos());
-            if (StationLogic.destination(galaxy, source, id) == null) {
-                if (context.getPlayer() != null)
-                    context.getPlayer()
-                            .displayClientMessage(
-                                    Component.translatable(
-                                            "message.adv_rocketry.station_chip.this_station_is_not_deployed_in"),
-                                    true);
-                return InteractionResult.FAIL;
-            }
-            guidance.stationId = id;
-            guidance.destination = GalaxyData.SPACE_ID;
-            guidance.setChanged();
-            level.sendBlockUpdated(guidance.getBlockPos(), guidance.getBlockState(), guidance.getBlockState(), 3);
-            if (context.getPlayer() != null)
-                context.getPlayer()
-                        .displayClientMessage(
-                                Texts.translate("message.adv_rocketry.station_chip.guidance_set_to_station", id), true);
-        }
+        if (context.getLevel() instanceof ServerLevel level
+                && !linkGuidance(
+                        level,
+                        guidance,
+                        StationLink.read(context.getItemInHand()),
+                        context.getPlayer(),
+                        AdvancedRocketryConfig.travelWithinStarSystem())) return InteractionResult.FAIL;
         return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+    }
+
+    static boolean linkGuidance(
+            ServerLevel level,
+            RocketBlockEntity guidance,
+            long stationId,
+            @Nullable Player player,
+            boolean withinStarSystem) {
+        GalaxyData galaxy = GalaxyData.get(level.getServer());
+        int source = StationLogic.orbitPlanet(galaxy, level, guidance.getBlockPos());
+        if (StationLogic.target(galaxy, source, stationId, withinStarSystem) == null) {
+            if (player != null)
+                player.displayClientMessage(
+                        Component.translatable(
+                                withinStarSystem
+                                        ? "message.adv_rocketry.rocket.the_target_station_is_not_available"
+                                        : "message.adv_rocketry.station_chip.this_station_is_not_deployed_in"),
+                        true);
+            return false;
+        }
+        guidance.stationId = stationId;
+        guidance.destination = GalaxyData.SPACE_ID;
+        guidance.setChanged();
+        level.sendBlockUpdated(guidance.getBlockPos(), guidance.getBlockState(), guidance.getBlockState(), 3);
+        if (player != null)
+            player.displayClientMessage(
+                    Texts.translate("message.adv_rocketry.station_chip.guidance_set_to_station", stationId), true);
+        return true;
     }
 }
