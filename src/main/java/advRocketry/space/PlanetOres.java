@@ -29,6 +29,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.levelgen.material.rule.OreVeinRule;
 import net.minecraft.world.level.levelgen.material.rule.SequenceRule;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -285,11 +287,12 @@ public final class PlanetOres {
         List<BlockReplacement> targets = feature instanceof AbstractOreFeature ore
                 ? ore.targetStates()
                 : feature instanceof OreWorldgen.ConfigurableOre ore ? ore.targets() : List.of();
-        return targets.stream()
-                .anyMatch(target -> BuiltInRegistries.BLOCK
-                        .getKey(target.state().getBlock())
-                        .getPath()
-                        .endsWith("_ore"));
+        return targets.stream().anyMatch(target -> isOre(target.state()));
+    }
+
+    private static boolean isOre(BlockState state) {
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return state.is(Tags.BlockItems.ORES.block()) || path.endsWith("_ore");
     }
 
     public static boolean generate(

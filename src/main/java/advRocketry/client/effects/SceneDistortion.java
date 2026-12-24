@@ -18,6 +18,7 @@ import org.joml.Vector4f;
 /** Shared, bounded scene refraction for gravity lenses and rocket heat. Render-thread owned. */
 public final class SceneDistortion {
     private static final int UBO_SIZE = 13 * 16;
+    private static final String LABEL = "adv_rocketry scene distortion";
 
     private record Source(Vec3 center, float radius) {}
 
@@ -78,14 +79,19 @@ public final class SceneDistortion {
         var chosenHeat = List.copyOf(heat.subList(0, Math.min(4, heat.size())));
         heat.clear();
         if (target.width <= 0 || target.height <= 0) return;
-        if (scene == null)
+        if (scene == null
+                || scene.getColorTexture().getFormat()
+                        != target.getColorTexture().getFormat()
+                || scene.getDepthTexture().getFormat()
+                        != target.getDepthTexture().getFormat()) {
+            if (scene != null) scene.destroyBuffers();
             scene = new TextureTarget(
-                    "adv_rocketry scene distortion",
+                    LABEL,
                     target.width,
                     target.height,
                     target.getColorTexture().getFormat(),
                     target.getDepthTexture().getFormat());
-        else if (scene.width != target.width || scene.height != target.height)
+        } else if (scene.width != target.width || scene.height != target.height)
             scene.resize(target.width, target.height);
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         encoder.copyTextureToTexture(
