@@ -3,10 +3,13 @@ package advRocketry.rocket;
 import advRocketry.space.GalaxyData;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
@@ -30,6 +33,7 @@ public final class TransferSaves {
     private static final List<Transfer> PENDING = new ArrayList<>();
     private static final List<MissionDeparture> MISSIONS = new ArrayList<>();
     private static final List<RocketEntity> RETURNS = new ArrayList<>();
+    private static final Map<ServerLevel, Set<ChunkPos>> BLOCKS = new LinkedHashMap<>();
 
     private TransferSaves() {}
 
@@ -45,7 +49,21 @@ public final class TransferSaves {
         RETURNS.add(rocket);
     }
 
+    public static void blocksPlaced(ServerLevel level, BlockPos position) {
+        BLOCKS.computeIfAbsent(level, ignored -> new LinkedHashSet<>()).add(new ChunkPos(position));
+    }
+
+    private static void saveBlocks() {
+        BLOCKS.forEach((level, chunks) -> {
+            var storage = level.getChunkSource().chunkMap;
+            for (ChunkPos chunk : chunks) storage.save(level.getChunk(chunk.x, chunk.z));
+            storage.flushWorker();
+        });
+        BLOCKS.clear();
+    }
+
     public static void flush(MinecraftServer server) {
+        saveBlocks();
         if (PENDING.isEmpty() && MISSIONS.isEmpty() && RETURNS.isEmpty()) return;
         List<Transfer> transfers = List.copyOf(PENDING);
         List<MissionDeparture> missions = List.copyOf(MISSIONS);
@@ -141,5 +159,6 @@ public final class TransferSaves {
         PENDING.clear();
         MISSIONS.clear();
         RETURNS.clear();
+        BLOCKS.clear();
     }
 }
