@@ -4,19 +4,29 @@
 package advRocketry.rocket.client;
 
 import advRocketry.rocket.RocketEntity;
+import advRocketry.rocket.RocketStructure;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 public final class RocketRenderer extends EntityRenderer<RocketEntity> {
     private final BlockRenderDispatcher blocks;
+    private final Map<RocketStructure, ModelData[]> modelData = new WeakHashMap<>();
 
     public RocketRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -44,18 +54,37 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
             pose.mulPose(Axis.XP.rotationDegrees(tilt));
         }
         pose.translate(-structure.width / 2d, 0, -structure.depth / 2d);
-        for (var cell : structure.cells) {
+        var data = modelData.computeIfAbsent(structure, ship -> modelData(rocket, ship));
+        for (int i = 0; i < structure.cells.size(); i++) {
+            var cell = structure.cells.get(i);
             pose.pushPose();
             pose.translate(
                     cell.position().getX(),
                     cell.position().getY(),
                     cell.position().getZ());
-            blocks.renderSingleBlock(cell.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            blocks.renderSingleBlock(cell.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY, data[i], null);
             pose.popPose();
         }
         RocketExhaust.render(rocket, partialTick, pose, buffers);
         pose.popPose();
         super.render(rocket, yaw, partialTick, pose, buffers, light);
+    }
+
+    private static ModelData[] modelData(RocketEntity rocket, RocketStructure structure) {
+        ModelData[] data = new ModelData[structure.cells.size()];
+        Arrays.fill(data, ModelData.EMPTY);
+        if (!(rocket.level() instanceof ClientLevel level)) return data;
+        BlockPos origin = rocket.origin();
+        for (int i = 0; i < data.length; i++) {
+            var cell = structure.cells.get(i);
+            if (cell.data().isEmpty() || !(cell.state().getBlock() instanceof EntityBlock block)) continue;
+            BlockEntity entity = block.newBlockEntity(origin.offset(cell.position()), cell.state());
+            if (entity == null) continue;
+            entity.setLevel(level);
+            entity.handleUpdateTag(cell.data(), level.registryAccess());
+            data[i] = entity.getModelData();
+        }
+        return data;
     }
 
     @Override

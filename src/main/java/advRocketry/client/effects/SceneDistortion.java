@@ -104,6 +104,7 @@ public final class SceneDistortion {
         if (scene == null) scene = new TextureTarget(target.width, target.height, true, Minecraft.ON_OSX);
         else if (scene.width != target.width || scene.height != target.height)
             scene.resize(target.width, target.height, Minecraft.ON_OSX);
+        if (target.isStencilEnabled()) scene.enableStencil();
         GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, target.frameBufferId);
         GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, scene.frameBufferId);
         GL30.glBlitFramebuffer(
