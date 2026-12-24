@@ -35,8 +35,18 @@ final class RocketTransfer {
             abortTransfer(rocket, level);
             return;
         }
-        SatelliteLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
-        StationLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
+        FlightOwnership.Move move = null;
+        if (FlightOwnership.protects(rocket)) {
+            move = FlightOwnership.begin(rocket, level);
+            if (move == null) {
+                rocket.freeLaunch = false;
+                abortTransfer(rocket, level);
+                return;
+            }
+        }
+        CompoundTag deployment = move == null ? null : FlightOwnership.deployment(rocket, level);
+        int deployed = SatelliteLogic.deployCargo(level, rocket.structure, rocket.blockPosition())
+                + StationLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
         rocket.navigation = SpaceNavigation.launch(origin, galaxy);
         rocket.freeLaunch = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
@@ -49,13 +59,19 @@ final class RocketTransfer {
         rocket.transit.release();
         Entity transferred = rocket.changeDimension(new DimensionTransition(
                 destination, location, Vec3.ZERO, 0, 0, DimensionTransition.PLACE_PORTAL_TICKET));
+        RocketEntity owner = rocket;
+        if (move != null) {
+            transferred = move.commit(transferred, deployed > 0 ? deployment : null);
+            owner = move.owner();
+        }
         if (transferred instanceof RocketEntity moved) {
             moved.transit.update();
             TransferSaves.request(level, departure, moved);
         } else {
-            rocket.navigation = null;
-            rocket.sync(RocketEntity.NAVIGATION, new CompoundTag());
-            abortTransfer(rocket, level);
+            owner.freeLaunch = false;
+            owner.navigation = null;
+            owner.sync(RocketEntity.NAVIGATION, new CompoundTag());
+            abortTransfer(owner, level);
         }
     }
 
@@ -102,6 +118,15 @@ final class RocketTransfer {
                 : rocket.findLandingHeight(destination, x, z, station.y + 1);
         if (arrivalPad != null) top = Math.max(top, arrivalPad.getY() + 1);
         destination.getChunkAt(BlockPos.containing(x, top, z));
+        FlightOwnership.Move move = null;
+        if (rocket.navigation != null && FlightOwnership.protects(rocket)) {
+            move = FlightOwnership.begin(rocket, level);
+            if (move == null) {
+                rocket.navigation.velocity = Vec3.ZERO;
+                rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
+                return;
+            }
+        }
         rocket.structure.destination = source;
         rocket.overridePlanet = Integer.MIN_VALUE;
         rocket.landingY = top;
@@ -124,15 +149,20 @@ final class RocketTransfer {
                 flat ? rocket.getYRot() : 0,
                 0,
                 DimensionTransition.PLACE_PORTAL_TICKET));
+        RocketEntity owner = rocket;
+        if (move != null) {
+            transferred = move.commit(transferred, null);
+            owner = move.owner();
+        }
         if (transferred == null) {
-            rocket.structure.destination = target.id;
-            if (previousNavigation == null) abortTransfer(rocket, level);
+            owner.structure.destination = target.id;
+            if (previousNavigation == null) abortTransfer(owner, level);
             else {
-                rocket.navigation = previousNavigation;
-                rocket.navigation.velocity = Vec3.ZERO;
-                rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
-                rocket.sync(RocketEntity.FLIGHT, 3);
-                rocket.transit.update();
+                owner.navigation = previousNavigation;
+                owner.navigation.velocity = Vec3.ZERO;
+                owner.sync(RocketEntity.NAVIGATION, owner.navigation.save());
+                owner.sync(RocketEntity.FLIGHT, 3);
+                owner.transit.update();
             }
         } else if (transferred instanceof RocketEntity arriving) {
             arriving.transit.update();

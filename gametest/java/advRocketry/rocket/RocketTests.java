@@ -442,7 +442,7 @@ public final class RocketTests {
         helper.assertTrue(rocket.launchFrom(builder), "Deployable rocket did not launch from station");
         Vec3 berth = rocket.position();
         double initialX = rocket.getX();
-        for (int tick = 0; tick < 20; tick++) rocket.tickDeployable(space);
+        for (int tick = 0; tick < 20; tick++) LegacyFlight.tickDeployable(rocket, space);
         helper.assertTrue(
                 rocket.getX() == initialX && rocket.getY() < berth.y && !rocket.enginesActive(),
                 "Gas rocket did not lower clear of its frame before firing horizontally");
@@ -451,7 +451,7 @@ public final class RocketTests {
         rocket = RocketRegistry.ROCKET.get().create(space);
         rocket.load(outbound);
         space.addFreshEntity(rocket);
-        for (int tick = 0; tick < 2000 && !rocket.isRemoved(); tick++) rocket.tickDeployable(space);
+        for (int tick = 0; tick < 2000 && !rocket.isRemoved(); tick++) LegacyFlight.tickDeployable(rocket, space);
         helper.assertTrue(rocket.getX() > initialX, "Deployable rocket did not fly along its horizontal frame");
         var missionIds = galaxy.miningMissions.entrySet().stream()
                 .filter(entry -> entry.getValue().kind == Mission.Kind.GAS

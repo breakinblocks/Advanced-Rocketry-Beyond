@@ -107,6 +107,12 @@ public final class StationLogic {
         }
     }
 
+    public static boolean deployed(GalaxyData galaxy, ItemStack payload) {
+        if (!payload.is(OrbitalRegistry.STATION.get())) return false;
+        Station record = galaxy.stations.get(StationLink.read(payload));
+        return record != null && record.deployed;
+    }
+
     public static int deployCargo(ServerLevel level, RocketStructure rocket, BlockPos launchPos) {
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         ServerLevel space = PlanetRuntime.create(level.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));

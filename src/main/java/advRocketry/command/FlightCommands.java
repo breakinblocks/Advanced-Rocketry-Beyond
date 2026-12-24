@@ -34,7 +34,7 @@ final class FlightCommands {
         List<String> rockets = FlightDiagnostics.report(source.getServer());
         source.sendSuccess(
                 () -> Component.literal("seamlessCrewedLaunches=" + AdvancedRocketryConfig.seamlessCrewedLaunches()
-                        + " (new launches use legacy flight in this version), experimentalSpaceFlight="
+                        + ", experimentalSpaceFlight="
                         + AdvancedRocketryConfig.experimentalSpaceFlight() + ", loaded rockets=" + rockets.size()),
                 false);
         for (String rocket : rockets) source.sendSuccess(() -> Component.literal(rocket), false);

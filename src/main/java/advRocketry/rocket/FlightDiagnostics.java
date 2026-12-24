@@ -81,6 +81,8 @@ public final class FlightDiagnostics {
         List<String> problems = new ArrayList<>();
         String envelope = rocket.seamless.reason();
         if (envelope != null) problems.add(envelope);
+        if (rocket.ownershipProblem != null) problems.add(rocket.ownershipProblem);
+        if (FlightOwnership.holds(rocket)) problems.add("waiting for the last transfer to be saved");
         if (rocket.flight() < 0 || rocket.flight() > 3) problems.add("flight state is not recognized");
         if (rocket.flight() != 0 && !rocket.awaitingCrew.isEmpty()) problems.add("waiting for offline crew");
         if (rocket.flight() == 3) {

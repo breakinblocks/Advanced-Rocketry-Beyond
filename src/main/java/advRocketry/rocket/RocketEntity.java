@@ -12,9 +12,7 @@ import advRocketry.orbit.LinkerItem;
 import advRocketry.orbit.MiningMission;
 import advRocketry.orbit.OrbitalRegistry;
 import advRocketry.orbit.PlanetIdChipItem;
-import advRocketry.orbit.SatelliteLogic;
 import advRocketry.orbit.StationLink;
-import advRocketry.orbit.StationLogic;
 import advRocketry.processing.MachinePorts;
 import advRocketry.processing.PortBlock;
 import advRocketry.processing.ProcessingRegistry;
@@ -26,7 +24,9 @@ import advRocketry.space.TerrainType;
 import advRocketry.util.ServerDrivenEntity;
 import advRocketry.util.Texts;
 import advRocketry.util.TicketedTransit;
+import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -55,7 +55,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -94,15 +93,15 @@ public final class RocketEntity extends ServerDrivenEntity {
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.FLOAT);
     private float tiltShown = Float.NaN;
     private float tiltShownOld;
-    private boolean poweredLanding;
-    private double uprightHeight = Double.NaN;
+    boolean poweredLanding;
+    double uprightHeight = Double.NaN;
     RocketStructure structure = new RocketStructure();
     int propellant;
     ResourceLocation primaryFluid = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.MONOPROPELLANT);
     double primaryFuelCarry;
     private int selectedGas;
     boolean deployable;
-    private Direction forwardDirection = Direction.NORTH;
+    Direction forwardDirection = Direction.NORTH;
     static final EntityDataAccessor<Boolean> COASTING =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
     double launchX;
@@ -124,8 +123,12 @@ public final class RocketEntity extends ServerDrivenEntity {
     static final int CREW_WAIT_TICKS = 12000;
     final List<UUID> awaitingCrew = new ArrayList<>();
     int crewWait;
+    final List<UUID> seatOrder = new ArrayList<>();
     private boolean duplicate;
-    private boolean arriving;
+    boolean arriving;
+
+    @Nullable
+    String ownershipProblem;
 
     public boolean returnedFrom(UUID source) {
         return source.equals(missionSource);
@@ -140,7 +143,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     Vec3 asteroidVelocity = Vec3.ZERO;
     boolean freeLaunch;
     SeamlessFlight seamless = SeamlessFlight.ABSENT;
-    private int forwardInput, turnInput, verticalInput, inputAge;
+    int forwardInput, turnInput, verticalInput, inputAge;
     final TicketedTransit<RocketEntity>.Tracker transit = TRANSIT.track(this);
     final List<ItemStack> missionCargo = new ArrayList<>();
     private RocketStructure inventoryCellsOf;
@@ -185,7 +188,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     public void spaceControls(Player pilot, int forward, int turn, int vertical, boolean toggleRcs) {
-        if (level().isClientSide || getFirstPassenger() != pilot || seamless.present()) return;
+        if (level().isClientSide || getFirstPassenger() != pilot || suspended()) return;
         if (flight() == 0
                 && level() instanceof ServerLevel level
                 && GalaxyData.get(level.getServer()).planet(level).terrain == TerrainType.ASTEROID) {
@@ -257,7 +260,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         return RocketAttitude.rotate(local, tilt, heading(getYRot(), tilt));
     }
 
-    private double uprightHeight(ServerLevel level) {
+    double uprightHeight(ServerLevel level) {
         int reach = Math.min(48, structure.height + Math.max(structure.width, structure.depth));
         int top = landingY;
         for (int x = blockPosition().getX() - reach; x <= blockPosition().getX() + reach; x++)
@@ -267,7 +270,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         return top - landingY + 4d;
     }
 
-    private void tiltForLanding(ServerLevel level) {
+    void tiltForLanding(ServerLevel level) {
         float tilt = entityData.get(TILT);
         if (tilt <= 0) return;
         poweredLanding = true;
@@ -409,6 +412,24 @@ public final class RocketEntity extends ServerDrivenEntity {
         transit.added();
     }
 
+    boolean suspended() {
+        return ownershipProblem != null || seamless.suspended();
+    }
+
+    boolean enter(ServerLevel level) {
+        arriving = true;
+        try {
+            return level.addFreshEntity(this);
+        } finally {
+            arriving = false;
+        }
+    }
+
+    void supersede() {
+        duplicate = true;
+        discard();
+    }
+
     private boolean alreadyExists(ServerLevel server) {
         return loaded(server.getServer(), getUUID()) != null
                 || MiningMission.active(server, getUUID())
@@ -430,10 +451,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         arrived.moveTo(
                 transition.pos().x, transition.pos().y, transition.pos().z, transition.yRot(), arrived.getXRot());
         arrived.setDeltaMovement(transition.speed());
-        arrived.arriving = true;
-        boolean accepted = destination.addFreshEntity(arrived);
-        arrived.arriving = false;
-        if (!accepted) {
+        if (!arrived.enter(destination)) {
             for (Entity rider : riders) rider.startRiding(this, true);
             return null;
         }
@@ -463,7 +481,24 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (passenger instanceof Player) {
             awaitingCrew.remove(passenger.getUUID());
             crewWait = 0;
+            keepSeats();
         }
+    }
+
+    void claimSeats() {
+        for (Entity passenger : getPassengers())
+            if (passenger instanceof Player && !seatOrder.contains(passenger.getUUID()))
+                seatOrder.add(passenger.getUUID());
+    }
+
+    private void keepSeats() {
+        if (level().isClientSide || seatOrder.isEmpty()) return;
+        List<Entity> seated = new ArrayList<>(getPassengers());
+        seated.sort(Comparator.comparingInt(passenger -> {
+            int seat = seatOrder.indexOf(passenger.getUUID());
+            return seat < 0 ? Integer.MAX_VALUE : seat;
+        }));
+        passengers = ImmutableList.copyOf(seated);
     }
 
     boolean holdForCrew(ServerLevel level) {
@@ -511,6 +546,9 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public void onRemovedFromLevel() {
         transit.removed();
+        RemovalReason reason = getRemovalReason();
+        if (!level().isClientSide && !duplicate && reason != null && reason.shouldDestroy())
+            FlightOwnership.destroyed(this);
         super.onRemovedFromLevel();
     }
 
@@ -760,7 +798,9 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private boolean beginLaunch(@Nullable Player pilot) {
-        return !refuseSuspended(pilot) && RocketLaunch.begin(this, pilot);
+        if (refuseSuspended(pilot) || !RocketLaunch.begin(this, pilot)) return false;
+        if (freeLaunch && FlightOwnership.protects(this)) claimSeats();
+        return true;
     }
 
     @Override
@@ -778,172 +818,22 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (!(level() instanceof ServerLevel serverLevel)) return;
         transit.ticked(serverLevel);
         transit.update();
-        if (seamless.present()) {
+        if (FlightOwnership.holds(this)) return;
+        if (flight() == 0) seatOrder.clear();
+        if (suspended()) {
             seatReturningCrew(serverLevel);
             return;
         }
         if (holdForCrew(serverLevel)) return;
-        if (flight() == 3 && navigation != null) {
-            if (++inputAge > 10 || !(getFirstPassenger() instanceof Player))
-                forwardInput = turnInput = verticalInput = 0;
-            navigation.move(forwardInput, turnInput, verticalInput);
-            setYRot(navigation.yaw);
-            GalaxyData galaxy = GalaxyData.get(serverLevel.getServer());
-            SpaceNavigation.Arrival arrival = navigation.navigate(
-                    galaxy, serverLevel.getServer().overworld().getGameTime());
-            entityData.set(NAVIGATION, navigation.save());
-            if (arrival != null) {
-                structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;
-                structure.stationId = arrival.station();
-                transfer(serverLevel);
-            }
-            return;
-        }
-        if (flight() == 0 && asteroidRcs()) {
-            if (GalaxyData.get(serverLevel.getServer()).planet(serverLevel).terrain != TerrainType.ASTEROID) {
-                entityData.set(ASTEROID_RCS, false);
-                asteroidVelocity = Vec3.ZERO;
-                return;
-            }
-            if (++inputAge > 10 || !(getFirstPassenger() instanceof Player))
-                forwardInput = turnInput = verticalInput = 0;
-            setYRot((getYRot() + turnInput * 5) % 360);
-            double angle = Math.toRadians(getYRot());
-            asteroidVelocity = asteroidVelocity
-                    .add(
-                            -Math.sin(angle) * forwardInput * .02,
-                            verticalInput * .02,
-                            Math.cos(angle) * forwardInput * .02)
-                    .scale(.9);
-            noPhysics = false;
-            move(MoverType.SELF, asteroidVelocity);
-            noPhysics = true;
-            if (horizontalCollision) asteroidVelocity = new Vec3(0, asteroidVelocity.y, 0);
-            if (verticalCollision) asteroidVelocity = new Vec3(asteroidVelocity.x, 0, asteroidVelocity.z);
-            return;
-        }
-        if (flight() == 1) {
-            if (propellant > 0) updateNuclearThrust();
-            if (deployable) {
-                tickDeployable(serverLevel);
-                return;
-            }
-            float gravity = GalaxyData.get(serverLevel.getServer()).planet(serverLevel).gravity;
-            double acceleration = structure.acceleration(gravity);
-            if (structure.fuel == RocketPartBlock.Fuel.NUCLEAR && acceleration <= 0
-                    || AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
-                landingY = findLandingHeight(serverLevel);
-                verticalSpeed = 0;
-                entityData.set(FLIGHT, 2);
-                return;
-            }
-            verticalSpeed += acceleration;
-            setPos(getX(), getY() + verticalSpeed, getZ());
-            if (freeLaunch && AdvancedRocketryConfig.seamlessCrewedLaunches())
-                entityData.set(TILT, RocketAttitude.ascent(getY(), launchY, transferHeight));
-            if (getY() >= transferHeight) {
-                if (guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {
-                    SatelliteLogic.recoverCargo(serverLevel, structure, guidanceChip());
-                    abortTransfer(serverLevel);
-                    return;
-                }
-                if (freeLaunch) {
-                    enterSpaceFlight(serverLevel);
-                    return;
-                }
-                if (structure.intakePower > 0 && GasMission.begin(serverLevel, this)) {
-                    leaveForMission(serverLevel);
-                    return;
-                }
-                ItemStack chip = miningChip();
-                if (chip != null && structure.drillingPower > 0 && structure.seats == 0) {
-                    if (MiningMission.begin(serverLevel, this, chip)) {
-                        leaveForMission(serverLevel);
-                        return;
-                    }
-                }
-                SatelliteLogic.deployCargo(serverLevel, structure, blockPosition());
-                StationLogic.deployCargo(serverLevel, structure, blockPosition());
-                transfer(serverLevel);
-            }
-        } else if (flight() == 2) {
-            if (deployable) {
-                tickDeployableReturn();
-                return;
-            }
-            tiltForLanding(serverLevel);
-            verticalSpeed = Math.max(-1, verticalSpeed - .02);
-            if (poweredLanding)
-                verticalSpeed = Math.max(verticalSpeed, -RocketAttitude.landingSpeed(getY() - landingY));
-            double next = Math.max(landingY, getY() + verticalSpeed);
-            setPos(getX(), next, getZ());
-            if (next <= landingY) {
-                if (AdvancedRocketryConfig.launchBlockDestruction())
-                    RocketScorch.scorch(serverLevel, blockPosition().below(), structure.thrust);
-                LandingFloatLogic.placeIfNeeded(
-                        serverLevel, getX(), getZ(), landingY, structure.width, structure.depth);
-                verticalSpeed = 0;
-                if (poweredLanding) {
-                    poweredLanding = false;
-                    uprightHeight = Double.NaN;
-                    entityData.set(TILT, 0f);
-                    setYRot(0);
-                }
-                entityData.set(FLIGHT, 0);
-            }
-        }
+        LegacyFlight.tick(this, serverLevel);
     }
 
-    void tickDeployable(ServerLevel level) {
-        double clearance = 4d * structure.height;
-        double dropped = launchY - getY();
-        entityData.set(COASTING, dropped < clearance);
-        if (dropped < clearance) {
-            double speed = .01 * (2.1 * structure.height - Math.abs(2d * structure.height - dropped) + .05);
-            setPos(getX(), Math.max(launchY - clearance, getY() - speed), getZ());
-            return;
-        }
-        double acceleration = structure.fuel == RocketPartBlock.Fuel.NUCLEAR ? structure.acceleration(1f) : .01;
-        if (acceleration <= 0 || AdvancedRocketryConfig.rocketsRequireFuel() && !burnFuel(structure.consumption)) {
-            entityData.set(FLIGHT, 2);
-            horizontalSpeed = 0;
-            return;
-        }
-        horizontalSpeed += acceleration;
-        setPos(
-                getX() + forwardDirection.getStepX() * horizontalSpeed,
-                getY(),
-                getZ() + forwardDirection.getStepZ() * horizontalSpeed);
-        if (position().distanceToSqr(new Vec3(launchX, launchY, launchZ)) > 128d * 128d) {
-            if (GasMission.begin(level, this)) leaveForMission(level);
-            else entityData.set(FLIGHT, 2);
-        }
-    }
-
-    private void leaveForMission(ServerLevel level) {
+    void leaveForMission(ServerLevel level) {
         ChunkPos chunk = chunkPosition();
         ChunkPos launch = deployable ? new ChunkPos(BlockPos.containing(launchX, launchY, launchZ)) : chunk;
         if (launch.equals(chunk)) TransferSaves.missionStarted(level, chunk);
         else TransferSaves.missionStarted(level, chunk, launch);
         discard();
-    }
-
-    private void tickDeployableReturn() {
-        double dx = launchX - getX(), dz = launchZ - getZ();
-        double distance = Math.hypot(dx, dz);
-        entityData.set(COASTING, distance <= .01);
-        if (distance > .01) {
-            double step = Math.min(distance, distance * .01 + .01);
-            setPos(getX() + dx / distance * step, getY(), getZ() + dz / distance * step);
-        } else {
-            double y = Math.min(launchY, getY() + .075);
-            setPos(launchX, y, launchZ);
-            if (y >= launchY) {
-                horizontalSpeed = 0;
-                verticalSpeed = 0;
-                entityData.set(FLIGHT, 0);
-            }
-        }
     }
 
     public static void tickUnscheduled(MinecraftServer server) {
@@ -964,7 +854,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         }
     }
 
-    private boolean burnFuel(int fuelPoints) {
+    boolean burnFuel(int fuelPoints) {
         if (!enoughFuel(fuelPoints)) return false;
         double primaryCost =
                 RocketFuelRegistry.unroundedCost(fuelPoints, primaryFuelCarry, structure.fuel, primaryFluid);
@@ -1083,15 +973,15 @@ public final class RocketEntity extends ServerDrivenEntity {
         return hull > floor ? hull : pad > floor ? pad : voidHeight;
     }
 
-    private void enterSpaceFlight(ServerLevel level) {
+    void enterSpaceFlight(ServerLevel level) {
         RocketTransfer.enterSpaceFlight(this, level);
     }
 
-    private void transfer(ServerLevel level) {
+    void transfer(ServerLevel level) {
         RocketTransfer.transfer(this, level);
     }
 
-    private void abortTransfer(ServerLevel level) {
+    void abortTransfer(ServerLevel level) {
         RocketTransfer.abortTransfer(this, level);
     }
 
@@ -1104,7 +994,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private boolean refuseSuspended(@Nullable Player player) {
-        if (!seamless.present()) return false;
+        if (!suspended() && !FlightOwnership.holds(this)) return false;
         if (player != null)
             player.displayClientMessage(
                     Component.translatableWithFallback(
@@ -1150,6 +1040,11 @@ public final class RocketEntity extends ServerDrivenEntity {
         for (UUID id : members) crew.add(NbtUtils.createUUID(id));
         tag.put("crew", crew);
         tag.putInt("crew_wait", crewed ? 0 : crewWait);
+        if (!seatOrder.isEmpty()) {
+            ListTag seats = new ListTag();
+            for (UUID id : seatOrder) seats.add(NbtUtils.createUUID(id));
+            tag.put("seat_order", seats);
+        }
     }
 
     @Override
@@ -1178,6 +1073,8 @@ public final class RocketEntity extends ServerDrivenEntity {
         awaitingCrew.clear();
         for (Tag id : tag.getList("crew", Tag.TAG_INT_ARRAY)) awaitingCrew.add(NbtUtils.loadUUID(id));
         crewWait = tag.getInt("crew_wait");
+        seatOrder.clear();
+        for (Tag id : tag.getList("seat_order", Tag.TAG_INT_ARRAY)) seatOrder.add(NbtUtils.loadUUID(id));
         entityData.set(SHIP, structure.save(false));
         refreshDimensions();
     }

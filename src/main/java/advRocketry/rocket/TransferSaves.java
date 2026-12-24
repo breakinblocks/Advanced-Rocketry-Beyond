@@ -6,12 +6,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ForcedChunksSavedData;
+import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.neoforge.common.IOUtilities;
 import org.slf4j.Logger;
@@ -91,6 +95,29 @@ public final class TransferSaves {
     private static void sync(Set<ServerLevel> written) {
         for (ServerLevel level : written) level.entityManager.permanentStorage.flush(true);
         written.clear();
+    }
+
+    static void loadShips(ServerLevel level, ChunkPos chunk) {
+        level.getChunk(chunk.x, chunk.z);
+        var entities = level.entityManager;
+        entities.ensureChunkQueuedForLoad(chunk.toLong());
+        for (int attempt = 0; attempt < LOAD_ATTEMPTS && !entities.areEntitiesLoaded(chunk.toLong()); attempt++) {
+            entities.permanentStorage.flush(false);
+            entities.processPendingLoads();
+        }
+    }
+
+    static long savedEpoch(ServerLevel level, ChunkPos chunk, UUID ship) {
+        if (!(level.entityManager.permanentStorage instanceof EntityStorage storage))
+            throw new IllegalStateException("Entity storage cannot be checked");
+        CompoundTag saved = storage.simpleRegionStorage.read(chunk).join().orElse(null);
+        if (saved != null)
+            for (Tag entry : saved.getList("Entities", Tag.TAG_COMPOUND))
+                if (entry instanceof CompoundTag entity
+                        && entity.hasUUID("UUID")
+                        && entity.getUUID("UUID").equals(ship))
+                    return SeamlessFlight.read(entity).epoch();
+        return -1;
     }
 
     private static boolean saveEntities(ServerLevel level, ChunkPos chunk, Set<ServerLevel> written) {

@@ -100,6 +100,7 @@ public final class SeamlessCompatibilityTests {
                                 !state.contains(SeamlessFlight.KEY), "Legacy flight wrote seamless flight data");
                         state.remove("UUID");
                         state.remove("crew");
+                        state.remove("seat_order");
                         state.remove("Passengers");
                         trace.add(state);
                     }
