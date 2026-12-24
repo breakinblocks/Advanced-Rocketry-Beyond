@@ -20,7 +20,9 @@ public final class TestRocketParts {
     public static final ResourceLocation MOON_GUIDANCE = id("moon_guidance");
     public static final ResourceLocation INNER_GUIDANCE = id("inner_guidance");
     public static final ResourceLocation OUTER_GUIDANCE = id("outer_guidance");
+    public static final ResourceLocation LIMITED_BUILDER = id("limited_builder");
     private static final Map<ResourceLocation, RocketPartBlock.Kind> KINDS = Map.of(
+            LIMITED_BUILDER, RocketPartBlock.Kind.BUILDER,
             SCRAP_MOTOR, RocketPartBlock.Kind.ENGINE,
             BARE_MOTOR, RocketPartBlock.Kind.ENGINE,
             SCRAP_TANK, RocketPartBlock.Kind.TANK,
