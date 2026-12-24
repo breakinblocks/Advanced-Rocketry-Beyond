@@ -9,6 +9,7 @@ import advRocketry.testing.TestRocketParts;
 import advRocketry.util.AssemblyFailure;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -119,6 +120,43 @@ public final class RocketPartTests {
                 bare.engine().equals(RocketPartStats.Engine.NONE),
                 "An engine without a data map entry did not fall back to no thrust");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void builderPartsReadBlocksListsAndTags(GameTestHelper helper) {
+        var motor = shipped("rocket_motor");
+        var tank = shipped("fuel_tank");
+        var single = builder("\"adv_rocketry:rocket_motor\"");
+        var list = builder("[\"adv_rocketry:rocket_motor\", \"adv_rocketry:fuel_tank\"]");
+        var tag = builder("\"#rocket_part_test:scrap_builder_parts\"");
+        helper.assertTrue(single.accepts(motor) && !single.accepts(tank), "A single block was not read");
+        helper.assertTrue(list.accepts(motor) && list.accepts(tank), "A list of blocks was not read");
+        helper.assertTrue(
+                tag.accepts(TestRocketParts.block(TestRocketParts.SCRAP_MOTOR)) && !tag.accepts(motor),
+                "A block tag was not read");
+        for (var builder : List.of(single, list, tag)) {
+            var json = RocketPartStats.Builder.CODEC
+                    .encodeStart(JsonOps.INSTANCE, builder)
+                    .getOrThrow();
+            helper.assertTrue(
+                    RocketPartStats.Builder.CODEC
+                            .parse(JsonOps.INSTANCE, json)
+                            .getOrThrow()
+                            .equals(builder),
+                    "Builder parts changed when saved: " + json);
+        }
+        helper.assertTrue(
+                RocketPartStats.Builder.CODEC
+                        .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"parts\": \"rocket_part_test:missing\"}"))
+                        .isError(),
+                "An unknown block was accepted");
+        helper.succeed();
+    }
+
+    private static RocketPartStats.Builder builder(String parts) {
+        return RocketPartStats.Builder.CODEC
+                .parse(JsonOps.INSTANCE, JsonParser.parseString("{\"parts\": " + parts + "}"))
+                .getOrThrow();
     }
 
     private static RocketStructure capture(GameTestHelper helper, BlockPos origin) {

@@ -14,11 +14,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntFunction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
@@ -99,10 +101,17 @@ public final class RocketPartStats {
     public record Builder(Optional<HolderSet<Block>> parts) {
         public static final Builder DEFAULT = new Builder(Optional.empty());
 
-        public static final Codec<Builder> CODEC =
-                RecordCodecBuilder.create(instance -> instance.group(RegistryCodecs.homogeneousList(Registries.BLOCK)
-                                .optionalFieldOf("parts")
-                                .forGetter(Builder::parts))
+        private static final Codec<List<Holder<Block>>> BLOCKS = Codec.withAlternative(
+                BuiltInRegistries.BLOCK.holderByNameCodec().listOf(),
+                BuiltInRegistries.BLOCK.holderByNameCodec(),
+                List::of);
+        private static final Codec<HolderSet<Block>> PARTS = Codec.either(TagKey.hashedCodec(Registries.BLOCK), BLOCKS)
+                .xmap(
+                        value -> value.map(BuiltInRegistries.BLOCK::getOrCreateTag, HolderSet::direct),
+                        HolderSet::unwrap);
+
+        public static final Codec<Builder> CODEC = RecordCodecBuilder.create(
+                instance -> instance.group(PARTS.optionalFieldOf("parts").forGetter(Builder::parts))
                         .apply(instance, Builder::new));
 
         /** Whether this builder may assemble {@code part}. */
@@ -123,6 +132,13 @@ public final class RocketPartStats {
                 Set.of(RocketPartBlock.Kind.BUILDER, RocketPartBlock.Kind.DEPLOYABLE_BUILDER),
                 "a rocket builder",
                 problems);
+        blocks.getDataMap(DataMaps.ROCKET_BUILDER)
+                .forEach((key, builder) -> builder.parts()
+                        .filter(parts -> parts.size() == 0)
+                        .flatMap(HolderSet::unwrapKey)
+                        .ifPresent(tag -> problems.add("The rocket builder " + key.location()
+                                + " cannot assemble any part: the block tag " + tag.location()
+                                + " is missing or empty")));
         RocketRegistry.parts().forEach(part -> {
             Engine engine = part.engine();
             if (part.kind == RocketPartBlock.Kind.ENGINE
