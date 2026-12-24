@@ -35,6 +35,7 @@ import advRocketry.rocket.RocketControl;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketRegistry;
 import advRocketry.rocket.SpaceFlightControl;
+import advRocketry.rocket.TransferSaves;
 import advRocketry.space.AdvancementLogic;
 import advRocketry.space.BiomeMaterials;
 import advRocketry.space.GalaxySync;
@@ -123,6 +124,7 @@ public final class Main {
         NeoForge.EVENT_BUS.addListener(TerraformBiomeLogic::chunkUnloaded);
         NeoForge.EVENT_BUS.addListener(ServerSchedule::tick);
         ServerSchedule.every(1, RocketEntity::tickUnscheduled);
+        ServerSchedule.every(1, TransferSaves::flush);
         ServerSchedule.every(1, ElevatorCapsule::tickUnscheduled);
         ServerSchedule.every(1, WarpLogic::tick);
         ServerSchedule.every(1, BiomeChangerLogic::run);

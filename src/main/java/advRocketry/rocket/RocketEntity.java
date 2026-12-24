@@ -28,6 +28,7 @@ import advRocketry.util.Texts;
 import advRocketry.util.TicketedTransit;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -62,6 +63,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -367,13 +369,13 @@ public final class RocketEntity extends ServerDrivenEntity {
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
         if (passenger instanceof Player) {
-            awaitingCrew.clear();
+            awaitingCrew.remove(passenger.getUUID());
             crewWait = 0;
         }
     }
 
     boolean holdForCrew(ServerLevel level) {
-        if (awaitingCrew.isEmpty() || flight() == 0 || !getPassengers().isEmpty()) {
+        if (awaitingCrew.isEmpty() || flight() == 0) {
             awaitingCrew.clear();
             crewWait = 0;
             return false;
@@ -381,11 +383,17 @@ public final class RocketEntity extends ServerDrivenEntity {
         for (UUID id : List.copyOf(awaitingCrew)) {
             ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
             if (member == null || !member.isAlive()) continue;
-            if (member.level() == level && !member.isPassenger()) {
+            awaitingCrew.remove(id);
+            if (member.level() == level && !member.isPassenger() && canAddPassenger(member)) {
                 member.teleportTo(getX(), getY(), getZ());
-                if (member.startRiding(this, true)) return false;
+                member.startRiding(this, true);
             }
-            awaitingCrew.clear();
+        }
+        if (getPassengers().stream().anyMatch(Player.class::isInstance)) {
+            crewWait = 0;
+            return false;
+        }
+        if (awaitingCrew.isEmpty()) {
             crewWait = 0;
             abortTransfer(level);
             return true;
@@ -416,6 +424,14 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     public static void serverStopped(ServerStoppedEvent event) {
         TRANSIT.clear();
+        TransferSaves.clear();
+    }
+
+    public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID id = event.getEntity().getUUID();
+        if (event.getEntity().getVehicle() instanceof RocketEntity rocket
+                && rocket.flight() != 0
+                && !rocket.awaitingCrew.contains(id)) rocket.awaitingCrew.add(id);
     }
 
     static Stream<RocketEntity> loaded(MinecraftServer server) {
@@ -994,13 +1010,13 @@ public final class RocketEntity extends ServerDrivenEntity {
         tag.putDouble("override_x", overrideX);
         tag.putDouble("override_z", overrideZ);
         ListTag crew = new ListTag();
-        List<UUID> members = getPassengers().stream()
-                .filter(Player.class::isInstance)
-                .map(Entity::getUUID)
-                .toList();
-        for (UUID id : members.isEmpty() ? awaitingCrew : members) crew.add(NbtUtils.createUUID(id));
+        Set<UUID> members = new LinkedHashSet<>();
+        for (Entity passenger : getPassengers()) if (passenger instanceof Player) members.add(passenger.getUUID());
+        boolean crewed = !members.isEmpty();
+        members.addAll(awaitingCrew);
+        for (UUID id : members) crew.add(NbtUtils.createUUID(id));
         tag.put("crew", crew);
-        tag.putInt("crew_wait", members.isEmpty() ? crewWait : 0);
+        tag.putInt("crew_wait", crewed ? 0 : crewWait);
     }
 
     @Override
