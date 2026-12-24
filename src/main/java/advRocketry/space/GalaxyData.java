@@ -27,6 +27,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** World-scoped galaxy state, replacing the original singleton and dimension.dat file. */
 public final class GalaxyData extends SavedData {
+    public static final String FILE_ID = "advanced_rocketry_galaxy";
     public static final int EARTH_ID = 0;
     public static final int SPACE_ID = -2;
     public static final ResourceLocation LUNA = ResourceLocation.fromNamespaceAndPath(Main.MODID, "luna");
@@ -157,7 +158,7 @@ public final class GalaxyData extends SavedData {
                                         GalaxyDefinitions.Definitions.of(server.registryAccess()),
                                         server.getWorldData().worldGenOptions().seed()),
                                 GalaxyData::load),
-                        "advanced_rocketry_galaxy");
+                        FILE_ID);
     }
 
     public Planet planet(Level level) {
