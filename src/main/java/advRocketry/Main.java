@@ -124,12 +124,12 @@ public final class Main {
         NeoForge.EVENT_BUS.addListener(TerraformBiomeLogic::chunkUnloaded);
         NeoForge.EVENT_BUS.addListener(ServerSchedule::tick);
         ServerSchedule.every(1, RocketEntity::tickUnscheduled);
-        ServerSchedule.every(1, TransferSaves::flush);
         ServerSchedule.every(1, ElevatorCapsule::tickUnscheduled);
         ServerSchedule.every(1, WarpLogic::tick);
         ServerSchedule.every(1, BiomeChangerLogic::run);
         ServerSchedule.every(1, TerraformBiomeLogic::tick);
         ServerSchedule.every(20, MiningMission::tick);
+        ServerSchedule.every(1, TransferSaves::flush);
         ServerSchedule.every(20, GalaxySync::syncStations);
         ServerSchedule.every(40, BeaconLogic::sendFinders);
         NeoForge.EVENT_BUS.addListener(ElevatorCapsule::serverStopped);

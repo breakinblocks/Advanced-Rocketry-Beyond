@@ -58,10 +58,13 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -115,6 +118,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     final List<UUID> awaitingCrew = new ArrayList<>();
     int crewWait;
     private boolean duplicate;
+    private boolean arriving;
 
     public boolean returnedFrom(UUID source) {
         return source.equals(missionSource);
@@ -351,15 +355,56 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
-        if (level() instanceof ServerLevel server && loaded(server.getServer(), getUUID()) != null) {
+        if (!arriving && level() instanceof ServerLevel server && alreadyExists(server)) {
             duplicate = true;
             return;
         }
         transit.added();
     }
 
+    private boolean alreadyExists(ServerLevel server) {
+        return loaded(server.getServer(), getUUID()) != null
+                || MiningMission.active(server, getUUID())
+                || missionSource != null && returning(server.getServer(), missionSource) != null;
+    }
+
+    @Nullable
+    @Override
+    public Entity changeDimension(DimensionTransition transition) {
+        ServerLevel destination = transition.newLevel();
+        if (!(level() instanceof ServerLevel source) || isRemoved() || destination == source)
+            return super.changeDimension(transition);
+        List<Entity> riders = List.copyOf(getPassengers());
+        if (!CommonHooks.onTravelToDimension(this, destination.dimension())) return null;
+        for (Entity rider : riders) if (!CommonHooks.onTravelToDimension(rider, destination.dimension())) return null;
+        if (!(getType().create(destination) instanceof RocketEntity arrived)) return null;
+        unRide();
+        arrived.restoreFrom(this);
+        arrived.moveTo(
+                transition.pos().x, transition.pos().y, transition.pos().z, transition.yRot(), arrived.getXRot());
+        arrived.setDeltaMovement(transition.speed());
+        arrived.arriving = true;
+        boolean accepted = destination.addFreshEntity(arrived);
+        arrived.arriving = false;
+        if (!accepted) {
+            for (Entity rider : riders) rider.startRiding(this, true);
+            return null;
+        }
+        removeAfterChangingDimensions();
+        for (Entity rider : riders) {
+            Entity moved = rider.changeDimension(transition);
+            if (moved != null) moved.startRiding(arrived, true);
+            else rider.teleportTo(getX(), findLandingHeight(source), getZ());
+        }
+        source.resetEmptyTime();
+        destination.resetEmptyTime();
+        transition.postDimensionTransition().onTransition(arrived);
+        return arrived;
+    }
+
     @Override
     public boolean shouldBeSaved() {
+        if (duplicate) return false;
         RemovalReason reason = getRemovalReason();
         if (reason != null && !reason.shouldSave()) return false;
         return !isPassenger();
@@ -447,6 +492,10 @@ public final class RocketEntity extends ServerDrivenEntity {
                         && rocket.level().getServer() == server)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public static boolean returned(MinecraftServer server, @Nullable UUID source) {
+        return source != null && returning(server, source) != null;
     }
 
     @Nullable
@@ -737,13 +786,13 @@ public final class RocketEntity extends ServerDrivenEntity {
                     return;
                 }
                 if (structure.intakePower > 0 && GasMission.begin(serverLevel, this)) {
-                    discard();
+                    leaveForMission(serverLevel);
                     return;
                 }
                 ItemStack chip = miningChip();
                 if (chip != null && structure.drillingPower > 0 && structure.seats == 0) {
                     if (MiningMission.begin(serverLevel, this, chip)) {
-                        discard();
+                        leaveForMission(serverLevel);
                         return;
                     }
                 }
@@ -791,9 +840,17 @@ public final class RocketEntity extends ServerDrivenEntity {
                 getY(),
                 getZ() + forwardDirection.getStepZ() * horizontalSpeed);
         if (position().distanceToSqr(new Vec3(launchX, launchY, launchZ)) > 128d * 128d) {
-            if (GasMission.begin(level, this)) discard();
+            if (GasMission.begin(level, this)) leaveForMission(level);
             else entityData.set(FLIGHT, 2);
         }
+    }
+
+    private void leaveForMission(ServerLevel level) {
+        ChunkPos chunk = chunkPosition();
+        ChunkPos launch = deployable ? new ChunkPos(BlockPos.containing(launchX, launchY, launchZ)) : chunk;
+        if (launch.equals(chunk)) TransferSaves.missionStarted(level, chunk);
+        else TransferSaves.missionStarted(level, chunk, launch);
+        discard();
     }
 
     private void tickDeployableReturn() {
