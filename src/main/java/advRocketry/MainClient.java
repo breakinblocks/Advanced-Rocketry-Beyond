@@ -44,6 +44,7 @@ import advRocketry.rocket.client.RocketClient;
 import advRocketry.rocket.client.RocketEffectShader;
 import advRocketry.rocket.client.RocketExhaust;
 import advRocketry.rocket.client.RocketSmoke;
+import advRocketry.rocket.client.SectionGridReuse;
 import advRocketry.space.client.PlanetClouds;
 import advRocketry.space.client.PlanetEffects;
 import advRocketry.space.client.PlanetSky;
@@ -116,6 +117,10 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(RocketClient::tick);
         NeoForge.EVENT_BUS.addListener(RocketExhaust::tick);
         NeoForge.EVENT_BUS.addListener(RocketSmoke::render);
+        NeoForge.EVENT_BUS.addListener(SectionGridReuse::tick);
+        NeoForge.EVENT_BUS.addListener(SectionGridReuse::loggingOut);
+        NeoForge.EVENT_BUS.addListener(SectionGridReuse::unload);
+        NeoForge.EVENT_BUS.addListener(SectionGridReuse::arrived);
         NeoForge.EVENT_BUS.addListener(FlightInstruments::tick);
         NeoForge.EVENT_BUS.addListener(LaserNodeSounds::tick);
         NeoForge.EVENT_BUS.addListener(HovercraftClient::controls);

@@ -15,17 +15,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class RocketTransfer {
     private static final int LANDING_RETRY_TICKS = 20;
+    private static final int TRACKING_STEPS = 200;
 
     private RocketTransfer() {}
 
@@ -83,6 +87,7 @@ final class RocketTransfer {
             owner = move.owner();
         }
         if (transferred instanceof RocketEntity moved) {
+            showToRiders(moved);
             moved.transit.update();
             TransferSaves.request(level, departure, moved);
         } else {
@@ -223,6 +228,7 @@ final class RocketTransfer {
                 owner.transit.update();
             }
         } else if (transferred instanceof RocketEntity arriving) {
+            showToRiders(arriving);
             arriving.transit.update();
             if (GalaxyData.LUNA.equals(target.location)) {
                 boolean first = !galaxy.reachedMoon;
@@ -239,6 +245,23 @@ final class RocketTransfer {
                 }
             }
             TransferSaves.request(level, departure, arriving);
+        }
+    }
+
+    private static void showToRiders(RocketEntity rocket) {
+        if (!(rocket.level() instanceof ServerLevel level)) return;
+        if (rocket.getPassengers().stream().noneMatch(ServerPlayer.class::isInstance)) return;
+        LevelChunk chunk = level.getChunkAt(rocket.blockPosition());
+        var ships = level.getChunkSource().chunkMap.entityMap;
+        for (int step = 0; step < TRACKING_STEPS && !ships.containsKey(rocket.getId()); step++)
+            if (!level.getChunkSource().pollTask()) break;
+        var tracked = ships.get(rocket.getId());
+        for (Entity passenger : rocket.getPassengers()) {
+            if (!(passenger instanceof ServerPlayer player) || tracked == null) continue;
+            player.connection.chunkSender.pendingChunks.remove(chunk.getPos().toLong());
+            PlayerChunkSender.sendChunk(player.connection, level, chunk);
+            tracked.updatePlayer(player);
+            player.connection.send(new ClientboundSetPassengersPacket(rocket));
         }
     }
 

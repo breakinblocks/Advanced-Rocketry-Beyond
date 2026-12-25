@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -786,10 +787,25 @@ public final class FlightOwnershipTests {
         OrbitalMotion.tick(ship, galaxy, time, OrbitalMotion.Input.NONE, true);
     }
 
+    private static void shown(GameTestHelper helper, Flight flight, ServerLevel level) throws Exception {
+        var tracked =
+                level.getChunkSource().chunkMap.entityMap.get(flight.rocket().getId());
+        helper.assertTrue(tracked != null, "The ship is not tracked after arriving");
+        Field seen = tracked.getClass().getDeclaredField("seenBy");
+        seen.setAccessible(true);
+        var viewers = (Set<?>) seen.get(tracked);
+        for (ServerPlayer player : flight.crew)
+            helper.assertTrue(
+                    viewers.contains(player.connection)
+                            && !player.connection.chunkSender.isPending(
+                                    flight.rocket().chunkPosition().toLong()),
+                    "A rider was not sent the ship together with the new world");
+    }
+
     private static boolean load(Flight flight, ServerLevel level) {
         long end = System.nanoTime() + 20_000_000_000L;
         flight.server.managedBlock(() -> {
-            level.getChunkSource().pollTask();
+            while (level.getChunkSource().pollTask()) {}
             level.entityManager.tick();
             return flight.index().approaches.loaded(flight.ship) || System.nanoTime() > end;
         });
@@ -836,6 +852,7 @@ public final class FlightOwnershipTests {
             rocket.structure.destination = luna.id;
             rocket.transfer(flight.space);
             expect(helper, flight.check(moon, 2), "Prepared arrival");
+            shown(helper, flight, moon);
             helper.assertTrue(
                     flight.rocket().getX() == rocket.launchX
                             && flight.rocket().getZ() == rocket.launchZ
@@ -876,7 +893,7 @@ public final class FlightOwnershipTests {
             FlightApproach.preload(rocket, earth);
             long end = System.nanoTime() + 20_000_000_000L;
             server.managedBlock(() -> {
-                moon.getChunkSource().pollTask();
+                while (moon.getChunkSource().pollTask()) {}
                 return moon.getChunkSource().getChunkNow(expected.x, expected.z) != null || System.nanoTime() > end;
             });
             helper.assertTrue(
@@ -903,6 +920,12 @@ public final class FlightOwnershipTests {
                     held && approaches.ready(rocket, flight.space, arrival, now + FlightApproach.HOLD_LIMIT + 1),
                     "The hold did not last its limit or did not end");
             approaches.release(flight.ship);
+            rocket.structure.destination = arrival.planet();
+            rocket.transfer(flight.space);
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
+            expect(helper, flight.check(moon, 2), "Unprepared arrival");
+            shown(helper, flight, moon);
+            flight.save();
         }
         helper.succeed();
     }
