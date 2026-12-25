@@ -747,6 +747,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             SpaceNavigation.Arrival arrival = navigation.navigate(
                     galaxy, serverLevel.getServer().overworld().getGameTime());
             entityData.set(NAVIGATION, navigation.save());
+            LandingPreload.tick(this, serverLevel);
             if (arrival != null) {
                 structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;
                 structure.stationId = arrival.station();
@@ -783,6 +784,7 @@ public final class RocketEntity extends ServerDrivenEntity {
                 tickDeployable(serverLevel);
                 return;
             }
+            LandingPreload.tick(this, serverLevel);
             float gravity = GalaxyData.get(serverLevel.getServer()).planet(serverLevel).gravity;
             double acceleration = structure.acceleration(gravity);
             if (structure.fuel == RocketPartBlock.Fuel.NUCLEAR && acceleration <= 0

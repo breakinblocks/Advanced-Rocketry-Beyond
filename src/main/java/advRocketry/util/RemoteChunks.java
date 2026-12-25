@@ -21,7 +21,7 @@ public final class RemoteChunks {
             for (int z = minZ; z <= maxZ; z++) {
                 ChunkPos chunk = new ChunkPos(x, z);
                 if (enabled) level.getChunkSource().addTicketWithRadius(TICKET, chunk, 2);
-                loaded &= level.hasChunk(x, z);
+                loaded &= level.getChunkSource().getChunkNow(x, z) != null;
             }
         return loaded;
     }
