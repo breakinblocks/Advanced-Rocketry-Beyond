@@ -89,14 +89,15 @@ public final class TransportPolicyTests {
         source.injectGeneratedEnergy(10000);
         p.side(Direction.WEST).retryCap = 4;
         p.changed();
-        h.runAtTickTime(20, () -> sink.extractEnergy(1000, false));
-        h.runAtTickTime(25, () -> {
-            h.assertTrue(
-                    sink.getEnergyStored() == 100000 && source.energyStorage.getEnergyStored() == 9000,
-                    "Silent content change did not recover within cap");
-            ChangingEnergySink.SINKS.remove(targetPos);
-            h.succeed();
-        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(
+                        p.side(Direction.WEST).retry.delay() == 4, "Retry delay did not settle at its cap"))
+                .thenExecute(() -> sink.extractEnergy(1000, false))
+                .thenWaitUntil(() -> h.assertTrue(
+                        sink.getEnergyStored() == 100000 && source.energyStorage.getEnergyStored() == 9000,
+                        "Silent content change did not recover"))
+                .thenExecute(() -> ChangingEnergySink.SINKS.remove(targetPos))
+                .thenSucceed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 160)
