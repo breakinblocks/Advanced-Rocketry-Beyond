@@ -19,7 +19,8 @@ public record PlanetDefinition(
         Sky sky,
         Terrain terrain,
         Features features,
-        Resources resources) {
+        Resources resources,
+        Habitats habitats) {
     private static final Codec<Integer> COLOR = Codec.withAlternative(
             Codec.STRING.comapFlatMap(
                     text -> {
@@ -234,6 +235,25 @@ public record PlanetDefinition(
                 .apply(instance, Terrain::new));
     }
 
+    public record Habitats(
+            List<ResourceLocation> caveBiomes,
+            Optional<ResourceLocation> riverBiome,
+            Optional<ResourceLocation> frozenRiverBiome,
+            Optional<ResourceLocation> surfaceRules) {
+        static final Habitats DEFAULT = new Habitats(List.of(), Optional.empty(), Optional.empty(), Optional.empty());
+        static final MapCodec<Habitats> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                        ResourceLocation.CODEC
+                                .listOf()
+                                .optionalFieldOf("cave_biomes", List.of())
+                                .forGetter(Habitats::caveBiomes),
+                        ResourceLocation.CODEC.optionalFieldOf("river_biome").forGetter(Habitats::riverBiome),
+                        ResourceLocation.CODEC
+                                .optionalFieldOf("frozen_river_biome")
+                                .forGetter(Habitats::frozenRiverBiome),
+                        ResourceLocation.CODEC.optionalFieldOf("surface_rules").forGetter(Habitats::surfaceRules))
+                .apply(instance, Habitats::new));
+    }
+
     public record Features(
             boolean craters,
             float craterFrequency,
@@ -241,7 +261,8 @@ public record PlanetDefinition(
             float volcanoFrequency,
             boolean geodes,
             float geodeFrequency,
-            List<PlanetReservoirs.Entry> reservoirs) {
+            List<PlanetReservoirs.Entry> reservoirs,
+            List<IdOrTag> excludedFeatures) {
         public Features(
                 boolean craters,
                 float craterFrequency,
@@ -249,7 +270,7 @@ public record PlanetDefinition(
                 float volcanoFrequency,
                 boolean geodes,
                 float geodeFrequency) {
-            this(craters, craterFrequency, volcanoes, volcanoFrequency, geodes, geodeFrequency, List.of());
+            this(craters, craterFrequency, volcanoes, volcanoFrequency, geodes, geodeFrequency, List.of(), List.of());
         }
 
         static final MapCodec<Features> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -262,7 +283,11 @@ public record PlanetDefinition(
                         PlanetReservoirs.Entry.CODEC
                                 .listOf()
                                 .optionalFieldOf("reservoirs", List.of())
-                                .forGetter(Features::reservoirs))
+                                .forGetter(Features::reservoirs),
+                        IdOrTag.CODEC
+                                .listOf()
+                                .optionalFieldOf("excluded_features", List.of())
+                                .forGetter(Features::excludedFeatures))
                 .apply(instance, Features::new));
     }
 
@@ -273,7 +298,19 @@ public record PlanetDefinition(
             boolean laserDrillable,
             List<IdOrTag> geodeOres,
             List<IdOrTag> craterOres,
-            List<IdOrTag> warpArtifacts) {
+            List<IdOrTag> warpArtifacts,
+            List<IdOrTag> excludedSpawns) {
+        public Resources(
+                List<PlanetOres.Entry> ores,
+                List<PlanetSpawns.Entry> spawns,
+                List<IdOrTag> laserDrillOres,
+                boolean laserDrillable,
+                List<IdOrTag> geodeOres,
+                List<IdOrTag> craterOres,
+                List<IdOrTag> warpArtifacts) {
+            this(ores, spawns, laserDrillOres, laserDrillable, geodeOres, craterOres, warpArtifacts, List.of());
+        }
+
         static final MapCodec<Resources> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                         PlanetOres.Entry.CODEC
                                 .listOf()
@@ -299,8 +336,23 @@ public record PlanetDefinition(
                         IdOrTag.CODEC
                                 .listOf()
                                 .optionalFieldOf("warp_artifacts", List.of())
-                                .forGetter(Resources::warpArtifacts))
+                                .forGetter(Resources::warpArtifacts),
+                        IdOrTag.CODEC
+                                .listOf()
+                                .optionalFieldOf("excluded_spawns", List.of())
+                                .forGetter(Resources::excludedSpawns))
                 .apply(instance, Resources::new));
+    }
+
+    public PlanetDefinition(
+            Identity identity,
+            Physical physical,
+            Orbit orbit,
+            Sky sky,
+            Terrain terrain,
+            Features features,
+            Resources resources) {
+        this(identity, physical, orbit, sky, terrain, features, resources, Habitats.DEFAULT);
     }
 
     public static final Codec<PlanetDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -310,7 +362,8 @@ public record PlanetDefinition(
                     Sky.CODEC.forGetter(PlanetDefinition::sky),
                     Terrain.CODEC.forGetter(PlanetDefinition::terrain),
                     Features.CODEC.forGetter(PlanetDefinition::features),
-                    Resources.CODEC.forGetter(PlanetDefinition::resources))
+                    Resources.CODEC.forGetter(PlanetDefinition::resources),
+                    Habitats.CODEC.forGetter(PlanetDefinition::habitats))
             .apply(instance, PlanetDefinition::new));
 
     public Planet create(int id, ResourceLocation key, int star, int parent) {
@@ -352,6 +405,12 @@ public record PlanetDefinition(
         planet.structureSets.addAll(terrain.structureSets());
         planet.forceRivers = terrain.forceRivers();
         planet.biomeFeatures = terrain.biomeFeatures();
+        planet.caveBiomes.addAll(habitats.caveBiomes());
+        planet.riverBiome = habitats.riverBiome().orElse(null);
+        planet.frozenRiverBiome = habitats.frozenRiverBiome().orElse(null);
+        planet.surfaceRules = habitats.surfaceRules().orElse(null);
+        planet.excludedFeatures.addAll(features.excludedFeatures());
+        planet.excludedSpawns.addAll(resources.excludedSpawns());
         for (WeightedBiome biome : terrain.biomes()) {
             if (!planet.biomes.contains(biome.biome())) planet.biomes.add(biome.biome());
             biome.weight().ifPresent(weight -> planet.biomeWeights.merge(biome.biome(), weight, Integer::sum));

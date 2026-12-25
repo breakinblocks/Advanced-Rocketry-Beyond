@@ -21,6 +21,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import org.jetbrains.annotations.Nullable;
 
 /** Seeded biome regions for the original configurable planet biome lists. */
 public final class PlanetBiomeSource extends BiomeSource {
@@ -147,7 +148,11 @@ public final class PlanetBiomeSource extends BiomeSource {
         if (planet.generationVersion >= 2 && planet.terrain != TerrainType.SPACE) {
             String profile = PlanetLandforms.profile(planet);
             List<Holder<Biome>> caves = new ArrayList<>();
-            if (planet.caves) {
+            if (planet.caves && !planet.caveBiomes.isEmpty()) {
+                for (ResourceLocation name : planet.caveBiomes)
+                    registry.getHolder(ResourceKey.create(Registries.BIOME, name))
+                            .ifPresent(caves::add);
+            } else if (planet.caves) {
                 List<String> names = profile.equals("ice_shell")
                         ? List.of("adv_rocketry:subglacial_caves")
                         : profile.equals("lunar") || planet.atmosphere <= 25
@@ -170,7 +175,8 @@ public final class PlanetBiomeSource extends BiomeSource {
                     registry.getHolder(ResourceKey.create(Registries.BIOME, ResourceLocation.parse(name)))
                             .ifPresent(caves::add);
             }
-            if (caves.size() == 5
+            if (planet.caveBiomes.isEmpty()
+                    && caves.size() == 5
                     && profile.equals("temperate")
                     && planet.atmosphere > 25
                     && planet.temperature >= 250
@@ -196,13 +202,10 @@ public final class PlanetBiomeSource extends BiomeSource {
                             && !profile.equals("hydrocarbon")
                             && !profile.equals("arid")
                             && !profile.equals("oceanic")
-                    ? registry.getHolder(ResourceKey.create(Registries.BIOME, BiomeMaterials.id("alien_river")))
-                            .map(b -> b)
+                    ? biome(registry, planet.riverBiome, BiomeMaterials.id("alien_river"))
                     : Optional.empty();
             Optional<Holder<Biome>> frozen = river.isPresent()
-                    ? registry.getHolder(ResourceKey.create(
-                                    Registries.BIOME, ResourceLocation.withDefaultNamespace("frozen_river")))
-                            .map(b -> b)
+                    ? biome(registry, planet.frozenRiverBiome, ResourceLocation.withDefaultNamespace("frozen_river"))
                     : Optional.empty();
             List<Holder<Biome>> riparian = new ArrayList<>();
             if (PlanetWatershed.enabled(planet)
@@ -251,10 +254,14 @@ public final class PlanetBiomeSource extends BiomeSource {
                 biomes,
                 weights,
                 seed,
-                Optional.of(registry.getHolderOrThrow(
-                        ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("river")))),
-                Optional.of(registry.getHolderOrThrow(
-                        ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace("frozen_river")))));
+                biome(registry, planet.riverBiome, ResourceLocation.withDefaultNamespace("river")),
+                biome(registry, planet.frozenRiverBiome, ResourceLocation.withDefaultNamespace("frozen_river")));
+    }
+
+    private static Optional<Holder<Biome>> biome(
+            Registry<Biome> biomes, @Nullable ResourceLocation id, ResourceLocation fallback) {
+        var key = ResourceKey.create(Registries.BIOME, id != null && biomes.containsKey(id) ? id : fallback);
+        return biomes.getHolder(key).map(biome -> biome);
     }
 
     public PlanetBiomeSource(
