@@ -3,6 +3,7 @@
 
 package advRocketry.rocket.client;
 
+import advRocketry.rocket.RocketAttitude;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketStructure;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,6 +24,8 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Quaterniondc;
+import org.joml.Quaternionf;
 
 public final class RocketRenderer extends EntityRenderer<RocketEntity> {
     private final BlockRenderDispatcher blocks;
@@ -49,7 +52,11 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
         var structure = rocket.structure();
         pose.pushPose();
         float tilt = rocket.tilt(partialTick);
-        if (tilt > 0) {
+        Quaterniondc attitude = rocket.attitude(partialTick);
+        if (attitude != null) {
+            pose.mulPose(new Quaternionf(attitude));
+            pose.mulPose(Axis.XP.rotationDegrees(RocketAttitude.FLAT));
+        } else if (tilt > 0) {
             pose.mulPose(Axis.YP.rotationDegrees(-rocket.heading(yaw, tilt)));
             pose.mulPose(Axis.XP.rotationDegrees(tilt));
         }

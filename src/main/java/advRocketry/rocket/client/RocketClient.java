@@ -5,6 +5,8 @@ package advRocketry.rocket.client;
 
 import advRocketry.Main;
 import advRocketry.client.ui.UiTheme;
+import advRocketry.rocket.OrbitalFlightControl;
+import advRocketry.rocket.OrbitalMotion;
 import advRocketry.rocket.RocketControl;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketRegistry;
@@ -14,6 +16,7 @@ import advRocketry.space.GalaxySync;
 import advRocketry.space.Planet;
 import advRocketry.util.Texts;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -30,8 +33,11 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Quaterniondc;
+import org.joml.Vector3d;
 import org.lwjgl.glfw.GLFW;
 
 public final class RocketClient {
@@ -41,13 +47,41 @@ public final class RocketClient {
             "key.adv_rocketry.rcs", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.adv_rocketry");
     private static final KeyMapping DOWN = new KeyMapping(
             "key.adv_rocketry.space_down", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Q, "key.categories.adv_rocketry");
+    private static final KeyMapping STRAFE_LEFT = key("strafe_left", GLFW.GLFW_KEY_Z);
+    private static final KeyMapping STRAFE_RIGHT = key("strafe_right", GLFW.GLFW_KEY_C);
+    private static final KeyMapping PITCH_UP = key("pitch_up", GLFW.GLFW_KEY_DOWN);
+    private static final KeyMapping PITCH_DOWN = key("pitch_down", GLFW.GLFW_KEY_UP);
+    private static final KeyMapping ROLL_LEFT = key("roll_left", GLFW.GLFW_KEY_LEFT);
+    private static final KeyMapping ROLL_RIGHT = key("roll_right", GLFW.GLFW_KEY_RIGHT);
+    private static int sequence;
     private static final Map<RocketEntity, RocketEngineSound> ENGINE_SOUNDS = new IdentityHashMap<>();
 
     private RocketClient() {}
 
+    private static KeyMapping key(String name, int key) {
+        return new KeyMapping(
+                "key.adv_rocketry." + name, InputConstants.Type.KEYSYM, key, "key.categories.adv_rocketry");
+    }
+
+    private static int axis(KeyMapping positive, KeyMapping negative) {
+        return (positive.isDown() ? 1 : 0) - (negative.isDown() ? 1 : 0);
+    }
+
+    public static void camera(ViewportEvent.ComputeCameraAngles event) {
+        if (!(event.getCamera().getEntity().getVehicle() instanceof RocketEntity rocket)) return;
+        Quaterniondc attitude = rocket.attitude((float) event.getPartialTick());
+        if (attitude == null) return;
+        Vector3d view = OrbitalMotion.view(attitude, event.getYaw(), event.getPitch());
+        event.setYaw((float) view.x);
+        event.setPitch((float) view.y);
+        event.setRoll((float) view.z);
+    }
+
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(RCS);
         event.register(DOWN);
+        for (KeyMapping key : List.of(STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT))
+            event.register(key);
     }
 
     public static void layers(RegisterGuiLayersEvent event) {
@@ -78,7 +112,7 @@ public final class RocketClient {
         Component region = focus == null
                 ? Component.translatable("gui.adv_rocketry.rocket_hud.solar_navigation")
                 : Texts.translate("gui.adv_rocketry.rocket_hud.orbit", focus.name);
-        return List.of(
+        List<Component> lines = new ArrayList<>(List.of(
                 Texts.translate(
                         "gui.adv_rocketry.rocket_hud.region",
                         region,
@@ -94,7 +128,20 @@ public final class RocketClient {
                         "gui.adv_rocketry.rocket_hud.controls",
                         jump,
                         DOWN.getTranslatedKeyMessage(),
-                        RCS.getTranslatedKeyMessage()));
+                        RCS.getTranslatedKeyMessage())));
+        if (navigation.orbital()) {
+            lines.add(Texts.translate(
+                    "gui.adv_rocketry.rocket_hud.pitch_strafe",
+                    PITCH_UP.getTranslatedKeyMessage(),
+                    PITCH_DOWN.getTranslatedKeyMessage(),
+                    STRAFE_LEFT.getTranslatedKeyMessage(),
+                    STRAFE_RIGHT.getTranslatedKeyMessage()));
+            lines.add(Texts.translate(
+                    "gui.adv_rocketry.rocket_hud.roll",
+                    ROLL_LEFT.getTranslatedKeyMessage(),
+                    ROLL_RIGHT.getTranslatedKeyMessage()));
+        }
+        return lines;
     }
 
     private static void hud(GuiGraphics graphics, DeltaTracker delta) {
@@ -111,7 +158,7 @@ public final class RocketClient {
                     UiTheme.fit(client.font, lines.get(line), width),
                     12,
                     10 + line * 12,
-                    line == 0 ? UiTheme.TEXT : line == lines.size() - 1 ? UiTheme.MUTED : UiTheme.ACCENT,
+                    line == 0 ? UiTheme.TEXT : line > 1 || line == lines.size() - 1 ? UiTheme.MUTED : UiTheme.ACCENT,
                     false);
     }
 
@@ -134,6 +181,22 @@ public final class RocketClient {
         if (event.getEntity().getVehicle() instanceof RocketEntity rocket
                 && (rocket.flight() == 3 || rocket.asteroidRcs() || rocket.flight() == 0 && toggle)) {
             boolean active = Minecraft.getInstance().screen == null;
+            SpaceNavigation navigation = rocket.flight() == 3 ? rocket.navigation() : null;
+            if (navigation != null && navigation.orbital()) {
+                OrbitalMotion.Input input = active
+                        ? new OrbitalMotion.Input(
+                                (int) Math.signum(event.getInput().forwardImpulse),
+                                axis(STRAFE_RIGHT, STRAFE_LEFT),
+                                (jump ? 1 : 0) - (DOWN.isDown() ? 1 : 0),
+                                axis(PITCH_UP, PITCH_DOWN),
+                                -(int) Math.signum(event.getInput().leftImpulse),
+                                axis(ROLL_RIGHT, ROLL_LEFT))
+                        : OrbitalMotion.Input.NONE;
+                PacketDistributor.sendToServer(
+                        new OrbitalFlightControl(rocket.getId(), ++sequence, input, active && toggle));
+                jumping = jump;
+                return;
+            }
             PacketDistributor.sendToServer(new SpaceFlightControl(
                     active ? (int) Math.signum(event.getInput().forwardImpulse) : 0,
                     active ? -(int) Math.signum(event.getInput().leftImpulse) : 0,

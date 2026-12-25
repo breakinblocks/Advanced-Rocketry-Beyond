@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
 
 /** Original experimental rocket navigation, with authoritative server integration. */
 public final class SpaceNavigation {
@@ -23,6 +24,12 @@ public final class SpaceNavigation {
     boolean orbital;
     int reference = -1;
     long tick;
+    Vec3 spin = Vec3.ZERO;
+    Quaterniond attitude = new Quaterniond();
+
+    public boolean orbital() {
+        return orbital;
+    }
 
     public record Arrival(int planet, long station) {}
 
@@ -138,6 +145,13 @@ public final class SpaceNavigation {
             tag.putBoolean("orbital", true);
             tag.putInt("reference", reference);
             tag.putLong("tick", tick);
+            tag.putDouble("qx", attitude.x);
+            tag.putDouble("qy", attitude.y);
+            tag.putDouble("qz", attitude.z);
+            tag.putDouble("qw", attitude.w);
+            tag.putDouble("spin_pitch", spin.x);
+            tag.putDouble("spin_yaw", spin.y);
+            tag.putDouble("spin_roll", spin.z);
         }
         return tag;
     }
@@ -154,6 +168,9 @@ public final class SpaceNavigation {
         if (result.orbital) {
             result.reference = tag.getInt("reference");
             result.tick = tag.getLong("tick");
+            result.attitude = OrbitalMotion.attitude(
+                    tag.getDouble("qx"), tag.getDouble("qy"), tag.getDouble("qz"), tag.getDouble("qw"), result.yaw);
+            result.spin = new Vec3(tag.getDouble("spin_pitch"), tag.getDouble("spin_yaw"), tag.getDouble("spin_roll"));
         }
         return result;
     }

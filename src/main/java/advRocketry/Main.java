@@ -32,6 +32,7 @@ import advRocketry.rocket.BreakDebug;
 import advRocketry.rocket.FlightOwnership;
 import advRocketry.rocket.HovercraftControl;
 import advRocketry.rocket.HovercraftRegistry;
+import advRocketry.rocket.OrbitalFlightControl;
 import advRocketry.rocket.RocketControl;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketRegistry;
@@ -142,6 +143,7 @@ public final class Main {
         NeoForge.EVENT_BUS.addListener(WirelessTransceiverBlockEntity::stopped);
         bus.addListener(RocketControl::register);
         bus.addListener(SpaceFlightControl::register);
+        bus.addListener(OrbitalFlightControl::register);
         bus.addListener(ProjectorSelection::register);
         bus.addListener(HovercraftControl::register);
         bus.addListener(GalaxySync::register);

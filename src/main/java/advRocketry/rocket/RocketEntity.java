@@ -76,6 +76,8 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
 
 /** Persistent native rocket: carries the exact assembled blocks and their saved inventories. */
 public final class RocketEntity extends ServerDrivenEntity {
@@ -147,6 +149,24 @@ public final class RocketEntity extends ServerDrivenEntity {
     boolean freeLaunch;
     SeamlessFlight seamless = SeamlessFlight.ABSENT;
     int forwardInput, turnInput, verticalInput, inputAge;
+    OrbitalMotion.Input orbitalInput = OrbitalMotion.Input.NONE;
+
+    @Nullable
+    private Player controller;
+
+    private int controlSequence;
+    private int controlTick;
+    private int controlCount;
+
+    @Nullable
+    private Quaterniond attitudeSynced;
+
+    @Nullable
+    private Quaterniond attitudeShown;
+
+    @Nullable
+    private Quaterniond attitudeShownOld;
+
     final TicketedTransit<RocketEntity>.Tracker transit = TRANSIT.track(this);
     final List<ItemStack> missionCargo = new ArrayList<>();
     private RocketStructure inventoryCellsOf;
@@ -200,12 +220,45 @@ public final class RocketEntity extends ServerDrivenEntity {
                 asteroidVelocity = Vec3.ZERO;
                 return;
             }
-        } else if (flight() != 3 || navigation == null) return;
+        } else if (flight() != 3 || navigation == null || navigation.orbital) return;
         forwardInput = Math.clamp(forward, -1, 1);
         turnInput = Math.clamp(turn, -1, 1);
         verticalInput = Math.clamp(vertical, -1, 1);
         inputAge = 0;
         if (toggleRcs && navigation != null) navigation.rcs = !navigation.rcs;
+    }
+
+    void orbitalControls(Player pilot, OrbitalFlightControl control) {
+        if (level().isClientSide || getFirstPassenger() != pilot || suspended()) return;
+        if (control.ship() != getId() || flight() != 3 || navigation == null || !navigation.orbital) return;
+        if (!control.input().valid()) return;
+        if (controlTick != tickCount) controlCount = 0;
+        controlTick = tickCount;
+        if (++controlCount > OrbitalFlightControl.MAX_PER_TICK) return;
+        if (controller == pilot && control.sequence() - controlSequence <= 0) return;
+        controller = pilot;
+        controlSequence = control.sequence();
+        orbitalInput = control.input();
+        inputAge = 0;
+        if (control.toggleRcs()) navigation.rcs = !navigation.rcs;
+    }
+
+    void clearControls() {
+        forwardInput = turnInput = verticalInput = 0;
+        orbitalInput = OrbitalMotion.Input.NONE;
+    }
+
+    @Nullable
+    private Quaterniondc attitude() {
+        if (flight() != 3) return null;
+        if (level().isClientSide) return attitudeSynced;
+        return navigation != null && navigation.orbital ? navigation.attitude : null;
+    }
+
+    @Nullable
+    public Quaterniondc attitude(float partialTick) {
+        if (flight() != 3 || attitudeShown == null) return attitude();
+        return attitudeShownOld.slerp(attitudeShown, partialTick, new Quaterniond());
     }
 
     public boolean asteroidRcs() {
@@ -259,6 +312,9 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     public Vec3 rotated(Vec3 local) {
+        Quaterniondc attitude = attitude(1);
+        if (attitude != null)
+            return OrbitalMotion.rotate(attitude, RocketAttitude.rotate(local, RocketAttitude.FLAT, 0));
         float tilt = tilt(1);
         return RocketAttitude.rotate(local, tilt, heading(getYRot(), tilt));
     }
@@ -646,6 +702,11 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
+        if (accessor.equals(NAVIGATION) && level().isClientSide) {
+            SpaceNavigation synced = navigation();
+            attitudeSynced = synced != null && synced.orbital ? synced.attitude : null;
+        }
+        if (structure != null && accessor.equals(NAVIGATION) && attitude() != null) setBoundingBox(makeBoundingBox());
         if (structure != null && (accessor.equals(FLIGHT) || accessor.equals(ASTEROID_RCS) || accessor.equals(TILT)))
             setBoundingBox(makeBoundingBox());
         if (accessor.equals(SHIP)
@@ -666,6 +727,13 @@ public final class RocketEntity extends ServerDrivenEntity {
     protected AABB makeBoundingBox() {
         if (structure == null) return super.makeBoundingBox();
         AABB local = cellBounds();
+        Quaterniondc attitude = attitude();
+        if (attitude != null)
+            return RocketAttitude.bounds(
+                            local,
+                            corner -> OrbitalMotion.rotate(
+                                    attitude, RocketAttitude.rotate(corner, RocketAttitude.FLAT, 0)))
+                    .move(getX(), getY(), getZ());
         float tilt = tilt();
         if (tilt <= 0) return local.move(getX(), getY(), getZ());
         if (flight() != 3 && !asteroidRcs())
@@ -722,6 +790,18 @@ public final class RocketEntity extends ServerDrivenEntity {
                 .toList();
         if (index >= 0 && index < seats.size()) {
             BlockPos seat = seats.get(index).position();
+            Quaterniondc attitude = attitude(1);
+            if (attitude != null) {
+                Vec3 eye = new Vec3(0, passenger.getEyeHeight(), 0);
+                Vec3 offset = rotated(new Vec3(
+                                -structure.width / 2d + seat.getX() + .5,
+                                seat.getY() + .5,
+                                -structure.depth / 2d + seat.getZ() + .5))
+                        .add(OrbitalMotion.rotate(attitude, eye))
+                        .subtract(eye);
+                callback.accept(passenger, getX() + offset.x, getY() + offset.y, getZ() + offset.z);
+                return;
+            }
             if (flight() == 3 || asteroidRcs()) {
                 Vec3 offset = new Vec3(
                                 -structure.width / 2d + seat.getX() + .5,
@@ -838,6 +918,9 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (level().isClientSide) {
             tiltShownOld = Float.isNaN(tiltShown) ? tilt() : tiltShown;
             tiltShown = tilt();
+            attitudeShownOld = attitudeShown == null ? attitudeSynced : attitudeShown;
+            attitudeShown = attitudeSynced;
+            if (attitudeShown == null) attitudeShownOld = null;
         }
         super.tick();
         if (level().isClientSide) return;

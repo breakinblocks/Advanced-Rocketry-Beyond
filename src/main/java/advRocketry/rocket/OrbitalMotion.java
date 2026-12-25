@@ -8,8 +8,11 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
+import org.joml.Vector3d;
 
-final class OrbitalMotion {
+public final class OrbitalMotion {
     static final double SOLAR_SCALE = 10;
     private static final double LAUNCH_RADII = 1.1;
     private static final double EDGE_RADII = 16;
@@ -19,6 +22,23 @@ final class OrbitalMotion {
     private static final double SURFACE_SHARE = Math.sqrt(.5);
     private static final double STATION_RANGE = 100;
     private static final double MAX_SPEED = 100;
+    private static final double MAIN_THRUST = 2;
+    private static final double SIDE_THRUST = .5;
+    private static final double DAMPING = .98;
+    static final double MAX_SPIN = 3;
+    static final double SPIN_STEP = .5;
+
+    public record Input(int thrust, int strafe, int vertical, int pitch, int yaw, int roll) {
+        public static final Input NONE = new Input(0, 0, 0, 0, 0, 0);
+
+        boolean valid() {
+            return valid(thrust) && valid(strafe) && valid(vertical) && valid(pitch) && valid(yaw) && valid(roll);
+        }
+
+        private static boolean valid(int value) {
+            return value >= -1 && value <= 1;
+        }
+    }
 
     private OrbitalMotion() {}
 
@@ -37,16 +57,16 @@ final class OrbitalMotion {
 
     @Nullable
     static SpaceNavigation.Arrival tick(
-            SpaceNavigation ship, GalaxyData galaxy, long ticks, int forward, int turn, int vertical) {
+            SpaceNavigation ship, GalaxyData galaxy, long ticks, Input input, boolean piloted) {
         if (ship.focus != -1 && !galaxy.planets.containsKey(ship.focus)) {
-            ship.velocity = Vec3.ZERO;
+            ship.velocity = ship.spin = Vec3.ZERO;
             ship.tick = ticks;
             return null;
         }
         long previous = ship.tick;
         follow(ship, galaxy, ticks);
         Vec3 start = ship.position;
-        ship.move(forward, turn, vertical);
+        steer(ship, input, piloted);
         if (ship.focus == -1) {
             enterPlanet(ship, galaxy, ticks);
             return null;
@@ -57,6 +77,58 @@ final class OrbitalMotion {
         if (ship.position.length() > edge(center, galaxy)) leavePlanet(ship, center, galaxy, ticks);
         else chooseReference(ship, center, galaxy, ticks);
         return null;
+    }
+
+    private static void steer(SpaceNavigation ship, Input input, boolean piloted) {
+        if (ship.rcs || !piloted) {
+            ship.spin = new Vec3(
+                    spin(ship.spin.x, input.pitch), spin(ship.spin.y, input.yaw), spin(ship.spin.z, input.roll));
+            Vec3 thrust =
+                    new Vec3(-input.strafe * SIDE_THRUST, input.vertical * SIDE_THRUST, input.thrust * MAIN_THRUST);
+            ship.velocity = thrust.equals(Vec3.ZERO)
+                    ? ship.velocity.scale(DAMPING)
+                    : ship.velocity.add(rotate(ship.attitude, thrust));
+        }
+        if (!ship.spin.equals(Vec3.ZERO)) {
+            ship.attitude
+                    .rotateY(-Math.toRadians(ship.spin.y))
+                    .rotateX(-Math.toRadians(ship.spin.x))
+                    .rotateZ(Math.toRadians(ship.spin.z))
+                    .normalize();
+            Vec3 nose = rotate(ship.attitude, new Vec3(0, 0, 1));
+            if (nose.horizontalDistanceSqr() > 1e-4) ship.yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
+        }
+        if (ship.velocity.length() > MAX_SPEED)
+            ship.velocity = ship.velocity.normalize().scale(MAX_SPEED);
+        ship.position = ship.position.add(ship.velocity);
+    }
+
+    private static double spin(double current, int input) {
+        return current + Math.clamp(input * MAX_SPIN - current, -SPIN_STEP, SPIN_STEP);
+    }
+
+    static void face(SpaceNavigation ship, float yaw) {
+        ship.yaw = yaw;
+        ship.attitude = attitude(0, 0, 0, 0, yaw);
+    }
+
+    public static Vector3d view(Quaterniondc attitude, float yaw, float pitch) {
+        Vector3d angles = new Quaterniond(attitude)
+                .rotateYXZ(Math.PI - Math.toRadians(yaw), -Math.toRadians(pitch), 0)
+                .getEulerAnglesYXZ(new Vector3d());
+        return new Vector3d(180 - Math.toDegrees(angles.y), -Math.toDegrees(angles.x), -Math.toDegrees(angles.z));
+    }
+
+    static Vec3 rotate(Quaterniondc attitude, Vec3 local) {
+        Vector3d rotated = attitude.transform(new Vector3d(local.x, local.y, local.z));
+        return new Vec3(rotated.x, rotated.y, rotated.z);
+    }
+
+    static Quaterniond attitude(double x, double y, double z, double w, float yaw) {
+        Quaterniond attitude = new Quaterniond(x, y, z, w);
+        double length = attitude.lengthSquared();
+        if (!Double.isFinite(length) || length < 1e-6) return new Quaterniond().rotateY(-Math.toRadians(yaw));
+        return attitude.normalize();
     }
 
     private static void follow(SpaceNavigation ship, GalaxyData galaxy, long ticks) {

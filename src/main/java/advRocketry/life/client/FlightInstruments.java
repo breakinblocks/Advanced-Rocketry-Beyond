@@ -2,6 +2,7 @@ package advRocketry.life.client;
 
 import advRocketry.client.effects.EffectProfiles;
 import advRocketry.rocket.RocketEntity;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -51,18 +52,25 @@ public final class FlightInstruments {
         int x = graphics.guiWidth() / 2, y = graphics.guiHeight() / 2;
         if (graphics.guiWidth() < 320 || graphics.guiHeight() < 200) return;
         int color = profile.argb(.8f);
+        boolean orbital = rocket.attitude(1) != null;
+        var camera = client.gameRenderer.getMainCamera();
+        float view = orbital ? camera.getXRot() : client.player.getXRot();
         graphics.enableScissor(x - 95, y - 55, x + 95, y + 56);
+        graphics.pose().pushPose();
+        if (orbital) graphics.pose().rotateAround(Axis.ZP.rotationDegrees(-camera.getRoll()), x, y, 0);
         for (int pitch = -90; pitch <= 90; pitch += 10) {
-            int line = y + Math.round((pitch - client.player.getXRot()) * 2);
+            int line = y + Math.round((pitch - view) * 2);
             int width = pitch == 0 ? 40 : 24;
             graphics.hLine(x - width, x - 8, line, color);
             graphics.hLine(x + 8, x + width, line, color);
             if (line >= y - 50 && line <= y + 50)
                 graphics.drawString(client.font, Integer.toString(-pitch), x + 45, line - 4, color, true);
         }
+        graphics.pose().popPose();
         graphics.disableScissor();
         graphics.hLine(x - 6, x + 6, y, color);
         graphics.vLine(x, y - 3, y + 3, color);
+        if (orbital) return;
         int altitude = (int) Math.floor(rocket.getY());
         int speed = rocket == trackedRocket ? verticalSpeed : 0;
         graphics.drawString(

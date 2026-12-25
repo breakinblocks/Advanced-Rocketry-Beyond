@@ -67,6 +67,7 @@ final class RocketTransfer {
                 ? SpaceNavigation.launch(origin, galaxy)
                 : OrbitalMotion.launch(
                         origin, galaxy, level.getServer().overworld().getGameTime());
+        if (move != null) OrbitalMotion.face(rocket.navigation, rocket.getYRot());
         rocket.freeLaunch = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
         rocket.sync(RocketEntity.FLIGHT, 3);

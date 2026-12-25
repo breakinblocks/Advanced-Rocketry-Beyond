@@ -19,14 +19,17 @@ final class LegacyFlight {
 
     static void tick(RocketEntity rocket, ServerLevel level) {
         if (rocket.flight() == 3 && rocket.navigation != null) {
-            if (++rocket.inputAge > 10 || !(rocket.getFirstPassenger() instanceof Player))
-                rocket.forwardInput = rocket.turnInput = rocket.verticalInput = 0;
+            if (++rocket.inputAge > 10 || !(rocket.getFirstPassenger() instanceof Player)) rocket.clearControls();
             GalaxyData galaxy = GalaxyData.get(level.getServer());
             long now = level.getServer().overworld().getGameTime();
             SpaceNavigation.Arrival arrival;
             if (rocket.navigation.orbital)
                 arrival = OrbitalMotion.tick(
-                        rocket.navigation, galaxy, now, rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
+                        rocket.navigation,
+                        galaxy,
+                        now,
+                        rocket.orbitalInput,
+                        rocket.getFirstPassenger() instanceof Player);
             else {
                 rocket.navigation.move(rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
                 arrival = rocket.navigation.navigate(galaxy, now);

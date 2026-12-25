@@ -1,5 +1,6 @@
 package advRocketry.rocket;
 
+import java.util.function.UnaryOperator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -39,11 +40,15 @@ public final class RocketAttitude {
     }
 
     static AABB bounds(AABB local, float tilt, float heading) {
+        return bounds(local, corner -> rotate(corner, tilt, heading));
+    }
+
+    static AABB bounds(AABB local, UnaryOperator<Vec3> rotation) {
         AABB result = null;
         for (double x : new double[] {local.minX, local.maxX})
             for (double y : new double[] {local.minY, local.maxY})
                 for (double z : new double[] {local.minZ, local.maxZ}) {
-                    Vec3 corner = rotate(new Vec3(x, y, z), tilt, heading);
+                    Vec3 corner = rotation.apply(new Vec3(x, y, z));
                     AABB point = new AABB(corner, corner);
                     result = result == null ? point : result.minmax(point);
                 }

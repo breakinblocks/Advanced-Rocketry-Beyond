@@ -112,6 +112,7 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(SceneDistortion::render);
         NeoForge.EVENT_BUS.addListener(SceneDistortion::logout);
         NeoForge.EVENT_BUS.addListener(RocketClient::controls);
+        NeoForge.EVENT_BUS.addListener(RocketClient::camera);
         NeoForge.EVENT_BUS.addListener(RocketClient::tick);
         NeoForge.EVENT_BUS.addListener(RocketExhaust::tick);
         NeoForge.EVENT_BUS.addListener(RocketSmoke::render);

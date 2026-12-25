@@ -29,13 +29,16 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
+import org.joml.Quaterniond;
 
 @GameTestHolder("adv_rocketry")
 @PrefixGameTestTemplate(false)
@@ -651,6 +654,58 @@ public final class FlightOwnershipTests {
             helper.assertTrue(
                     flight.space.addFreshEntity(back) && !back.suspended(),
                     "Freeing the place made the rocket unusable");
+        }
+        helper.succeed();
+    }
+
+    private static OrbitalFlightControl control(RocketEntity rocket, int sequence, int pitch, boolean toggle) {
+        return new OrbitalFlightControl(
+                rocket.getId(), sequence, new OrbitalMotion.Input(0, 0, 0, pitch, 0, 0), toggle);
+    }
+
+    @GameTest(template = "empty", batch = "flightControls")
+    public static void orbitalControlsAreChecked(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 77)) {
+            flight.rocket().setYRot(90);
+            flight.rocket().enterSpaceFlight(flight.earth);
+            RocketEntity rocket = flight.rocket();
+            ServerPlayer pilot = flight.crew.getFirst();
+            helper.assertTrue(
+                    OrbitalMotion.rotate(rocket.navigation.attitude, new Vec3(0, 0, 1)).x < -.999,
+                    "The launch heading was lost");
+            rocket.orbitalControls(flight.crew.get(1), control(rocket, 5, 1, false));
+            rocket.orbitalControls(pilot, control(flight.rocket(), 5, 2, false));
+            rocket.orbitalControls(
+                    pilot,
+                    new OrbitalFlightControl(rocket.getId() + 1, 5, new OrbitalMotion.Input(0, 0, 0, 1, 0, 0), false));
+            rocket.spaceControls(pilot, 1, 1, 1, true);
+            helper.assertTrue(
+                    rocket.orbitalInput.equals(OrbitalMotion.Input.NONE) && rocket.navigation.rcs,
+                    "A wrong pilot, value, ship or packet was accepted");
+            rocket.orbitalControls(pilot, control(rocket, 5, 1, true));
+            rocket.orbitalControls(pilot, control(rocket, 5, -1, true));
+            rocket.orbitalControls(pilot, control(rocket, 4, -1, true));
+            helper.assertTrue(
+                    rocket.orbitalInput.pitch() == 1 && !rocket.navigation.rcs, "A repeated or old packet was used");
+            rocket.navigation.rcs = true;
+            for (int extra = 0; extra < 100; extra++)
+                rocket.orbitalControls(pilot, control(rocket, 6 + extra, 0, true));
+            helper.assertTrue(rocket.orbitalInput.pitch() == 0, "Newer packets were refused");
+            rocket.tickCount++;
+            rocket.orbitalControls(pilot, control(rocket, 200, -1, false));
+            helper.assertTrue(rocket.orbitalInput.pitch() == -1, "The packet limit did not reset");
+
+            rocket.navigation.attitude = new Quaterniond().rotateXYZ(.6, 1.1, 2.2);
+            rocket.setBoundingBox(rocket.makeBoundingBox());
+            for (Entity rider : rocket.getPassengers()) {
+                rocket.positionRider(rider);
+                Vec3 up = OrbitalMotion.rotate(rocket.navigation.attitude, new Vec3(0, rider.getEyeHeight(), 0));
+                helper.assertTrue(
+                        rocket.getBoundingBox()
+                                .inflate(1e-6)
+                                .contains(rider.getEyePosition().subtract(up)),
+                        "A seat is outside the turned ship");
+            }
         }
         helper.succeed();
     }

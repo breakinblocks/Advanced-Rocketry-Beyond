@@ -463,6 +463,12 @@ final class ModLanguage extends LanguageProvider {
         add("key.categories.adv_rocketry", "Advanced Rocketry");
         add("key.adv_rocketry.rcs", "Toggle Rocket RCS");
         add("key.adv_rocketry.space_down", "Descend in Space Flight");
+        add("key.adv_rocketry.strafe_left", "Rocket Strafe Left");
+        add("key.adv_rocketry.strafe_right", "Rocket Strafe Right");
+        add("key.adv_rocketry.pitch_up", "Rocket Nose Up");
+        add("key.adv_rocketry.pitch_down", "Rocket Nose Down");
+        add("key.adv_rocketry.roll_left", "Rocket Roll Left");
+        add("key.adv_rocketry.roll_right", "Rocket Roll Right");
         add("key.adv_rocketry.hovercraft_up", "Ascend in Hovercraft");
         add("key.adv_rocketry.hovercraft_down", "Descend in Hovercraft");
     }
@@ -1307,6 +1313,8 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.off", "off");
         add("gui.adv_rocketry.rocket_hud.on", "on");
         add("gui.adv_rocketry.rocket_hud.orbit", "Orbit: %s");
+        add("gui.adv_rocketry.rocket_hud.pitch_strafe", "%s/%s nose up/down | %s/%s strafe left/right");
+        add("gui.adv_rocketry.rocket_hud.roll", "%s/%s roll left/right");
         add("gui.adv_rocketry.rocket_hud.region", "%s | RCS %s");
         add("gui.adv_rocketry.rocket_hud.solar_navigation", "Solar navigation");
         add("gui.adv_rocketry.rocket_hud.speed", "Speed %s | Position %s, %s, %s");
