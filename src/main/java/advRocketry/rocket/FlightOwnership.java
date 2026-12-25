@@ -70,6 +70,7 @@ public final class FlightOwnership {
     private final Map<UUID, Integer> departAfter = new HashMap<>();
     private final Map<UUID, Integer> settleAfter = new HashMap<>();
     private final Set<UUID> destroyed = new HashSet<>();
+    final LandingSites landings = new LandingSites();
 
     FlightOwnership(MinecraftServer server) {
         this.server = server;
@@ -107,6 +108,30 @@ public final class FlightOwnership {
     @Nullable
     FlightRecord record(UUID ship) {
         return records.get(ship);
+    }
+
+    boolean outdated(UUID ship, long epoch) {
+        FlightRecord record = records.get(ship);
+        return record != null
+                && (record.state() == FlightRecord.State.RETIRED || destroyed.contains(ship) || epoch < record.epoch());
+    }
+
+    List<BlockPos> shipsIn(ServerLevel level, UUID except) {
+        List<BlockPos> positions = new ArrayList<>();
+        Set<UUID> loaded = new HashSet<>();
+        RocketEntity.loaded(server).forEach(ship -> {
+            loaded.add(ship.getUUID());
+            if (ship.level() == level && !ship.getUUID().equals(except)) positions.add(ship.blockPosition());
+        });
+        ResourceLocation dimension = level.dimension().location();
+        for (FlightRecord record : records.values())
+            if (record.state() != FlightRecord.State.RETIRED
+                    && !record.vacant()
+                    && record.dimension().equals(dimension)
+                    && !record.ship().equals(except)
+                    && !loaded.contains(record.ship())
+                    && !destroyed.contains(record.ship())) positions.add(record.berth());
+        return positions;
     }
 
     private void write(FlightRecord record) throws IOException {
@@ -222,7 +247,7 @@ public final class FlightOwnership {
 
         @Nullable
         private String verify(RocketEntity arrived) {
-            if (!rocket.isRemoved()) return "the departing ship is still active";
+            if (arrived != rocket && !rocket.isRemoved()) return "the departing ship is still active";
             if (arrived.isRemoved()
                     || !arrived.isAddedToLevel()
                     || !(arrived.level() instanceof ServerLevel level)
@@ -342,7 +367,78 @@ public final class FlightOwnership {
                 }
     }
 
-    private void restore(FlightRecord record) {
+    Set<UUID> ships() {
+        Set<UUID> ships = new HashSet<>(records.keySet());
+        ships.addAll(unverifiable.keySet());
+        RocketEntity.loaded(server).map(Entity::getUUID).forEach(ships::add);
+        return ships;
+    }
+
+    @Nullable
+    String problem(UUID ship) {
+        return unverifiable.get(ship);
+    }
+
+    String evidence(UUID ship) {
+        if (problem(ship) == null) return "";
+        StringBuilder text = new StringBuilder();
+        for (CompoundTag data : journal.readable(ship))
+            text.append(" One readable record says ")
+                    .append(data.getString("state"))
+                    .append(" epoch=")
+                    .append(data.getLong("epoch"))
+                    .append(" dimension=")
+                    .append(data.getString("dimension"))
+                    .append(" position=")
+                    .append(BlockPos.of(data.getLong("berth")).toShortString());
+        return text.toString();
+    }
+
+    boolean occupiesSlot(FlightRecord record) {
+        return record.state() == FlightRecord.State.STABLE
+                && !record.vacant()
+                && !destroyed.contains(record.ship())
+                && record.dimension().equals(GalaxyData.get(server).planets.get(GalaxyData.SPACE_ID).location)
+                && FlightSlots.contains(record.berth());
+    }
+
+    boolean pending(UUID ship) {
+        return settling.containsKey(ship);
+    }
+
+    void release(UUID ship) throws IOException {
+        write(records.get(ship).vacated());
+    }
+
+    void accept(RocketEntity ship) throws IOException {
+        UUID id = ship.getUUID();
+        FlightRecord known = records.get(id);
+        SeamlessFlight before = ship.seamless;
+        String problem = unverifiable.get(id);
+        if (problem != null) {
+            journal.setRecordAside(id, server.overworld().getGameTime());
+            generations.remove(id);
+        }
+        ship.seamless = before.owned(Math.max(before.epoch(), known == null ? 0 : known.epoch()) + 1);
+        try {
+            write(FlightRecord.of(ship, FlightRecord.State.COMMITTED, snapshot(ship), null));
+        } catch (FlightJournal.UnconfirmedException error) {
+            LOGGER.warn("The flight record of rocket {} could not be confirmed", id, error);
+            records.put(id, FlightRecord.of(ship, FlightRecord.State.COMMITTED, snapshot(ship), null));
+        } catch (IOException | RuntimeException error) {
+            ship.seamless = before;
+            throw error;
+        }
+        unverifiable.remove(id);
+        ship.ownershipProblem = null;
+        cancelled(ship, (ServerLevel) ship.level());
+        LOGGER.warn(
+                "An operator accepted rocket {} in {}",
+                id,
+                ship.level().dimension().location());
+    }
+
+    void restore(FlightRecord record) {
         ServerLevel level = level(record.dimension());
         if (level == null) throw new IllegalStateException("Dimension " + record.dimension() + " is missing");
         RocketEntity ship = load(level, record.snapshot(), record.epoch() + 2);
@@ -395,7 +491,7 @@ public final class FlightOwnership {
     }
 
     @Nullable
-    private ServerLevel level(ResourceLocation dimension) {
+    ServerLevel level(ResourceLocation dimension) {
         ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
         if (level != null) return level;
         Planet planet = GalaxyData.get(server).byDimension(dimension);
@@ -416,6 +512,7 @@ public final class FlightOwnership {
                 ship.ownershipProblem = "this old copy could not be set aside";
                 return;
             }
+            ship.reject();
             event.setCanceled(true);
         } else if (record != null && ship.seamless.epoch() > record.epoch())
             ship.ownershipProblem = "this copy is newer than the last saved flight record";
@@ -448,6 +545,7 @@ public final class FlightOwnership {
     static void destroyed(RocketEntity ship) {
         if (current == null || !current.records.containsKey(ship.getUUID())) return;
         current.destroyed.add(ship.getUUID());
+        current.landings.release(ship.getUUID());
         current.settling.remove(ship.getUUID());
     }
 

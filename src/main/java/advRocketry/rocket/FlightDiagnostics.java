@@ -29,7 +29,13 @@ public final class FlightDiagnostics {
     @Nullable
     public static String report(MinecraftServer server, UUID id) {
         RocketEntity rocket = RocketEntity.loaded(server, id);
-        return rocket == null ? null : describe(rocket);
+        if (rocket != null) return describe(rocket);
+        FlightOwnership index = FlightOwnership.of(server);
+        FlightRecord record = index.record(id);
+        if (record != null) return id + " is not loaded. " + FlightRepair.describe(record);
+        return index.problem(id) == null
+                ? null
+                : id + " is not loaded. stuck=" + index.problem(id) + index.evidence(id);
     }
 
     static String describe(RocketEntity rocket) {
@@ -83,6 +89,9 @@ public final class FlightDiagnostics {
         if (envelope != null) problems.add(envelope);
         if (rocket.ownershipProblem != null) problems.add(rocket.ownershipProblem);
         if (FlightOwnership.holds(rocket)) problems.add("waiting for the last transfer to be saved");
+        MinecraftServer server = rocket.level().getServer();
+        if (FlightOwnership.of(server).landings.holds(rocket, server.getTickCount()))
+            problems.add("waiting for a free landing site");
         if (rocket.flight() < 0 || rocket.flight() > 3) problems.add("flight state is not recognized");
         if (rocket.flight() != 0 && !rocket.awaitingCrew.isEmpty()) problems.add("waiting for offline crew");
         if (rocket.flight() == 3) {

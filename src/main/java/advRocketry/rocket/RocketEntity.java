@@ -125,6 +125,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     static final int CREW_WAIT_TICKS = 12000;
     final List<UUID> awaitingCrew = new ArrayList<>();
     int crewWait;
+    int landingRetry;
     final List<UUID> seatOrder = new ArrayList<>();
     private boolean duplicate;
     boolean arriving;
@@ -407,6 +408,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
+        if (duplicate) return;
         if (!arriving && level() instanceof ServerLevel server && alreadyExists(server)) {
             duplicate = true;
             return;
@@ -428,8 +430,12 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     void supersede() {
-        duplicate = true;
+        reject();
         discard();
+    }
+
+    void reject() {
+        duplicate = true;
     }
 
     private boolean alreadyExists(ServerLevel server) {
@@ -542,6 +548,15 @@ public final class RocketEntity extends ServerDrivenEntity {
             if (member == null || !member.isAlive() || member.level() != level || member.isPassenger()) continue;
             member.teleportTo(getX(), getY(), getZ());
             member.startRiding(this, true);
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        super.remove(reason);
+        if (!level().isClientSide && !duplicate && reason.shouldDestroy()) {
+            transit.removed();
+            FlightOwnership.destroyed(this);
         }
     }
 

@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,31 @@ final class FlightJournal {
         Path file = folder.resolve(ship + "-" + time + ".nbt");
         NbtIo.writeCompressed(copy, file);
         return file;
+    }
+
+    List<CompoundTag> readable(UUID ship) {
+        List<CompoundTag> records = new ArrayList<>();
+        for (int slot = 0; slot < 2; slot++)
+            try {
+                records.add(decode(Files.readAllBytes(slot(ship, slot))).data);
+            } catch (IOException | RuntimeException ignored) {
+                continue;
+            }
+        return records;
+    }
+
+    void setRecordAside(UUID ship, long time) throws IOException {
+        Path folder = directory.resolve("ignored");
+        Files.createDirectories(folder);
+        for (int slot = 0; slot < 2; slot++) {
+            Path file = slot(ship, slot);
+            if (Files.exists(file))
+                Files.move(
+                        file,
+                        folder.resolve(ship + "-" + time + ".record" + slot),
+                        StandardCopyOption.REPLACE_EXISTING);
+        }
+        syncDirectory();
     }
 
     Map<UUID, Reading> readAll() throws IOException {

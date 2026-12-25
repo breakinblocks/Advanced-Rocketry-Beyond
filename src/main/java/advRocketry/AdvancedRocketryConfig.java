@@ -56,6 +56,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.BooleanValue EXPERIMENTAL_SPACE_FLIGHT;
     private static final ModConfigSpec.BooleanValue SEAMLESS_CREWED_LAUNCHES;
     private static final ModConfigSpec.BooleanValue TRAVEL_WITHIN_STAR_SYSTEM;
+    private static final ModConfigSpec.IntValue MAX_SEAMLESS_FLIGHTS;
     private static final ModConfigSpec.DoubleValue ROCKET_THRUST_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue FUEL_CAPACITY_MULTIPLIER;
     private static final ModConfigSpec.DoubleValue BUILD_SPEED_MULTIPLIER;
@@ -221,6 +222,9 @@ public final class AdvancedRocketryConfig {
                 .define("seamlessCrewedLaunches", false);
         TRAVEL_WITHIN_STAR_SYSTEM = builder.comment("Let rockets fly to any planet or station in their own star system")
                 .define("travelWithinStarSystem", false);
+        MAX_SEAMLESS_FLIGHTS = builder.comment(
+                        "With seamlessCrewedLaunches, how many crewed ships can be in free flight at once, counting ships whose crew is offline. More launches return to their pad")
+                .defineInRange("maxSeamlessFlights", 64, 1, 1024);
         ROCKET_THRUST_MULTIPLIER = builder.defineInRange("thrustMultiplier", 1d, .01d, 100d);
         FUEL_CAPACITY_MULTIPLIER = builder.defineInRange("fuelCapacityMultiplier", 1d, .01d, 100d);
         BUILD_SPEED_MULTIPLIER = builder.defineInRange("buildSpeedMultiplier", 1d, .01d, 100d);
@@ -519,6 +523,10 @@ public final class AdvancedRocketryConfig {
 
     public static boolean travelWithinStarSystem() {
         return get(TRAVEL_WITHIN_STAR_SYSTEM);
+    }
+
+    public static int maxSeamlessFlights() {
+        return get(MAX_SEAMLESS_FLIGHTS);
     }
 
     public static double rocketThrustMultiplier() {

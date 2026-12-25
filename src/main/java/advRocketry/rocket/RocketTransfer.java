@@ -10,8 +10,11 @@ import advRocketry.space.GalaxyData;
 import advRocketry.space.Milestone;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
+import advRocketry.util.Texts;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +24,8 @@ import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 
 final class RocketTransfer {
+    private static final int LANDING_RETRY_TICKS = 20;
+
     private RocketTransfer() {}
 
     static void enterSpaceFlight(RocketEntity rocket, ServerLevel level) {
@@ -36,7 +41,18 @@ final class RocketTransfer {
             return;
         }
         FlightOwnership.Move move = null;
+        ServerLevel destination = PlanetRuntime.create(level.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
+        // Physical ships stay above the station construction space; navigation has its own coordinates.
+        Vec3 location = new Vec3(rocket.getX(), Math.max(1024, AdvancedRocketryConfig.orbitHeight()), rocket.getZ());
         if (FlightOwnership.protects(rocket)) {
+            BlockPos slot = FlightSlots.allocate(rocket, destination);
+            if (slot == null) {
+                tellPilot(rocket, "message.adv_rocketry.rocket.no_free_flight_slot");
+                rocket.freeLaunch = false;
+                abortTransfer(rocket, level);
+                return;
+            }
+            location = Vec3.atBottomCenterOf(slot);
             move = FlightOwnership.begin(rocket, level);
             if (move == null) {
                 rocket.freeLaunch = false;
@@ -51,9 +67,6 @@ final class RocketTransfer {
         rocket.freeLaunch = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
         rocket.sync(RocketEntity.FLIGHT, 3);
-        ServerLevel destination = PlanetRuntime.create(level.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
-        // Physical ships stay above the station construction space; navigation has its own coordinates.
-        Vec3 location = new Vec3(rocket.getX(), Math.max(1024, AdvancedRocketryConfig.orbitHeight()), rocket.getZ());
         destination.getChunkAt(BlockPos.containing(location));
         ChunkPos departure = rocket.chunkPosition();
         rocket.transit.release();
@@ -86,6 +99,18 @@ final class RocketTransfer {
             abortTransfer(rocket, level);
             return;
         }
+        boolean guarded =
+                rocket.navigation != null && rocket.overridePlanet != target.id && FlightOwnership.protects(rocket);
+        LandingSites landings = guarded ? FlightOwnership.of(level.getServer()).landings : null;
+        int now = level.getServer().getTickCount();
+        if (guarded && landings.waiting(rocket, now)) {
+            hold(rocket);
+            return;
+        }
+        if (rocket.navigation != null && !guarded && now < rocket.landingRetry) {
+            hold(rocket);
+            return;
+        }
         int source = galaxy.planet(level).id;
         double x = rocket.getX(), z = rocket.getZ();
         Station station = null;
@@ -105,7 +130,13 @@ final class RocketTransfer {
             z = rocket.launchZ;
         }
         ServerLevel destination = PlanetRuntime.create(level.getServer(), target);
-        BlockPos arrivalPad = station == null
+        LandingSites.Site site = guarded ? landings.choose(rocket, destination, station, x, z, now) : null;
+        if (guarded && site == null) {
+            tellPilot(rocket, "message.adv_rocketry.rocket.waiting_for_a_landing_site");
+            hold(rocket);
+            return;
+        }
+        BlockPos arrivalPad = station == null || guarded
                 ? null
                 : LandingPadLogic.arrivalPad(
                         destination, station, rocket.selectedLandingPad(rocket.structure.stationId), rocket);
@@ -113,9 +144,29 @@ final class RocketTransfer {
             x = rocket.overrideX;
             z = rocket.overrideZ;
             arrivalPad = null;
+        } else if (guarded) {
+            x = site.x();
+            z = site.z();
+            arrivalPad = site.pad();
         } else if (arrivalPad != null) {
             x = arrivalPad.getX() + .5;
             z = arrivalPad.getZ() + .5;
+        }
+        if (station != null && !guarded && arrivalPad == null && !LandingPadLogic.roomFor(destination, x, z, rocket)) {
+            if (rocket.navigation != null) {
+                rocket.landingRetry = now + LANDING_RETRY_TICKS;
+                tellPilot(rocket, "message.adv_rocketry.rocket.waiting_for_a_landing_site");
+                hold(rocket);
+                return;
+            }
+            String reason = rocket.overridePlanet == target.id
+                    ? "message.adv_rocketry.rocket.turned_back_linked_spot_taken"
+                    : station.landingPads.isEmpty()
+                            ? "message.adv_rocketry.rocket.turned_back_no_landing_pad"
+                            : "message.adv_rocketry.rocket.turned_back_landing_pads_taken";
+            explainReturn(rocket, station, reason);
+            abortTransfer(rocket, level);
+            return;
         }
         int top = station == null
                 ? rocket.findLandingHeight(destination, x, z)
@@ -126,8 +177,7 @@ final class RocketTransfer {
         if (rocket.navigation != null && FlightOwnership.protects(rocket)) {
             move = FlightOwnership.begin(rocket, level);
             if (move == null) {
-                rocket.navigation.velocity = Vec3.ZERO;
-                rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
+                hold(rocket);
                 return;
             }
         }
@@ -186,6 +236,26 @@ final class RocketTransfer {
             }
             TransferSaves.request(level, departure, arriving);
         }
+    }
+
+    private static void hold(RocketEntity rocket) {
+        rocket.navigation.velocity = Vec3.ZERO;
+        rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
+    }
+
+    private static void tellPilot(RocketEntity rocket, String message) {
+        if (rocket.getFirstPassenger() instanceof Player pilot)
+            pilot.displayClientMessage(Component.translatable(message), true);
+    }
+
+    private static void explainReturn(RocketEntity rocket, Station station, String reason) {
+        Component error = Texts.translate("message.adv_rocketry.rocket.no_room_to_land", station.id)
+                .withStyle(ChatFormatting.RED);
+        for (Entity passenger : rocket.getPassengers())
+            if (passenger instanceof Player player) {
+                player.displayClientMessage(error, true);
+                player.displayClientMessage(Texts.translate(reason, station.id), false);
+            }
     }
 
     static void abortTransfer(RocketEntity rocket, ServerLevel level) {

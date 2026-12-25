@@ -1,0 +1,128 @@
+package advRocketry.rocket;
+
+import advRocketry.orbit.LandingPadBlockEntity;
+import advRocketry.orbit.Station;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import org.jetbrains.annotations.Nullable;
+
+final class LandingSites {
+    record Site(double x, double z, @Nullable BlockPos pad) {}
+
+    private record Request(long station, int since, int renewed, int next) {}
+
+    private static final int CHECK_TICKS = 20;
+    private static final int LEASE_TICKS = 40;
+    private static final int RINGS = 4;
+    private static final int GAP = 2;
+
+    private final Map<UUID, Request> requests = new HashMap<>();
+
+    boolean waiting(RocketEntity rocket, int now) {
+        Request request = requests.get(rocket.getUUID());
+        if (request == null || now - request.renewed > LEASE_TICKS || now >= request.next) return false;
+        requests.put(rocket.getUUID(), new Request(request.station, request.since, now, request.next));
+        return true;
+    }
+
+    boolean holds(RocketEntity rocket, int now) {
+        Request request = requests.get(rocket.getUUID());
+        return request != null && now - request.renewed <= LEASE_TICKS;
+    }
+
+    void release(UUID ship) {
+        requests.remove(ship);
+    }
+
+    @Nullable
+    Site choose(RocketEntity rocket, ServerLevel level, @Nullable Station station, double x, double z, int now) {
+        requests.values().removeIf(request -> now - request.renewed > LEASE_TICKS);
+        Site site = station == null ? ground(rocket, level, x, z) : station(rocket, level, station, x, z, now);
+        if (site != null) release(rocket.getUUID());
+        else {
+            Request request = requests.get(rocket.getUUID());
+            long target = station == null ? 0 : station.id;
+            int since = request == null || request.station != target ? now : request.since;
+            requests.put(rocket.getUUID(), new Request(target, since, now, now + CHECK_TICKS));
+        }
+        return site;
+    }
+
+    @Nullable
+    private Site station(RocketEntity rocket, ServerLevel level, Station station, double x, double z, int now) {
+        BlockPos center = new BlockPos(station.x, station.y, station.z);
+        List<BlockPos> pads = new ArrayList<>();
+        for (long saved : station.landingPads.keySet()) {
+            BlockPos pad = BlockPos.of(saved);
+            level.getChunkAt(pad);
+            if (level.getBlockEntity(pad) instanceof LandingPadBlockEntity) pads.add(pad);
+        }
+        pads.sort(Comparator.comparingDouble(pad -> pad.distSqr(center)));
+        List<Site> free = new ArrayList<>();
+        if (pads.isEmpty()) free.add(new Site(x, z, null));
+        for (BlockPos pad : pads) free.add(new Site(pad.getX() + .5, pad.getZ() + .5, pad));
+        free.removeIf(site -> !clear(rocket, level, site.x, site.z));
+        return free.size() > ahead(rocket.getUUID(), station.id, now) ? free.getFirst() : null;
+    }
+
+    private long ahead(UUID ship, long station, int now) {
+        Request own = requests.get(ship);
+        int since = own == null || own.station != station ? now : own.since;
+        return requests.entrySet().stream()
+                .filter(entry -> entry.getValue().station == station
+                        && !entry.getKey().equals(ship)
+                        && (entry.getValue().since < since
+                                || entry.getValue().since == since
+                                        && entry.getKey().compareTo(ship) < 0))
+                .count();
+    }
+
+    @Nullable
+    private static Site ground(RocketEntity rocket, ServerLevel level, double x, double z) {
+        if (clear(rocket, level, x, z)) return new Site(x, z, null);
+        int step = Math.max(rocket.structure.width, rocket.structure.depth) + GAP;
+        List<Site> sites = new ArrayList<>();
+        for (int east = -RINGS; east <= RINGS; east++)
+            for (int south = -RINGS; south <= RINGS; south++)
+                if (east != 0 || south != 0) sites.add(new Site(x + east * step, z + south * step, null));
+        sites.sort(Comparator.comparingDouble(site -> Math.hypot(site.x - x, site.z - z)));
+        for (Site site : sites)
+            if (level.getWorldBorder().isWithinBounds(site.x, site.z) && clear(rocket, level, site.x, site.z))
+                return site;
+        return null;
+    }
+
+    static boolean clear(RocketEntity rocket, ServerLevel level, double x, double z) {
+        double half = Math.max(rocket.structure.width, rocket.structure.depth) / 2d;
+        if (RocketEntity.loaded(level.getServer())
+                .anyMatch(ship -> ship != rocket
+                        && ship.level() == level
+                        && ship.flight() != 3
+                        && overlaps(ship.getX(), ship.getZ(), ship.structure, x, z, half))) return false;
+        int reach = (int) Math.ceil(half + LaunchPad.ROCKET_SIZE);
+        for (int chunkX = SectionPos.blockToSectionCoord(x - reach);
+                chunkX <= SectionPos.blockToSectionCoord(x + reach);
+                chunkX++)
+            for (int chunkZ = SectionPos.blockToSectionCoord(z - reach);
+                    chunkZ <= SectionPos.blockToSectionCoord(z + reach);
+                    chunkZ++)
+                for (var ship : TransferSaves.savedShips(level, new ChunkPos(chunkX, chunkZ)))
+                    if (!ship.id().equals(rocket.getUUID())
+                            && ship.flight() != 3
+                            && overlaps(ship.x(), ship.z(), ship.structure(), x, z, half)) return false;
+        return true;
+    }
+
+    private static boolean overlaps(double shipX, double shipZ, RocketStructure ship, double x, double z, double half) {
+        double reach = half + Math.max(ship.width, ship.depth) / 2d;
+        return Math.abs(shipX - x) < reach && Math.abs(shipZ - z) < reach;
+    }
+}

@@ -21,7 +21,8 @@ record FlightRecord(
         BlockPos berth,
         List<UUID> crew,
         @Nullable CompoundTag snapshot,
-        @Nullable CompoundTag deployment) {
+        @Nullable CompoundTag deployment,
+        boolean vacant) {
     enum State {
         STABLE,
         PREPARED,
@@ -43,11 +44,16 @@ record FlightRecord(
                 ship.blockPosition(),
                 List.copyOf(ship.seatOrder),
                 snapshot,
-                deployment);
+                deployment,
+                false);
     }
 
     FlightRecord retired() {
-        return new FlightRecord(ship, State.RETIRED, epoch, dimension, berth, List.of(), null, null);
+        return new FlightRecord(ship, State.RETIRED, epoch, dimension, berth, List.of(), null, null, false);
+    }
+
+    FlightRecord vacated() {
+        return new FlightRecord(ship, state, epoch, dimension, berth, crew, snapshot, deployment, true);
     }
 
     boolean unsettled() {
@@ -70,6 +76,7 @@ record FlightRecord(
         tag.put("crew", riders);
         if (snapshot != null) tag.put("snapshot", snapshot);
         if (deployment != null) tag.put("deployment", deployment);
+        if (vacant) tag.putBoolean("vacant", true);
         return tag;
     }
 
@@ -87,7 +94,8 @@ record FlightRecord(
                 BlockPos.of(tag.getLong("berth")),
                 crew,
                 tag.contains("snapshot", Tag.TAG_COMPOUND) ? tag.getCompound("snapshot") : null,
-                tag.contains("deployment", Tag.TAG_COMPOUND) ? tag.getCompound("deployment") : null);
+                tag.contains("deployment", Tag.TAG_COMPOUND) ? tag.getCompound("deployment") : null,
+                tag.getBoolean("vacant"));
         if (!tag.hasUUID("ship")
                 || !expected.equals(tag.getUUID("ship"))
                 || state == null

@@ -1,6 +1,8 @@
 package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.orbit.OrbitalRegistry;
+import advRocketry.orbit.Station;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
@@ -14,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -143,7 +146,7 @@ public final class FlightOwnershipTests {
         }
 
         @Override
-        public void close() throws ReflectiveOperationException {
+        public void close() throws ReflectiveOperationException, IOException {
             FlightOwnership.observer = step -> {};
             for (ServerPlayer player : crew) {
                 player.stopRiding();
@@ -151,6 +154,9 @@ public final class FlightOwnershipTests {
             }
             RocketEntity rocket = rocket();
             if (rocket != null) rocket.discard();
+            for (int slot = 0; slot < 2; slot++)
+                Files.deleteIfExists(index().journal.slot(ship, slot));
+            FlightOwnership.replace(new FlightOwnership(server));
             setting("SEAMLESS_CREWED_LAUNCHES").set(oldSeamless);
             setting("EXPERIMENTAL_SPACE_FLIGHT").set(oldFree);
         }
@@ -376,6 +382,274 @@ public final class FlightOwnershipTests {
                 flight.save();
                 helper.assertTrue(flight.disk().state() == FlightRecord.State.STABLE, "The arrival did not settle");
             }
+        }
+        helper.succeed();
+    }
+
+    private static Planet luna(MinecraftServer server) {
+        return GalaxyData.get(server).planets.values().stream()
+                .filter(planet -> GalaxyData.LUNA.equals(planet.location))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private static ModConfigSpec.IntValue flightLimit() throws ReflectiveOperationException {
+        Field field = AdvancedRocketryConfig.class.getDeclaredField("MAX_SEAMLESS_FLIGHTS");
+        field.setAccessible(true);
+        return (ModConfigSpec.IntValue) field.get(null);
+    }
+
+    private static void unload(RocketEntity ship) {
+        ship.ejectPassengers();
+        ship.supersede();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void shipsFromOnePadGetSeparateSpaceSlots(GameTestHelper helper) throws Exception {
+        for (int index = 0; index < 64; index++)
+            for (int other = 0; other < index; other++)
+                helper.assertTrue(
+                        !FlightSlots.position(index).equals(FlightSlots.position(other)),
+                        "Slots " + index + " and " + other + " are the same");
+        for (int index = 0; index < 300; index++)
+            helper.assertTrue(
+                    FlightSlots.contains(FlightSlots.position(index))
+                            && !FlightSlots.contains(FlightSlots.position(index).east(3)),
+                    "Slot " + index + " is not counted correctly");
+        int limit = flightLimit().get();
+        try (Flight first = new Flight(helper, 20);
+                Flight second = new Flight(helper, 20);
+                Flight third = new Flight(helper, 20)) {
+            first.rocket().enterSpaceFlight(first.earth);
+            BlockPos slot = first.rocket().blockPosition();
+            helper.assertTrue(
+                    slot.getX() < 0
+                            && slot.getZ() < 0
+                            && first.rocket().launchX == second.rocket().getX(),
+                    "The ship did not move to a slot or lost its launch site");
+            first.save();
+            RocketEntity parked = first.rocket();
+            CompoundTag kept = FlightOwnership.snapshot(parked);
+            unload(parked);
+            FlightOwnership.replace(new FlightOwnership(first.server));
+            second.rocket().enterSpaceFlight(second.earth);
+            expect(helper, second.check(second.space, 3), "Second ship");
+            BlockPos next = second.rocket().blockPosition();
+            helper.assertTrue(
+                    Math.max(Math.abs(next.getX() - slot.getX()), Math.abs(next.getZ() - slot.getZ()))
+                            >= FlightSlots.SPACING,
+                    "The slot of an unloaded ship was given away: " + slot + " and " + next);
+            second.save();
+            flightLimit().set(FlightSlots.used(third.space, third.ship));
+            third.rocket().enterSpaceFlight(third.earth);
+            expect(helper, third.check(third.earth, 2), "Launch over the limit");
+            helper.assertTrue(third.index().record(third.ship) == null, "A refused launch wrote a flight record");
+            second.rocket().discard();
+            third.rocket().freeLaunch = true;
+            third.rocket().enterSpaceFlight(third.earth);
+            expect(helper, third.check(third.space, 3), "Launch after a slot was freed");
+            helper.assertTrue(third.rocket().blockPosition().equals(next), "The freed slot was not used again");
+            RocketEntity returned = RocketRegistry.ROCKET.get().create(first.space);
+            returned.load(kept);
+            helper.assertTrue(first.space.addFreshEntity(returned), "The parked ship could not come back");
+        } finally {
+            flightLimit().set(limit);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void shipsReturningToOnePadLandBesideEachOther(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 21);
+                Flight second = new Flight(helper, 21)) {
+            Planet luna = luna(first.server);
+            ServerLevel moon = PlanetRuntime.create(first.server, luna);
+            for (Flight flight : List.of(first, second)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                flight.rocket().structure.destination = luna.id;
+                flight.rocket().transfer(flight.space);
+                expect(helper, flight.check(moon, 2), "Arrival");
+                flight.save();
+            }
+            RocketEntity one = first.rocket(), two = second.rocket();
+            helper.assertTrue(
+                    one.getX() == one.launchX
+                            && one.getZ() == one.launchZ
+                            && !one.getBoundingBox()
+                                    .setMinY(0)
+                                    .setMaxY(1)
+                                    .intersects(two.getBoundingBox().setMinY(0).setMaxY(1))
+                            && two.distanceToSqr(one.getX(), two.getY(), one.getZ()) < 256,
+                    "Ships arrived at " + one.position() + " and " + two.position());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void fullStationServesWaitingShipsInOrder(GameTestHelper helper) throws Exception {
+        BlockPos pad = new BlockPos(15000000, 130, 15000000);
+        try (Flight first = new Flight(helper, 22);
+                Flight second = new Flight(helper, 23)) {
+            GalaxyData galaxy = GalaxyData.get(first.server);
+            first.space.getChunkAt(pad);
+            first.space.setBlock(pad, OrbitalRegistry.LANDING_PAD.get().defaultBlockState(), 3);
+            Station station = new Station();
+            station.deployed = true;
+            station.orbitPlanet = GalaxyData.EARTH_ID;
+            station.x = pad.getX();
+            station.y = pad.getY();
+            station.z = pad.getZ();
+            station.landingPads.put(pad.asLong(), "Only");
+            long id = galaxy.newStation(station);
+            RocketEntity parked = RocketRegistry.ROCKET.get().create(first.space);
+            RocketStructure hull = new RocketStructure();
+            hull.width = hull.depth = hull.height = 3;
+            parked.initialize(hull, pad.above());
+            first.space.addFreshEntity(parked);
+            for (Flight flight : List.of(first, second)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                flight.rocket().structure.destination = GalaxyData.SPACE_ID;
+                flight.rocket().structure.stationId = id;
+            }
+            LandingSites landings = first.index().landings;
+            int now = first.server.getTickCount();
+            helper.assertTrue(
+                    landings.choose(first.rocket(), first.space, station, 0, 0, now) == null
+                            && landings.choose(second.rocket(), first.space, station, 0, 0, now + 1) == null
+                            && landings.waiting(first.rocket(), now + 2)
+                            && landings.holds(second.rocket(), now + 2),
+                    "Ships did not wait for the occupied pad");
+            first.rocket().transfer(first.space);
+            expect(helper, first.check(first.space, 3), "Waiting ship");
+            parked.discard();
+            helper.assertTrue(
+                    landings.choose(second.rocket(), first.space, station, 0, 0, now + 30) == null,
+                    "The later ship took the pad");
+            LandingSites.Site site = landings.choose(first.rocket(), first.space, station, 0, 0, now + 31);
+            helper.assertTrue(site != null && pad.equals(site.pad()), "The first ship did not get the pad");
+            FlightOwnership.observer = step -> {
+                if (step == FlightOwnership.Step.MOVED) throw new IllegalStateException("injected");
+            };
+            first.rocket().transfer(first.space);
+            FlightOwnership.observer = step -> {};
+            expect(helper, first.check(first.space, 3), "Refused docking");
+            first.save();
+            first.rocket().transfer(first.space);
+            expect(helper, first.check(first.space, 2), "Docking");
+            helper.assertTrue(
+                    first.rocket().getX() == pad.getX() + .5
+                            && landings.choose(second.rocket(), first.space, station, 0, 0, now + 60) == null
+                            && landings.choose(second.rocket(), first.space, station, 0, 0, now + 200) == null,
+                    "A descending ship did not keep its pad");
+            first.save();
+            CompoundTag kept = FlightOwnership.snapshot(first.rocket());
+            helper.assertTrue(
+                    kept.getInt("flight") == 2 && first.disk().state() == FlightRecord.State.STABLE,
+                    "Docking did not settle");
+            galaxy.stations.remove(id);
+            galaxy.setDirty();
+            first.space.removeBlock(pad, false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void oldCopiesLoadedFirstDoNotReplaceTheShip(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 25)) {
+            CompoundTag old = FlightOwnership.snapshot(flight.rocket());
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            CompoundTag saved = FlightOwnership.snapshot(flight.rocket());
+            unload(flight.rocket());
+            RocketEntity stale = RocketRegistry.ROCKET.get().create(flight.earth);
+            stale.load(old);
+            flight.earth.entityManager.addLegacyChunkEntities(Stream.of(stale));
+            helper.assertTrue(flight.copies() == 0, "An ignored old copy was still treated as the ship");
+            RocketEntity ship = RocketRegistry.ROCKET.get().create(flight.space);
+            ship.load(saved);
+            flight.space.entityManager.addLegacyChunkEntities(Stream.of(ship));
+            ship.tick();
+            helper.assertTrue(
+                    flight.copies() == 1 && flight.rocket() == ship && !ship.isRemoved() && ship.shouldBeSaved(),
+                    "The old copy replaced the ship");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void repairAcceptsRestoresAndReleasesShips(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 24)) {
+            helper.assertTrue(
+                    FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.NONE
+                            && FlightRepair.apply(flight.server, flight.ship) == null,
+                    "A healthy rocket was offered a repair");
+            flight.rocket().enterSpaceFlight(flight.earth);
+            FlightOwnership restarted = new FlightOwnership(flight.server);
+            unload(flight.rocket());
+            FlightOwnership.replace(restarted);
+            helper.assertTrue(
+                    FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.RESTORE,
+                    "An unfinished transfer was not offered a restore");
+            FlightRepair.apply(flight.server, flight.ship);
+            helper.assertTrue(
+                    flight.copies() == 1
+                            && FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.NONE,
+                    "The restore did not leave one ship waiting for its save");
+            flight.save();
+            helper.assertTrue(flight.disk().state() == FlightRecord.State.STABLE, "The restored ship did not settle");
+
+            CompoundTag kept = FlightOwnership.snapshot(flight.rocket());
+            unload(flight.rocket());
+            Path newest = flight.index().journal.slot(flight.ship, 0);
+            Files.write(newest, new byte[] {1, 2, 3});
+            FlightOwnership.replace(new FlightOwnership(flight.server));
+            helper.assertTrue(
+                    FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.NONE,
+                    "A damaged record without a rocket was offered a repair");
+            RocketEntity found = RocketRegistry.ROCKET.get().create(flight.space);
+            found.load(kept);
+            helper.assertTrue(flight.space.addFreshEntity(found) && found.suspended(), "The rocket was not suspended");
+            helper.assertTrue(
+                    FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.ACCEPT
+                            && found.suspended(),
+                    "The preview changed the rocket or offered the wrong repair");
+            long before = found.seamless.epoch();
+            FlightRepair.apply(flight.server, flight.ship);
+            flight.save();
+            helper.assertTrue(
+                    !found.suspended()
+                            && found.propellant == 700
+                            && flight.disk().state() == FlightRecord.State.STABLE
+                            && flight.disk().epoch() == before + 1
+                            && new FlightOwnership(flight.server).problem(flight.ship) == null
+                            && TransferSaves.savedEpoch(flight.space, found.chunkPosition(), flight.ship) == before + 1,
+                    "The accepted rocket was not saved as the only copy");
+
+            kept = FlightOwnership.snapshot(found);
+            unload(found);
+            flight.space.entityManager.storeChunkSections(new ChunkPos(found.blockPosition()).toLong(), entity -> {});
+            UUID other = UUID.randomUUID();
+            int shipsBefore = flight.index().shipsIn(flight.space, other).size();
+            helper.assertTrue(
+                    FlightRepair.plan(flight.server, flight.ship).action() == FlightRepair.Action.RELEASE,
+                    "The kept place was not offered for release");
+            FlightRepair.apply(flight.server, flight.ship);
+            FlightOwnership.replace(new FlightOwnership(flight.server));
+            int left = flight.index().shipsIn(flight.space, other).size();
+            FlightRepair.Plan after = FlightRepair.plan(flight.server, flight.ship);
+            helper.assertTrue(
+                    left == shipsBefore - 1
+                            && flight.index().record(flight.ship).vacant()
+                            && !flight.index().occupiesSlot(flight.index().record(flight.ship))
+                            && after.action() == FlightRepair.Action.NONE,
+                    "The place was not freed for good: " + shipsBefore + " ships then " + left + ", " + after);
+            RocketEntity back = RocketRegistry.ROCKET.get().create(flight.space);
+            back.load(kept);
+            helper.assertTrue(
+                    flight.space.addFreshEntity(back) && !back.suspended(),
+                    "Freeing the place made the rocket unusable");
         }
         helper.succeed();
     }
