@@ -17,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.entity.Visibility;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
@@ -137,7 +138,15 @@ public final class TicketedTransit<T extends Entity> {
             release();
             chunk = current;
             ticketLevel = level;
-            if (current != null) tickets.forceChunk(level, entity.getUUID(), current.x, current.z, true, true);
+            if (current == null) return;
+            tickets.forceChunk(level, entity.getUUID(), current.x, current.z, true, true);
+            keepLoaded(level, current);
+        }
+
+        private void keepLoaded(ServerLevel level, ChunkPos current) {
+            if (level.getChunkSource().getChunkNow(current.x, current.z) != null
+                    && !level.entityManager.canPositionTick(current))
+                level.entityManager.updateChunkStatus(current, Visibility.TRACKED);
         }
 
         public void release() {
