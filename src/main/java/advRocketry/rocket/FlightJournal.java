@@ -78,6 +78,10 @@ final class FlightJournal {
     }
 
     private void syncDirectory() throws IOException {
+        syncDirectory(directory);
+    }
+
+    static void syncDirectory(Path directory) throws IOException {
         if (directory.getFileSystem().supportedFileAttributeViews().contains("posix"))
             try (FileChannel folder = FileChannel.open(directory, StandardOpenOption.READ)) {
                 folder.force(true);
