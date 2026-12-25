@@ -104,6 +104,31 @@ public final class SpaceNavigation {
         return null;
     }
 
+    Arrival nearest(GalaxyData galaxy, long ticks, double range) {
+        Planet center = galaxy.planets.get(focus);
+        if (center == null) return null;
+        Arrival nearest = null;
+        double least = range;
+        for (Planet planet : galaxy.planets.values()) {
+            if (planet.id != center.id && planet.parent != center.id) continue;
+            Vec3 body =
+                    planet.id == center.id ? Vec3.ZERO : bodyPosition(planet, galaxy.stars.get(star), center, ticks);
+            double gap = position.distanceTo(body) - radius(planet, false) * Math.sqrt(.5);
+            if (planet.landable() && gap < least) {
+                least = gap;
+                nearest = new Arrival(planet.id, 0);
+            }
+            List<Map.Entry<Long, Station>> stations = stations(galaxy, planet.id);
+            for (int index = 0; index < stations.size(); index++) {
+                gap = position.distanceTo(stationPosition(planet, body, index, stations.size())) - 100;
+                if (gap >= least) continue;
+                least = gap;
+                nearest = new Arrival(planet.id, stations.get(index).getKey());
+            }
+        }
+        return nearest;
+    }
+
     public static List<Map.Entry<Long, Station>> stations(GalaxyData galaxy, int planet) {
         return galaxy.stations.entrySet().stream()
                 .filter(entry -> entry.getValue().deployed
