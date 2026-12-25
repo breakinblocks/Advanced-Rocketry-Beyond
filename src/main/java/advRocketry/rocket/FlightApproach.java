@@ -1,0 +1,249 @@
+package advRocketry.rocket;
+
+import advRocketry.AdvancedRocketryConfig;
+import advRocketry.orbit.Station;
+import advRocketry.orbit.StationLogic;
+import advRocketry.space.GalaxyData;
+import advRocketry.space.Planet;
+import advRocketry.space.PlanetRuntime;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+final class FlightApproach {
+    static final int LOOK_AHEAD = 300;
+    static final int HOLD_LIMIT = 600;
+    private static final double NEAR = 2000;
+    private static final int LAPSE = 200;
+    private static final int REST = 40;
+    private static final int RENEW_TICKS = 20;
+    private static final int TICKET_TICKS = 60;
+    private static final TicketType<ChunkPos> TICKET =
+            TicketType.create("advanced_rocketry_approach", Comparator.comparingLong(ChunkPos::toLong), TICKET_TICKS);
+
+    private static final class Approach {
+        final SpaceNavigation.Arrival goal;
+        final ServerLevel level;
+
+        @Nullable
+        final Station station;
+
+        final Vec3 anchor;
+        final Set<ChunkPos> area = new HashSet<>();
+        int began;
+        int renewed;
+        int next;
+        int rest;
+        int blocked = -1;
+
+        Approach(RocketEntity rocket, SpaceNavigation.Arrival goal, ServerLevel level, @Nullable Station station) {
+            this.goal = goal;
+            this.level = level;
+            this.station = station;
+            anchor = RocketTransfer.anchor(rocket, station);
+            coverSites(area, rocket, station, anchor);
+        }
+
+        boolean cover(RocketEntity rocket, double x, double z) {
+            return FlightApproach.cover(area, rocket, x, z);
+        }
+
+        void request() {
+            FlightApproach.request(level, area);
+        }
+
+        boolean loaded() {
+            for (ChunkPos chunk : area)
+                if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null
+                        || !level.areEntitiesLoaded(chunk.toLong())) return false;
+            return true;
+        }
+    }
+
+    private final Map<UUID, Approach> approaches = new HashMap<>();
+    private final LandingSites landings;
+
+    FlightApproach(LandingSites landings) {
+        this.landings = landings;
+    }
+
+    boolean active(UUID ship) {
+        return approaches.containsKey(ship);
+    }
+
+    boolean loaded(UUID ship) {
+        Approach approach = approaches.get(ship);
+        return approach != null && approach.loaded();
+    }
+
+    void release(UUID ship) {
+        if (approaches.remove(ship) != null) landings.release(ship);
+    }
+
+    boolean ready(RocketEntity rocket, ServerLevel from, @Nullable SpaceNavigation.Arrival arrival) {
+        return ready(rocket, from, arrival, from.getServer().getTickCount());
+    }
+
+    boolean ready(RocketEntity rocket, ServerLevel from, @Nullable SpaceNavigation.Arrival arrival, int now) {
+        UUID ship = rocket.getUUID();
+        SpaceNavigation.Arrival goal = arrival == null ? expected(rocket.navigation) : arrival;
+        if (!FlightOwnership.protects(rocket)
+                || !AdvancedRocketryConfig.chunkLoading("rockets")
+                || goal != null && rocket.overridePlanet == destination(goal)) {
+            release(ship);
+            return true;
+        }
+        Approach approach = approaches.get(ship);
+        if (approach != null && (goal != null && !goal.equals(approach.goal) || now - approach.renewed > LAPSE)) {
+            release(ship);
+            approach = null;
+        }
+        if (goal == null) return true;
+        if (approach == null) {
+            approach = begin(rocket, from, goal, now);
+            if (approach == null) return true;
+        }
+        approach.renewed = now;
+        if (arrival == null && now - approach.began > HOLD_LIMIT) {
+            landings.release(ship);
+            approach.began = now;
+            approach.rest = now + REST;
+        }
+        boolean renew = now >= approach.next;
+        if (renew) {
+            approach.request();
+            approach.next = now + RENEW_TICKS;
+        }
+        boolean loaded = approach.loaded();
+        if (arrival != null) {
+            if (loaded) return true;
+            if (approach.blocked < 0) approach.blocked = now;
+            if (now - approach.blocked > HOLD_LIMIT) return true;
+            RocketTransfer.hold(rocket);
+            RocketTransfer.tellPilot(rocket, "message.adv_rocketry.rocket.preparing_the_landing_site");
+            return false;
+        }
+        approach.blocked = -1;
+        if (!loaded || now < approach.rest || !renew && landings.reserved(ship)) return false;
+        if (landings.waiting(rocket, now)) return false;
+        LandingSites.Site site =
+                landings.reserve(rocket, approach.level, approach.station, approach.anchor.x, approach.anchor.z, now);
+        if (site != null && approach.cover(rocket, site.x(), site.z())) approach.request();
+        return false;
+    }
+
+    static void tick(RocketEntity rocket, ServerLevel from) {
+        if (from.getServer().getTickCount() % RENEW_TICKS == 0 && AdvancedRocketryConfig.chunkLoading("rockets"))
+            preload(rocket, from);
+    }
+
+    static void preload(RocketEntity rocket, ServerLevel from) {
+        GalaxyData galaxy = GalaxyData.get(from.getServer());
+        if (rocket.navigation != null) {
+            SpaceNavigation.Arrival near = OrbitalMotion.near(
+                    rocket.navigation, galaxy, from.getServer().overworld().getGameTime(), NEAR);
+            if (near == null) return;
+            Station station = near.station() == 0 ? null : galaxy.stations.get(near.station());
+            preload(
+                    rocket,
+                    from,
+                    galaxy.planets.get(destination(near)),
+                    station,
+                    RocketTransfer.anchor(rocket, station));
+        } else if (rocket.freeLaunch) {
+            ServerLevel space = PlanetRuntime.create(from.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
+            BlockPos slot =
+                    FlightOwnership.protects(rocket) ? FlightSlots.allocate(rocket, space) : rocket.blockPosition();
+            if (slot != null) request(space, Set.of(new ChunkPos(slot)));
+        } else {
+            Planet target = galaxy.planets.get(rocket.structure.destination);
+            Station station = null;
+            if (target != null && target.id == GalaxyData.SPACE_ID) {
+                station = StationLogic.target(
+                        galaxy,
+                        galaxy.planet(from).id,
+                        rocket.structure.stationId,
+                        AdvancedRocketryConfig.travelWithinStarSystem());
+                if (station == null) return;
+            }
+            preload(
+                    rocket,
+                    from,
+                    target,
+                    station,
+                    station == null ? rocket.position() : RocketTransfer.anchor(rocket, station));
+        }
+    }
+
+    private static void preload(
+            RocketEntity rocket, ServerLevel from, @Nullable Planet target, @Nullable Station station, Vec3 anchor) {
+        if (target == null || !target.landable()) return;
+        Set<ChunkPos> area = new HashSet<>();
+        if (rocket.overridePlanet == target.id) cover(area, rocket, rocket.overrideX, rocket.overrideZ);
+        else coverSites(area, rocket, station, anchor);
+        request(PlanetRuntime.create(from.getServer(), target), area);
+    }
+
+    private static void request(ServerLevel level, Set<ChunkPos> area) {
+        for (ChunkPos chunk : area) level.getChunkSource().addRegionTicket(TICKET, chunk, 0, chunk);
+    }
+
+    private static void coverSites(Set<ChunkPos> area, RocketEntity rocket, @Nullable Station station, Vec3 anchor) {
+        cover(area, rocket, anchor.x, anchor.z);
+        if (station != null)
+            for (long saved : station.landingPads.keySet()) {
+                BlockPos pad = BlockPos.of(saved);
+                cover(area, rocket, pad.getX() + .5, pad.getZ() + .5);
+            }
+    }
+
+    private static boolean cover(Set<ChunkPos> area, RocketEntity rocket, double x, double z) {
+        int reach = LandingSites.reach(rocket);
+        boolean added = false;
+        for (int chunkX = SectionPos.blockToSectionCoord(x - reach);
+                chunkX <= SectionPos.blockToSectionCoord(x + reach);
+                chunkX++)
+            for (int chunkZ = SectionPos.blockToSectionCoord(z - reach);
+                    chunkZ <= SectionPos.blockToSectionCoord(z + reach);
+                    chunkZ++) added |= area.add(new ChunkPos(chunkX, chunkZ));
+        return added;
+    }
+
+    @Nullable
+    private Approach begin(RocketEntity rocket, ServerLevel from, SpaceNavigation.Arrival goal, int now) {
+        approaches.values().removeIf(approach -> now - approach.renewed > LAPSE);
+        GalaxyData galaxy = GalaxyData.get(from.getServer());
+        Station station = goal.station() == 0 ? null : galaxy.stations.get(goal.station());
+        if (goal.station() != 0 && station == null) return null;
+        Approach approach = new Approach(
+                rocket, goal, PlanetRuntime.create(from.getServer(), galaxy.planets.get(destination(goal))), station);
+        approach.began = now;
+        approaches.put(rocket.getUUID(), approach);
+        return approach;
+    }
+
+    private static int destination(SpaceNavigation.Arrival goal) {
+        return goal.station() == 0 ? goal.planet() : GalaxyData.SPACE_ID;
+    }
+
+    @Nullable
+    private static SpaceNavigation.Arrival expected(SpaceNavigation ship) {
+        OrbitalMotion.Target target = ship.target;
+        if (target == null || target.closing() < .5 || target.gap() > target.closing() * LOOK_AHEAD) return null;
+        boolean falling = target.station() == 0
+                && ship.orbit != null
+                && ship.orbit.low() <= 0
+                && ship.orbit.planet() == target.planet();
+        return ship.aimed || falling ? new SpaceNavigation.Arrival(target.planet(), target.station()) : null;
+    }
+}

@@ -71,6 +71,7 @@ public final class FlightOwnership {
     private final Map<UUID, Integer> settleAfter = new HashMap<>();
     private final Set<UUID> destroyed = new HashSet<>();
     final LandingSites landings = new LandingSites();
+    final FlightApproach approaches = new FlightApproach(landings);
 
     FlightOwnership(MinecraftServer server) {
         this.server = server;
@@ -545,6 +546,7 @@ public final class FlightOwnership {
     static void destroyed(RocketEntity ship) {
         if (current == null || !current.records.containsKey(ship.getUUID())) return;
         current.destroyed.add(ship.getUUID());
+        current.approaches.release(ship.getUUID());
         current.landings.release(ship.getUUID());
         current.settling.remove(ship.getUUID());
     }

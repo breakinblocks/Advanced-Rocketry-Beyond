@@ -23,7 +23,7 @@ public final class RemoteChunks {
             for (int z = minZ; z <= maxZ; z++) {
                 ChunkPos chunk = new ChunkPos(x, z);
                 if (enabled) level.getChunkSource().addRegionTicket(TICKET, chunk, 2, system + ":" + owner, true);
-                loaded &= level.hasChunk(x, z);
+                loaded &= level.getChunkSource().getChunkNow(x, z) != null;
             }
         return loaded;
     }

@@ -25,6 +25,7 @@ public final class SpaceNavigation {
     boolean orbital;
     boolean assist = true;
     boolean circling;
+    boolean aimed;
 
     @Nullable
     OrbitalMotion.Target target;

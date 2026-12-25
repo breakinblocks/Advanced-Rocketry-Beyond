@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 final class RocketTransfer {
     private static final int LANDING_RETRY_TICKS = 20;
@@ -126,12 +127,11 @@ final class RocketTransfer {
                 abortTransfer(rocket, level);
                 return;
             }
-            x = station.x + rocket.structure.width / 2d;
-            z = station.z + rocket.structure.depth / 2d;
         }
-        if (rocket.navigation != null && target.id != GalaxyData.SPACE_ID) {
-            x = rocket.launchX;
-            z = rocket.launchZ;
+        if (station != null || rocket.navigation != null) {
+            Vec3 anchor = anchor(rocket, station);
+            x = anchor.x;
+            z = anchor.z;
         }
         ServerLevel destination = PlanetRuntime.create(level.getServer(), target);
         LandingSites.Site site = guarded ? landings.choose(rocket, destination, station, x, z, now) : null;
@@ -242,12 +242,18 @@ final class RocketTransfer {
         }
     }
 
-    private static void hold(RocketEntity rocket) {
+    static Vec3 anchor(RocketEntity rocket, @Nullable Station station) {
+        return station == null
+                ? new Vec3(rocket.launchX, 0, rocket.launchZ)
+                : new Vec3(station.x + rocket.structure.width / 2d, 0, station.z + rocket.structure.depth / 2d);
+    }
+
+    static void hold(RocketEntity rocket) {
         rocket.navigation.velocity = Vec3.ZERO;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
     }
 
-    private static void tellPilot(RocketEntity rocket, String message) {
+    static void tellPilot(RocketEntity rocket, String message) {
         if (rocket.getFirstPassenger() instanceof Player pilot)
             pilot.displayClientMessage(Component.translatable(message), true);
     }

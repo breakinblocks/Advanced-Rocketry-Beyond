@@ -10,8 +10,10 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 final class LandingSites {
@@ -19,12 +21,16 @@ final class LandingSites {
 
     private record Request(long station, int since, int renewed, int next) {}
 
+    private record Lease(ResourceKey<Level> level, Station station, Site site, double half, int until) {}
+
     private static final int CHECK_TICKS = 20;
     private static final int LEASE_TICKS = 40;
+    private static final int SITE_TICKS = 200;
     private static final int RINGS = 4;
     private static final int GAP = 2;
 
     private final Map<UUID, Request> requests = new HashMap<>();
+    private final Map<UUID, Lease> leases = new HashMap<>();
 
     boolean waiting(RocketEntity rocket, int now) {
         Request request = requests.get(rocket.getUUID());
@@ -40,14 +46,37 @@ final class LandingSites {
 
     void release(UUID ship) {
         requests.remove(ship);
+        leases.remove(ship);
+    }
+
+    boolean reserved(UUID ship) {
+        return leases.containsKey(ship);
+    }
+
+    @Nullable
+    Site reserve(RocketEntity rocket, ServerLevel level, @Nullable Station station, double x, double z, int now) {
+        Site site = choose(rocket, level, station, x, z, now);
+        if (site != null)
+            leases.put(
+                    rocket.getUUID(),
+                    new Lease(level.dimension(), station, site, half(rocket.structure), now + SITE_TICKS));
+        return site;
     }
 
     @Nullable
     Site choose(RocketEntity rocket, ServerLevel level, @Nullable Station station, double x, double z, int now) {
         requests.values().removeIf(request -> now - request.renewed > LEASE_TICKS);
-        Site site = station == null ? ground(rocket, level, x, z) : station(rocket, level, station, x, z, now);
+        leases.values().removeIf(lease -> now > lease.until);
+        Lease own = leases.get(rocket.getUUID());
+        Site site = own != null
+                        && own.level == level.dimension()
+                        && own.station == station
+                        && clear(rocket, level, own.site.x, own.site.z)
+                ? own.site
+                : station == null ? ground(rocket, level, x, z) : station(rocket, level, station, x, z, now);
         if (site != null) release(rocket.getUUID());
         else {
+            leases.remove(rocket.getUUID());
             Request request = requests.get(rocket.getUUID());
             long target = station == null ? 0 : station.id;
             int since = request == null || request.station != target ? now : request.since;
@@ -86,7 +115,7 @@ final class LandingSites {
     }
 
     @Nullable
-    private static Site ground(RocketEntity rocket, ServerLevel level, double x, double z) {
+    private Site ground(RocketEntity rocket, ServerLevel level, double x, double z) {
         if (clear(rocket, level, x, z)) return new Site(x, z, null);
         int step = Math.max(rocket.structure.width, rocket.structure.depth) + GAP;
         List<Site> sites = new ArrayList<>();
@@ -100,14 +129,20 @@ final class LandingSites {
         return null;
     }
 
-    static boolean clear(RocketEntity rocket, ServerLevel level, double x, double z) {
-        double half = Math.max(rocket.structure.width, rocket.structure.depth) / 2d;
+    boolean clear(RocketEntity rocket, ServerLevel level, double x, double z) {
+        double half = half(rocket.structure);
+        if (leases.entrySet().stream()
+                .anyMatch(entry -> !entry.getKey().equals(rocket.getUUID())
+                        && entry.getValue().level == level.dimension()
+                        && overlaps(
+                                entry.getValue().site.x, entry.getValue().site.z, entry.getValue().half, x, z, half)))
+            return false;
         if (RocketEntity.loaded(level.getServer())
                 .anyMatch(ship -> ship != rocket
                         && ship.level() == level
                         && ship.flight() != 3
-                        && overlaps(ship.getX(), ship.getZ(), ship.structure, x, z, half))) return false;
-        int reach = (int) Math.ceil(half + LaunchPad.ROCKET_SIZE);
+                        && overlaps(ship.getX(), ship.getZ(), half(ship.structure), x, z, half))) return false;
+        int reach = reach(rocket);
         for (int chunkX = SectionPos.blockToSectionCoord(x - reach);
                 chunkX <= SectionPos.blockToSectionCoord(x + reach);
                 chunkX++)
@@ -117,12 +152,20 @@ final class LandingSites {
                 for (var ship : TransferSaves.savedShips(level, new ChunkPos(chunkX, chunkZ)))
                     if (!ship.id().equals(rocket.getUUID())
                             && ship.flight() != 3
-                            && overlaps(ship.x(), ship.z(), ship.structure(), x, z, half)) return false;
+                            && overlaps(ship.x(), ship.z(), half(ship.structure()), x, z, half)) return false;
         return true;
     }
 
-    private static boolean overlaps(double shipX, double shipZ, RocketStructure ship, double x, double z, double half) {
-        double reach = half + Math.max(ship.width, ship.depth) / 2d;
+    static int reach(RocketEntity rocket) {
+        return (int) Math.ceil(half(rocket.structure) + LaunchPad.ROCKET_SIZE);
+    }
+
+    private static double half(RocketStructure ship) {
+        return Math.max(ship.width, ship.depth) / 2d;
+    }
+
+    private static boolean overlaps(double shipX, double shipZ, double shipHalf, double x, double z, double half) {
+        double reach = half + shipHalf;
         return Math.abs(shipX - x) < reach && Math.abs(shipZ - z) < reach;
     }
 }

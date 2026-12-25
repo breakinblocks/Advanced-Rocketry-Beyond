@@ -772,4 +772,187 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    private static void head(Flight flight, Planet body, double gap, double speed) {
+        GalaxyData galaxy = GalaxyData.get(flight.server);
+        long time = flight.earth.getGameTime();
+        SpaceNavigation ship = flight.rocket().navigation;
+        ship.reference = body.id;
+        ship.tick = time;
+        ship.rcs = true;
+        ship.position = OrbitalMotion.local(body, galaxy.planets.get(ship.focus), galaxy, time)
+                .add(0, SpaceNavigation.radius(body, false) * Math.sqrt(.5) + gap, 0);
+        ship.velocity = new Vec3(0, -speed, 0);
+        OrbitalMotion.tick(ship, galaxy, time, OrbitalMotion.Input.NONE, true);
+    }
+
+    private static boolean load(Flight flight, ServerLevel level) {
+        long end = System.nanoTime() + 20_000_000_000L;
+        flight.server.managedBlock(() -> {
+            level.getChunkSource().pollTask();
+            level.entityManager.tick();
+            return flight.index().approaches.loaded(flight.ship) || System.nanoTime() > end;
+        });
+        return flight.index().approaches.loaded(flight.ship);
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void arrivalWaitsForPreparedGround(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 31)) {
+            Planet luna = luna(flight.server);
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            RocketEntity rocket = flight.rocket();
+            rocket.launchX = 100000 + flight.server.overworld().getRandom().nextInt(1000000) + .5;
+            rocket.launchZ = 100000 + flight.server.overworld().getRandom().nextInt(1000000) + .5;
+            ChunkPos ground = new ChunkPos(BlockPos.containing(rocket.launchX, 0, rocket.launchZ));
+            FlightApproach approaches = flight.index().approaches;
+            int now = flight.server.getTickCount();
+            head(flight, luna, 5000, 10);
+            approaches.ready(rocket, flight.space, null, now);
+            helper.assertTrue(!approaches.active(flight.ship), "The ground was prepared too early");
+            head(flight, luna, 1000, -10);
+            approaches.ready(rocket, flight.space, null, now);
+            helper.assertTrue(!approaches.active(flight.ship), "The ground was prepared for a ship flying away");
+            head(flight, luna, 1000, 10);
+            approaches.ready(rocket, flight.space, null, now);
+            helper.assertTrue(
+                    approaches.active(flight.ship) && moon.getChunkSource().getChunkNow(ground.x, ground.z) == null,
+                    "The approach did not start or loaded the ground at once");
+            SpaceNavigation.Arrival arrival = new SpaceNavigation.Arrival(luna.id, 0);
+            helper.assertTrue(
+                    !approaches.ready(rocket, flight.space, arrival, now + 1)
+                            && rocket.navigation.velocity.equals(Vec3.ZERO)
+                            && moon.getChunkSource().getChunkNow(ground.x, ground.z) == null,
+                    "The ship did not hold for the unloaded ground");
+            helper.assertTrue(load(flight, moon), "The ground was not loaded");
+            head(flight, luna, 1000, 10);
+            approaches.ready(rocket, flight.space, null, now + 2);
+            helper.assertTrue(
+                    flight.index().landings.reserved(flight.ship)
+                            && approaches.ready(rocket, flight.space, arrival, now + 3),
+                    "The prepared site was not ready");
+            rocket.structure.destination = luna.id;
+            rocket.transfer(flight.space);
+            expect(helper, flight.check(moon, 2), "Prepared arrival");
+            helper.assertTrue(
+                    flight.rocket().getX() == rocket.launchX
+                            && flight.rocket().getZ() == rocket.launchZ
+                            && !flight.index().landings.reserved(flight.ship),
+                    "The ship did not arrive at its site or kept its reservation");
+            flight.save();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void guidedLaunchLoadsItsDestinationEarly(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel earth = server.overworld();
+        Planet luna = luna(server);
+        ServerLevel moon = PlanetRuntime.create(server, luna);
+        RocketStructure hull = new RocketStructure();
+        hull.width = hull.depth = hull.height = 3;
+        hull.destination = luna.id;
+        hull.stationId = 0;
+        RocketEntity rocket = RocketRegistry.ROCKET.get().create(earth);
+        BlockPos start = new BlockPos(
+                100000 + earth.getRandom().nextInt(1000000),
+                300,
+                100000 + earth.getRandom().nextInt(1000000));
+        rocket.initialize(hull, start);
+        ChunkPos ground = new ChunkPos(start);
+        for (int linked = 0; linked < 2; linked++) {
+            if (linked == 1) {
+                rocket.overridePlanet = luna.id;
+                rocket.overrideX = start.getX() + 4096.5;
+                rocket.overrideZ = start.getZ() + .5;
+                ground = new ChunkPos(start.east(4096));
+            }
+            ChunkPos expected = ground;
+            helper.assertTrue(
+                    moon.getChunkSource().getChunkNow(expected.x, expected.z) == null, "The ground was already loaded");
+            FlightApproach.preload(rocket, earth);
+            long end = System.nanoTime() + 20_000_000_000L;
+            server.managedBlock(() -> {
+                moon.getChunkSource().pollTask();
+                return moon.getChunkSource().getChunkNow(expected.x, expected.z) != null || System.nanoTime() > end;
+            });
+            helper.assertTrue(
+                    moon.getChunkSource().getChunkNow(expected.x, expected.z) != null,
+                    "A guided rocket did not load its landing area during the ascent");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void unloadedGroundDoesNotHoldForever(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 32)) {
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            RocketEntity rocket = flight.rocket();
+            rocket.launchX = 100000 + flight.server.overworld().getRandom().nextInt(1000000) + .5;
+            FlightApproach approaches = flight.index().approaches;
+            SpaceNavigation.Arrival arrival = new SpaceNavigation.Arrival(luna(flight.server).id, 0);
+            int now = flight.server.getTickCount();
+            boolean held = true;
+            for (int tick = 0; tick <= FlightApproach.HOLD_LIMIT; tick++)
+                held &= !approaches.ready(rocket, flight.space, arrival, now + tick);
+            helper.assertTrue(
+                    held && approaches.ready(rocket, flight.space, arrival, now + FlightApproach.HOLD_LIMIT + 1),
+                    "The hold did not last its limit or did not end");
+            approaches.release(flight.ship);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void approachingShipsReserveSeparateSites(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 33);
+                Flight second = new Flight(helper, 33)) {
+            Planet luna = luna(first.server);
+            ServerLevel moon = PlanetRuntime.create(first.server, luna);
+            FlightApproach approaches = first.index().approaches;
+            LandingSites landings = first.index().landings;
+            int now = first.server.getTickCount();
+            for (Flight flight : List.of(first, second)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                head(flight, luna, 1000, 10);
+                approaches.ready(flight.rocket(), flight.space, null, now);
+                helper.assertTrue(load(flight, moon), "The ground was not loaded");
+                approaches.ready(flight.rocket(), flight.space, null, now + 1);
+                helper.assertTrue(landings.reserved(flight.ship), "A site was not reserved");
+            }
+            double x = first.rocket().launchX, z = first.rocket().launchZ;
+            helper.assertTrue(
+                    landings.clear(first.rocket(), moon, x, z) && !landings.clear(second.rocket(), moon, x, z),
+                    "The later ship could take the reserved site");
+            approaches.ready(first.rocket(), first.space, null, now + 150);
+            approaches.ready(first.rocket(), first.space, null, now + 300);
+            helper.assertTrue(landings.reserved(first.ship), "A renewed reservation ended");
+            approaches.ready(first.rocket(), first.space, null, now + 450);
+            approaches.ready(first.rocket(), first.space, null, now + FlightApproach.HOLD_LIMIT + 1);
+            helper.assertTrue(
+                    !landings.reserved(first.ship) && landings.clear(second.rocket(), moon, x, z),
+                    "A site stayed reserved past its limit");
+            approaches.ready(first.rocket(), first.space, null, now + FlightApproach.HOLD_LIMIT + 60);
+            helper.assertTrue(landings.reserved(first.ship), "The ship could not reserve again");
+            SpaceNavigation.Arrival elsewhere = new SpaceNavigation.Arrival(GalaxyData.EARTH_ID, 0);
+            approaches.ready(first.rocket(), first.space, elsewhere, now + FlightApproach.HOLD_LIMIT + 61);
+            helper.assertTrue(!landings.reserved(first.ship), "A diverted ship kept its site");
+            head(second, luna, 1000, 10);
+            approaches.ready(second.rocket(), second.space, null, now + FlightApproach.HOLD_LIMIT + 62);
+            approaches.ready(second.rocket(), second.space, null, now + FlightApproach.HOLD_LIMIT + 63);
+            helper.assertTrue(landings.reserved(second.ship), "The second ship could not reserve");
+            for (ServerPlayer player : second.crew) player.stopRiding();
+            approaches.ready(second.rocket(), second.space, null, now + FlightApproach.HOLD_LIMIT + 64);
+            helper.assertTrue(
+                    !approaches.active(second.ship) && !landings.reserved(second.ship),
+                    "A ship without a pilot kept its site");
+            approaches.release(first.ship);
+        }
+        helper.succeed();
+    }
 }

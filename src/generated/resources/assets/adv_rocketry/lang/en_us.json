@@ -868,6 +868,7 @@
   "message.adv_rocketry.rocket.no_free_flight_slot": "Too many rockets are in space. Returning to the launch site",
   "message.adv_rocketry.rocket.no_room_to_land": "No room to land at station #%s. Turning back",
   "message.adv_rocketry.rocket.no_space_station_orbits_this_planet": "No space station orbits this planet",
+  "message.adv_rocketry.rocket.preparing_the_landing_site": "The landing site is still loading. Holding until it is ready",
   "message.adv_rocketry.rocket.rocket_infrastructure_linked": "Rocket infrastructure linked",
   "message.adv_rocketry.rocket.rocket_must_be_landed_and_within": "Rocket must be landed and within infrastructure link range",
   "message.adv_rocketry.rocket.rocket_must_launch_from_a_space": "Rocket must launch from a space station",

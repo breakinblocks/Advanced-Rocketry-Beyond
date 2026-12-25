@@ -232,6 +232,7 @@ public final class OrbitalMotion {
 
     private static void approach(SpaceNavigation ship, Vec3 before, GalaxyData galaxy, long ticks, boolean piloted) {
         ship.target = null;
+        ship.aimed = false;
         if (ship.focus == -1) return;
         Planet center = galaxy.planets.get(ship.focus);
         Vec3 own = ship.velocity.add(velocity(ship.reference, center, galaxy, ticks));
@@ -268,7 +269,23 @@ public final class OrbitalMotion {
             ship.velocity = ship.velocity.subtract(towards.scale(excess));
             closing -= excess;
         }
+        ship.aimed = ahead != null;
         ship.target = new Target(goal.planet, goal.station, gap, closing, slowing);
+    }
+
+    @Nullable
+    static SpaceNavigation.Arrival near(SpaceNavigation ship, GalaxyData galaxy, long ticks, double range) {
+        Planet center = galaxy.planets.get(ship.focus);
+        if (center == null) return null;
+        Goal nearest = null;
+        double least = range;
+        for (Goal goal : goals(center, galaxy, ticks)) {
+            double gap = goal.position.distanceTo(ship.position) - goal.range;
+            if (gap >= least) continue;
+            least = gap;
+            nearest = goal;
+        }
+        return nearest == null ? null : new SpaceNavigation.Arrival(nearest.planet, nearest.station);
     }
 
     private static List<Goal> goals(Planet center, GalaxyData galaxy, long ticks) {

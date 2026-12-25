@@ -36,6 +36,9 @@ final class LegacyFlight {
             }
             rocket.setYRot(rocket.navigation.yaw);
             rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
+            FlightApproach.tick(rocket, level);
+            if (rocket.navigation.orbital
+                    && !FlightOwnership.of(level.getServer()).approaches.ready(rocket, level, arrival)) return;
             if (arrival != null) {
                 rocket.structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;
                 rocket.structure.stationId = arrival.station();
@@ -73,6 +76,7 @@ final class LegacyFlight {
                 tickDeployable(rocket, level);
                 return;
             }
+            FlightApproach.tick(rocket, level);
             float gravity = GalaxyData.get(level.getServer()).planet(level).gravity;
             double acceleration = rocket.structure.acceleration(gravity);
             if (rocket.structure.fuel == RocketPartBlock.Fuel.NUCLEAR && acceleration <= 0

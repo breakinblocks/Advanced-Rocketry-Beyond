@@ -955,6 +955,9 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "message.adv_rocketry.rocket.waiting_for_a_landing_site",
                 "The landing site is occupied. Holding until it is free");
+        add(
+                "message.adv_rocketry.rocket.preparing_the_landing_site",
+                "The landing site is still loading. Holding until it is ready");
         add("message.adv_rocketry.rocket.no_room_to_land", "No room to land at station #%s. Turning back");
         add(
                 "message.adv_rocketry.rocket.turned_back_no_landing_pad",
