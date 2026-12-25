@@ -8,15 +8,23 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ForcedChunksSavedData;
+import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.IOUtilities;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class TransferSaves {
@@ -109,6 +117,38 @@ public final class TransferSaves {
     private static void sync(Set<ServerLevel> written) {
         for (ServerLevel level : written) level.entityManager.permanentStorage.flush(true);
         written.clear();
+    }
+
+    public static boolean savedRocketIn(ServerLevel level, AABB column, @Nullable RocketEntity requester) {
+        if (!(level.entityManager.permanentStorage instanceof EntityStorage storage)) return false;
+        String type = EntityType.getKey(RocketRegistry.ROCKET.get()).toString();
+        double reach = LaunchPad.ROCKET_SIZE / 2d;
+        List<ChunkPos> chunks = ChunkPos.rangeClosed(
+                        new ChunkPos(BlockPos.containing(column.minX - reach, 0, column.minZ - reach)),
+                        new ChunkPos(BlockPos.containing(column.maxX + reach, 0, column.maxZ + reach)))
+                .toList();
+        for (ChunkPos chunk : chunks) {
+            if (level.entityManager.areEntitiesLoaded(chunk.toLong())) continue;
+            CompoundTag saved = storage.simpleRegionStorage.read(chunk).join().orElse(null);
+            if (saved == null) continue;
+            for (Tag entry : saved.getList("Entities", Tag.TAG_COMPOUND)) {
+                if (!(entry instanceof CompoundTag entity)
+                        || !type.equals(entity.getString("id"))
+                        || !entity.hasUUID("UUID")) continue;
+                UUID id = entity.getUUID("UUID");
+                if (requester != null && id.equals(requester.getUUID())
+                        || RocketEntity.loaded(level.getServer(), id) != null) continue;
+                ListTag position = entity.getList("Pos", Tag.TAG_DOUBLE);
+                CompoundTag ship = entity.getCompound("ship");
+                double half = Math.max(ship.getInt("width"), ship.getInt("depth")) / 2d;
+                double x = position.getDouble(0), z = position.getDouble(2);
+                if (x + half > column.minX
+                        && x - half < column.maxX
+                        && z + half > column.minZ
+                        && z - half < column.maxZ) return true;
+            }
+        }
+        return false;
     }
 
     private static boolean saveEntities(ServerLevel level, ChunkPos chunk, Set<ServerLevel> written) {
