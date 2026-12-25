@@ -44,6 +44,23 @@ public final class LandingPadLogic {
                 pos.getX() + 2,
                 level.getMaxBuildHeight() + 2048,
                 pos.getZ() + 2);
+        return free(level, column, requester);
+    }
+
+    public static boolean roomFor(ServerLevel level, double x, double z, RocketEntity rocket) {
+        double halfWidth = Math.max(1, rocket.structure().width) / 2d;
+        double halfDepth = Math.max(1, rocket.structure().depth) / 2d;
+        var column = new AABB(
+                x - halfWidth,
+                level.getMinBuildHeight(),
+                z - halfDepth,
+                x + halfWidth,
+                level.getMaxBuildHeight() + 2048,
+                z + halfDepth);
+        return free(level, column, rocket);
+    }
+
+    private static boolean free(ServerLevel level, AABB column, RocketEntity requester) {
         return !RocketEntity.occupiesLandingColumn(level, column, requester)
                 && !TransferSaves.savedRocketIn(level, column, requester);
     }
