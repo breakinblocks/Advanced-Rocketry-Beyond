@@ -469,6 +469,8 @@ final class ModLanguage extends LanguageProvider {
         add("key.adv_rocketry.pitch_down", "Rocket Nose Down");
         add("key.adv_rocketry.roll_left", "Rocket Roll Left");
         add("key.adv_rocketry.roll_right", "Rocket Roll Right");
+        add("key.adv_rocketry.brake", "Rocket Brake");
+        add("key.adv_rocketry.approach_assist", "Rocket Approach Assist");
         add("key.adv_rocketry.hovercraft_up", "Ascend in Hovercraft");
         add("key.adv_rocketry.hovercraft_down", "Descend in Hovercraft");
     }
@@ -1313,6 +1315,11 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.off", "off");
         add("gui.adv_rocketry.rocket_hud.on", "on");
         add("gui.adv_rocketry.rocket_hud.orbit", "Orbit: %s");
+        add("gui.adv_rocketry.rocket_hud.assist", "%s brake | %s approach assist %s");
+        add("gui.adv_rocketry.rocket_hud.station", "Station %s");
+        add("gui.adv_rocketry.rocket_hud.target", "Target %s | distance %s");
+        add("gui.adv_rocketry.rocket_hud.target_closing", "Target %s | distance %s | %s s");
+        add("gui.adv_rocketry.rocket_hud.target_slowing", "Target %s | distance %s | %s s | slowing");
         add("gui.adv_rocketry.rocket_hud.pitch_strafe", "%s/%s nose up/down | %s/%s strafe left/right");
         add("gui.adv_rocketry.rocket_hud.roll", "%s/%s roll left/right");
         add("gui.adv_rocketry.rocket_hud.region", "%s | RCS %s");

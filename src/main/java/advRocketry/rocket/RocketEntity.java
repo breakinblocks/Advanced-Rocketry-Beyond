@@ -247,6 +247,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         orbitalInput = control.input();
         inputAge = 0;
         if (control.toggleRcs()) navigation.rcs = !navigation.rcs;
+        if (control.toggleAssist()) navigation.assist = !navigation.assist;
     }
 
     void clearControls() {

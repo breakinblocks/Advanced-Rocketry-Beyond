@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 
 /** Original experimental rocket navigation, with authoritative server integration. */
@@ -22,6 +23,11 @@ public final class SpaceNavigation {
     public float yaw;
     public boolean rcs = true;
     boolean orbital;
+    boolean assist = true;
+
+    @Nullable
+    OrbitalMotion.Target target;
+
     int reference = -1;
     long tick;
     Vec3 spin = Vec3.ZERO;
@@ -29,6 +35,15 @@ public final class SpaceNavigation {
 
     public boolean orbital() {
         return orbital;
+    }
+
+    public boolean assist() {
+        return assist;
+    }
+
+    @Nullable
+    public OrbitalMotion.Target target() {
+        return target;
     }
 
     public record Arrival(int planet, long station) {}
@@ -152,6 +167,16 @@ public final class SpaceNavigation {
             tag.putDouble("spin_pitch", spin.x);
             tag.putDouble("spin_yaw", spin.y);
             tag.putDouble("spin_roll", spin.z);
+            tag.putBoolean("assist", assist);
+            if (target != null) {
+                CompoundTag goal = new CompoundTag();
+                goal.putInt("planet", target.planet());
+                goal.putLong("station", target.station());
+                goal.putDouble("gap", target.gap());
+                goal.putDouble("closing", target.closing());
+                goal.putBoolean("slowing", target.slowing());
+                tag.put("target", goal);
+            }
         }
         return tag;
     }
@@ -171,6 +196,16 @@ public final class SpaceNavigation {
             result.attitude = OrbitalMotion.attitude(
                     tag.getDouble("qx"), tag.getDouble("qy"), tag.getDouble("qz"), tag.getDouble("qw"), result.yaw);
             result.spin = new Vec3(tag.getDouble("spin_pitch"), tag.getDouble("spin_yaw"), tag.getDouble("spin_roll"));
+            result.assist = !tag.contains("assist") || tag.getBoolean("assist");
+            if (tag.contains("target")) {
+                CompoundTag goal = tag.getCompound("target");
+                result.target = new OrbitalMotion.Target(
+                        goal.getInt("planet"),
+                        goal.getLong("station"),
+                        goal.getDouble("gap"),
+                        goal.getDouble("closing"),
+                        goal.getBoolean("slowing"));
+            }
         }
         return result;
     }

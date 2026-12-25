@@ -5,6 +5,8 @@ import advRocketry.orbit.Station;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.Star;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -266,6 +268,144 @@ public final class OrbitalMotionTests {
                     1e-9,
                     "A damaged attitude was not replaced by the heading");
         }
+        helper.succeed();
+    }
+
+    private static final OrbitalMotion.Input THRUST = new OrbitalMotion.Input(1, 0, 0, 0, 0, 0);
+    private static final OrbitalMotion.Input STOP = new OrbitalMotion.Input(0, 0, 0, 0, 0, 0, true);
+
+    @GameTest(template = "empty")
+    public static void brakeStopsTheShipBesideItsBody(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        for (boolean piloted : new boolean[] {true, false}) {
+            SpaceNavigation ship = still(galaxy);
+            ship.velocity = new Vec3(30, 80, -20);
+            double speed = ship.velocity.length();
+            int ticks = 0;
+            while (!ship.velocity.equals(Vec3.ZERO) && ticks < 100) {
+                OrbitalMotion.tick(ship, galaxy, ship.tick + 1, piloted ? STOP : OrbitalMotion.Input.NONE, piloted);
+                ticks++;
+                helper.assertTrue(
+                        ship.velocity.length() >= speed - 2.000001 || ship.velocity.equals(Vec3.ZERO),
+                        "The brake is stronger than the engine");
+                speed = ship.velocity.length();
+            }
+            helper.assertTrue(ticks == 44, "Stopping took " + ticks + " ticks");
+            Vec3 offset = ship.position.subtract(moon(galaxy, ship.tick));
+            for (int tick = 0; tick < 200; tick++) OrbitalMotion.tick(ship, galaxy, ship.tick + 1, STOP, piloted);
+            near(helper, ship.position.subtract(moon(galaxy, ship.tick)), offset, 1e-3, "The ship drifted away");
+        }
+        SpaceNavigation coasting = still(galaxy);
+        coasting.rcs = false;
+        coasting.velocity = new Vec3(0, 20, 0);
+        OrbitalMotion.tick(coasting, galaxy, 1, STOP, true);
+        near(helper, coasting.velocity, new Vec3(0, 20, 0), 1e-9, "The brake worked with RCS off");
+        Planet planet = galaxy.planets.get(PLANET);
+        SpaceNavigation solar = still(galaxy);
+        solar.focus = solar.reference = -1;
+        double edge = OrbitalMotion.edge(planet, galaxy) / OrbitalMotion.SOLAR_SCALE;
+        solar.position = OrbitalMotion.solar(planet, galaxy, 0).add(0, edge * 1.5, 0);
+        solar.velocity = new Vec3(5, 0, 5);
+        for (int tick = 0; tick < 20; tick++) OrbitalMotion.tick(solar, galaxy, solar.tick + 1, STOP, true);
+        near(
+                helper,
+                solar.velocity,
+                OrbitalMotion.solarVelocity(planet, galaxy, solar.tick),
+                1e-9,
+                "The brake did not match the planet's speed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void approachAssistSlowsBeforeArrival(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        double radius = SpaceNavigation.radius(galaxy.planets.get(MOON), false);
+        double[] times = new double[2], speeds = new double[2];
+        for (int run = 0; run < 2; run++) {
+            SpaceNavigation ship = still(galaxy);
+            ship.assist = run == 0;
+            ship.position = moon(galaxy, 0).add(0, 0, -radius * 5);
+            ship.velocity = new Vec3(0, 0, 100);
+            SpaceNavigation.Arrival arrival = null;
+            int ticks = 0;
+            while (arrival == null && ticks++ < 1000) {
+                double before = ship.velocity.length();
+                arrival = OrbitalMotion.tick(ship, galaxy, ship.tick + 1, THRUST, true);
+                helper.assertTrue(
+                        ship.target != null
+                                && ship.target.planet() == MOON
+                                && ship.target.station() == 0
+                                && ship.target.closing() > 0,
+                        "The moon ahead is not the target");
+                helper.assertTrue(before - ship.velocity.length() < 4.01, "The assist stopped the ship too hard");
+            }
+            helper.assertTrue(arrival != null && arrival.planet() == MOON, "The approach did not arrive");
+            times[run] = ticks;
+            speeds[run] = ship.velocity.length();
+        }
+        helper.assertTrue(
+                speeds[0] < 15 && speeds[1] > 99 && times[0] > times[1] * 2,
+                "Unexpected approach: " + times[0] + " ticks at " + speeds[0] + ", without assist " + times[1] + " at "
+                        + speeds[1]);
+        SpaceNavigation leaving = still(galaxy);
+        leaving.velocity = new Vec3(0, 90, 0);
+        OrbitalMotion.tick(leaving, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        near(helper, leaving.velocity, new Vec3(0, 90 * .98, 0), 1e-9, "The assist slowed a ship flying away");
+        SpaceNavigation passing = still(galaxy);
+        passing.velocity = new Vec3(90, 0, 0);
+        OrbitalMotion.tick(passing, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        near(helper, passing.velocity, new Vec3(90 * .98, 0, 0), 1e-9, "The assist slowed a ship flying past");
+        leaving.assist = false;
+        SpaceNavigation loaded = SpaceNavigation.load(leaving.save());
+        helper.assertTrue(!loaded.assist && loaded.save().equals(leaving.save()), "A restart lost the assist setting");
+        CompoundTag older = leaving.save();
+        older.remove("assist");
+        helper.assertTrue(SpaceNavigation.load(older).assist, "A flight from before the assist has it turned off");
+        helper.succeed();
+    }
+
+    private static OrbitalMotion.Input pilot(SpaceNavigation seen, Vec3 station) {
+        Vec3 offset = station.subtract(seen.position);
+        Vec3 aim = OrbitalMotion.rotate(new Quaterniond(seen.attitude).conjugate(), offset.normalize());
+        int yaw = aim.x > .05 ? -1 : aim.x < -.05 ? 1 : 0;
+        int pitch = aim.y > .05 ? 1 : aim.y < -.05 ? -1 : 0;
+        Vec3 sideways = seen.velocity.subtract(offset.normalize().scale(seen.velocity.dot(offset.normalize())));
+        if (sideways.length() > 6) return new OrbitalMotion.Input(0, 0, 0, pitch, yaw, 0, true);
+        return new OrbitalMotion.Input(aim.z > .95 ? 1 : 0, 0, 0, pitch, yaw, 0);
+    }
+
+    @GameTest(template = "empty")
+    public static void stationApproachWorksWithDelay(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        Station station = new Station();
+        station.deployed = true;
+        station.orbitPlanet = MOON;
+        galaxy.stations.put(91L, station);
+        for (int delay : new int[] {0, 1, 3, 5})
+            for (double heading : new double[] {0, 1.2, 3.1}) {
+                SpaceNavigation ship = still(galaxy);
+                ship.attitude = new Quaterniond().rotateYXZ(heading, .4, 0);
+                Deque<CompoundTag> views = new ArrayDeque<>();
+                Deque<OrbitalMotion.Input> keys = new ArrayDeque<>();
+                SpaceNavigation.Arrival arrival = null;
+                int ticks = 0;
+                while (arrival == null && ticks++ < 1200) {
+                    views.add(ship.save());
+                    CompoundTag view = views.size() > delay ? views.remove() : views.peek();
+                    SpaceNavigation seen = SpaceNavigation.load(view);
+                    keys.add(pilot(
+                            seen,
+                            SpaceNavigation.stationPosition(galaxy.planets.get(MOON), moon(galaxy, seen.tick), 0, 1)));
+                    OrbitalMotion.Input input = keys.size() > delay ? keys.remove() : OrbitalMotion.Input.NONE;
+                    arrival = OrbitalMotion.tick(ship, galaxy, ship.tick + 1, input, true);
+                }
+                String run = " with a delay of " + delay * 50 + " ms each way, heading " + heading;
+                helper.assertTrue(
+                        arrival != null && arrival.station() == 91,
+                        "The ship did not reach the station" + run + ": " + arrival + " after " + ticks);
+                helper.assertTrue(
+                        ship.velocity.length() < 20, "The ship docked at speed " + ship.velocity.length() + run);
+            }
         helper.succeed();
     }
 }

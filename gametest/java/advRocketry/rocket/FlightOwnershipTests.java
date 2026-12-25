@@ -660,7 +660,7 @@ public final class FlightOwnershipTests {
 
     private static OrbitalFlightControl control(RocketEntity rocket, int sequence, int pitch, boolean toggle) {
         return new OrbitalFlightControl(
-                rocket.getId(), sequence, new OrbitalMotion.Input(0, 0, 0, pitch, 0, 0), toggle);
+                rocket.getId(), sequence, new OrbitalMotion.Input(0, 0, 0, pitch, 0, 0), toggle, false);
     }
 
     @GameTest(template = "empty", batch = "flightControls")
@@ -677,7 +677,8 @@ public final class FlightOwnershipTests {
             rocket.orbitalControls(pilot, control(flight.rocket(), 5, 2, false));
             rocket.orbitalControls(
                     pilot,
-                    new OrbitalFlightControl(rocket.getId() + 1, 5, new OrbitalMotion.Input(0, 0, 0, 1, 0, 0), false));
+                    new OrbitalFlightControl(
+                            rocket.getId() + 1, 5, new OrbitalMotion.Input(0, 0, 0, 1, 0, 0), false, false));
             rocket.spaceControls(pilot, 1, 1, 1, true);
             helper.assertTrue(
                     rocket.orbitalInput.equals(OrbitalMotion.Input.NONE) && rocket.navigation.rcs,
