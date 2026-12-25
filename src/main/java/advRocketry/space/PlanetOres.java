@@ -297,13 +297,15 @@ public final class PlanetOres {
             if (min >= max || !BuiltInRegistries.BLOCK.containsKey(entry.block)) continue;
             var state = BuiltInRegistries.BLOCK.getValue(entry.block).defaultBlockState();
             var deepslate = variant(entry.deepslateBlock, state);
-            var filler = variant(entry.fillerBlock, state);
+            var inStone = OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), state);
+            var inDeepslate =
+                    OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), deepslate);
+            var inFiller = OreConfiguration.target(
+                    new BlockMatchTest(planet.fillerState().getBlock()), variant(entry.fillerBlock, state));
             var config = new OreConfiguration(
-                    List.of(
-                            OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), state),
-                            OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), deepslate),
-                            OreConfiguration.target(
-                                    new BlockMatchTest(planet.fillerState().getBlock()), filler)),
+                    entry.fillerBlock.isPresent()
+                            ? List.of(inFiller, inStone, inDeepslate)
+                            : List.of(inStone, inDeepslate, inFiller),
                     Math.min(entry.size, MAX_CLUMP));
             for (int attempt = 0; attempt < entry.count; attempt++) {
                 BlockPos pos = new BlockPos(

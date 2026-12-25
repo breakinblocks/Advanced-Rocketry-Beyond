@@ -195,8 +195,17 @@ public final class PlanetGenerationTests {
 
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void oreFillerVariantReplacesTheFillerBlock(GameTestHelper helper) {
-        Planet planet = new Planet(9987, "Ore variants");
-        planet.filler = Identifier.withDefaultNamespace("sandstone");
+        checkFillerVariant(helper, 9987, "sandstone", false);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void oreFillerVariantReplacesAStoneFillerBlock(GameTestHelper helper) {
+        checkFillerVariant(helper, 9988, "andesite", true);
+    }
+
+    private static void checkFillerVariant(GameTestHelper helper, int id, String filler, boolean otherStone) {
+        Planet planet = new Planet(id, "Ore variants");
+        planet.filler = Identifier.withDefaultNamespace(filler);
         planet.ores.add(new PlanetOres.Entry(
                 Identifier.withDefaultNamespace("diamond_ore"),
                 10,
@@ -216,7 +225,7 @@ public final class PlanetGenerationTests {
                     if (state.is(Blocks.DIAMOND_ORE)) diamonds++;
                 }
         helper.assertTrue(
-                emeralds > 0 && diamonds == 0,
+                emeralds > 0 && (otherStone ? diamonds * 10 < emeralds : diamonds == 0),
                 "The filler variant did not replace the ore in the planet's filler: " + emeralds + " emerald, "
                         + diamonds + " diamond");
         helper.succeed();

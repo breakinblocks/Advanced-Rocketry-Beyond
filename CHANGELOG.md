@@ -25,6 +25,11 @@ The following code additions were contributed by JaisDK, thanks!
 - Planets with their own ores also remove ores that are tagged `c:ores` but have no `_ore` in their name.
 - Rocket passengers no longer suffocate while flying through the roof of a dimension.
 - Rockets land under the roof of a dimension with a ceiling instead of on top of it.
+- Planet definitions can choose their cave biomes, river biomes and surface blocks with `cave_biomes`, `river_biome`, `frozen_river_biome` and `surface_rules`. See `DATAPACKS.md`.
+- Planet definitions can leave out world generation features and mobs with `excluded_features` and `excluded_spawns`. Other dimensions keep them.
+- Planet ore entries can use a different block in deepslate or in the planet's filler block, with `deepslate_block` and `filler_block`.
+- Biomes from another mod's dimension keep that dimension's surface blocks on planets. Before, they used Overworld, Nether or End surfaces.
+- Fixed monsters listed in a planet's `spawns` never spawning.
 
 ## 1.3.2
 
