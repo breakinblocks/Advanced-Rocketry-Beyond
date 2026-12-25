@@ -363,6 +363,7 @@ public final class FlightOwnershipTests {
                     .findFirst()
                     .orElseThrow();
             ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+            helper.assertTrue(flight.rocket().navigation.orbital, "A protected flight did not get orbital motion");
             for (boolean fails : new boolean[] {true, false}) {
                 if (fails)
                     FlightOwnership.observer = step -> {

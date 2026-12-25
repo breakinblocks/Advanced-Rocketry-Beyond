@@ -21,11 +21,17 @@ final class LegacyFlight {
         if (rocket.flight() == 3 && rocket.navigation != null) {
             if (++rocket.inputAge > 10 || !(rocket.getFirstPassenger() instanceof Player))
                 rocket.forwardInput = rocket.turnInput = rocket.verticalInput = 0;
-            rocket.navigation.move(rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
-            rocket.setYRot(rocket.navigation.yaw);
             GalaxyData galaxy = GalaxyData.get(level.getServer());
-            SpaceNavigation.Arrival arrival = rocket.navigation.navigate(
-                    galaxy, level.getServer().overworld().getGameTime());
+            long now = level.getServer().overworld().getGameTime();
+            SpaceNavigation.Arrival arrival;
+            if (rocket.navigation.orbital)
+                arrival = OrbitalMotion.tick(
+                        rocket.navigation, galaxy, now, rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
+            else {
+                rocket.navigation.move(rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
+                arrival = rocket.navigation.navigate(galaxy, now);
+            }
+            rocket.setYRot(rocket.navigation.yaw);
             rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
             if (arrival != null) {
                 rocket.structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;

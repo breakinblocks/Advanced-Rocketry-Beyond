@@ -20,6 +20,9 @@ public final class SpaceNavigation {
     public Vec3 velocity = Vec3.ZERO;
     public float yaw;
     public boolean rcs = true;
+    boolean orbital;
+    int reference = -1;
+    long tick;
 
     public record Arrival(int planet, long station) {}
 
@@ -131,6 +134,11 @@ public final class SpaceNavigation {
         tag.putDouble("vz", velocity.z);
         tag.putFloat("yaw", yaw);
         tag.putBoolean("rcs", rcs);
+        if (orbital) {
+            tag.putBoolean("orbital", true);
+            tag.putInt("reference", reference);
+            tag.putLong("tick", tick);
+        }
         return tag;
     }
 
@@ -142,6 +150,11 @@ public final class SpaceNavigation {
         result.velocity = new Vec3(tag.getDouble("vx"), tag.getDouble("vy"), tag.getDouble("vz"));
         result.yaw = tag.getFloat("yaw");
         result.rcs = tag.getBoolean("rcs");
+        result.orbital = tag.getBoolean("orbital");
+        if (result.orbital) {
+            result.reference = tag.getInt("reference");
+            result.tick = tag.getLong("tick");
+        }
         return result;
     }
 }

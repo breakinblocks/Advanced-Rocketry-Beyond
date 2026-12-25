@@ -63,7 +63,10 @@ final class RocketTransfer {
         CompoundTag deployment = move == null ? null : FlightOwnership.deployment(rocket, level);
         int deployed = SatelliteLogic.deployCargo(level, rocket.structure, rocket.blockPosition())
                 + StationLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
-        rocket.navigation = SpaceNavigation.launch(origin, galaxy);
+        rocket.navigation = move == null
+                ? SpaceNavigation.launch(origin, galaxy)
+                : OrbitalMotion.launch(
+                        origin, galaxy, level.getServer().overworld().getGameTime());
         rocket.freeLaunch = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
         rocket.sync(RocketEntity.FLIGHT, 3);
