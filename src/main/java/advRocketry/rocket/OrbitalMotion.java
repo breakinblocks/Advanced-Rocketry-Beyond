@@ -34,12 +34,19 @@ public final class OrbitalMotion {
     static final double MIN_APPROACH = 8;
     private static final double AIM_RADII = 1.5;
     private static final double MATCH_SHARE = 3;
+    private static final double SURFACE_PULL = .2;
+    private static final double MAX_ORBIT_SPEED = 60;
+    private static final int MAX_STEPS = 16;
 
     public record Input(int thrust, int strafe, int vertical, int pitch, int yaw, int roll, boolean brake) {
         public static final Input NONE = new Input(0, 0, 0, 0, 0, 0);
 
         public Input(int thrust, int strafe, int vertical, int pitch, int yaw, int roll) {
             this(thrust, strafe, vertical, pitch, yaw, roll, false);
+        }
+
+        boolean moves() {
+            return thrust != 0 || strafe != 0 || vertical != 0 || brake;
         }
 
         boolean valid() {
@@ -52,6 +59,8 @@ public final class OrbitalMotion {
     }
 
     public record Target(int planet, long station, double gap, double closing, boolean slowing) {}
+
+    public record Orbit(int planet, double low, double high) {}
 
     private record Goal(int planet, long station, Vec3 position, double range) {}
 
@@ -76,6 +85,8 @@ public final class OrbitalMotion {
         if (ship.focus != -1 && !galaxy.planets.containsKey(ship.focus)) {
             ship.velocity = ship.spin = Vec3.ZERO;
             ship.target = null;
+            ship.orbit = null;
+            ship.circling = false;
             ship.tick = ticks;
             return null;
         }
@@ -84,6 +95,7 @@ public final class OrbitalMotion {
         Vec3 start = ship.position;
         steer(ship, galaxy, ticks, input, piloted);
         if (ship.focus == -1) {
+            ship.orbit = null;
             enterPlanet(ship, galaxy, ticks);
             return null;
         }
@@ -92,17 +104,21 @@ public final class OrbitalMotion {
         if (arrival != null) return arrival;
         if (ship.position.length() > edge(center, galaxy)) leavePlanet(ship, center, galaxy, ticks);
         else chooseReference(ship, center, galaxy, ticks);
+        ship.orbit = ship.rcs ? null : orbit(ship, galaxy, ticks);
         return null;
     }
 
     private static void steer(SpaceNavigation ship, GalaxyData galaxy, long ticks, Input input, boolean piloted) {
         Vec3 before = ship.velocity;
-        if (ship.rcs || !piloted) {
+        if (!piloted) ship.rcs = true;
+        if (!piloted || !ship.rcs || ship.focus == -1 || input.moves()) ship.circling = false;
+        if (ship.rcs) {
             ship.spin = new Vec3(
                     spin(ship.spin.x, input.pitch), spin(ship.spin.y, input.yaw), spin(ship.spin.z, input.roll));
             Vec3 thrust =
                     new Vec3(-input.strafe * SIDE_THRUST, input.vertical * SIDE_THRUST, input.thrust * MAIN_THRUST);
             if (input.brake || !piloted) brake(ship, galaxy, ticks);
+            else if (ship.circling) circle(ship, galaxy, ticks);
             else
                 ship.velocity = thrust.equals(Vec3.ZERO)
                         ? ship.velocity.scale(DAMPING)
@@ -120,7 +136,79 @@ public final class OrbitalMotion {
         if (ship.velocity.length() > MAX_SPEED)
             ship.velocity = ship.velocity.normalize().scale(MAX_SPEED);
         approach(ship, before, galaxy, ticks, piloted);
-        ship.position = ship.position.add(ship.velocity);
+        if (ship.rcs || ship.focus == -1) ship.position = ship.position.add(ship.velocity);
+        else coast(ship, galaxy, ticks);
+    }
+
+    private static double strength(Planet body) {
+        double radius = SpaceNavigation.radius(body, false);
+        double pull = Math.min(SURFACE_PULL * Math.max(0, body.gravity), MAX_ORBIT_SPEED * MAX_ORBIT_SPEED / radius);
+        return pull * radius * radius;
+    }
+
+    private static Vec3 pull(Vec3 offset, double strength, double least) {
+        double distance = offset.length();
+        if (distance < 1e-6) return Vec3.ZERO;
+        return offset.scale(-strength / (distance * Math.pow(Math.max(distance, least), 2)));
+    }
+
+    private static void coast(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        Planet body = galaxy.planets.get(ship.reference);
+        Vec3 origin = local(body, galaxy.planets.get(ship.focus), galaxy, ticks);
+        double strength = strength(body), least = SpaceNavigation.radius(body, false) * SURFACE_SHARE;
+        Vec3 offset = ship.position.subtract(origin), velocity = ship.velocity;
+        int steps = Math.clamp(
+                (long) Math.ceil(velocity.length() * MAX_STEPS / Math.max(offset.length(), least)), 1, MAX_STEPS);
+        double step = 1d / steps;
+        for (int count = 0; count < steps; count++) {
+            velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
+            offset = offset.add(velocity.scale(step));
+            velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
+        }
+        ship.position = origin.add(offset);
+        ship.velocity = velocity.length() > MAX_SPEED ? velocity.normalize().scale(MAX_SPEED) : velocity;
+    }
+
+    private static void circle(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        Planet body = galaxy.planets.get(ship.reference);
+        Vec3 offset = ship.position.subtract(local(body, galaxy.planets.get(ship.focus), galaxy, ticks));
+        double strength = strength(body);
+        if (strength <= 0 || offset.length() < 1) {
+            ship.circling = false;
+            return;
+        }
+        Vec3 up = offset.normalize();
+        Vec3 course = level(ship.velocity, up);
+        if (course.length() < 1) course = level(rotate(ship.attitude, new Vec3(0, 0, 1)), up);
+        if (course.length() < .1) course = level(rotate(ship.attitude, new Vec3(0, 1, 0)), up);
+        Vec3 wanted = course.normalize().scale(Math.sqrt(strength / offset.length()));
+        Vec3 change = wanted.subtract(ship.velocity);
+        if (change.length() > BRAKE) {
+            ship.velocity = ship.velocity.add(change.normalize().scale(BRAKE));
+            return;
+        }
+        ship.velocity = wanted;
+        ship.circling = ship.rcs = false;
+    }
+
+    private static Vec3 level(Vec3 value, Vec3 up) {
+        return value.subtract(up.scale(value.dot(up)));
+    }
+
+    @Nullable
+    private static Orbit orbit(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        if (ship.focus == -1) return null;
+        Planet body = galaxy.planets.get(ship.reference);
+        double strength = strength(body);
+        if (strength <= 0) return null;
+        Vec3 offset = ship.position.subtract(local(body, galaxy.planets.get(ship.focus), galaxy, ticks));
+        double energy = ship.velocity.lengthSqr() / 2 - strength / offset.length();
+        double sweep = offset.cross(ship.velocity).lengthSqr();
+        double stretch = Math.sqrt(Math.max(0, 1 + 2 * energy * sweep / (strength * strength)));
+        double ground = SpaceNavigation.radius(body, false) * SURFACE_SHARE;
+        double low = sweep / (strength * (1 + stretch));
+        double high = -strength * (1 + stretch) / (2 * energy);
+        return new Orbit(body.id, Math.max(0, low - ground), energy < 0 ? high - ground : -1);
     }
 
     private static void brake(SpaceNavigation ship, GalaxyData galaxy, long ticks) {

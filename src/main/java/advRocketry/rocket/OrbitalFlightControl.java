@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public record OrbitalFlightControl(
-        int ship, int sequence, OrbitalMotion.Input input, boolean toggleRcs, boolean toggleAssist)
+        int ship, int sequence, OrbitalMotion.Input input, boolean toggleRcs, boolean toggleAssist, boolean toggleOrbit)
         implements CustomPacketPayload {
     static final int MAX_PER_TICK = 20;
     public static final Type<OrbitalFlightControl> TYPE =
@@ -26,6 +26,7 @@ public record OrbitalFlightControl(
                 buffer.writeBoolean(value.input.brake());
                 buffer.writeBoolean(value.toggleRcs);
                 buffer.writeBoolean(value.toggleAssist);
+                buffer.writeBoolean(value.toggleOrbit);
             },
             buffer -> new OrbitalFlightControl(
                     buffer.readVarInt(),
@@ -39,6 +40,7 @@ public record OrbitalFlightControl(
                             buffer.readByte(),
                             buffer.readBoolean()),
                     buffer.readBoolean(),
+                    buffer.readBoolean(),
                     buffer.readBoolean()));
 
     @Override
@@ -47,7 +49,7 @@ public record OrbitalFlightControl(
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        event.registrar("2").playToServer(TYPE, CODEC, (payload, context) -> {
+        event.registrar("3").playToServer(TYPE, CODEC, (payload, context) -> {
             if (context.player().getVehicle() instanceof RocketEntity rocket)
                 rocket.orbitalControls(context.player(), payload);
         });

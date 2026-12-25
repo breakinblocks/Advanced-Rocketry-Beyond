@@ -24,9 +24,13 @@ public final class SpaceNavigation {
     public boolean rcs = true;
     boolean orbital;
     boolean assist = true;
+    boolean circling;
 
     @Nullable
     OrbitalMotion.Target target;
+
+    @Nullable
+    OrbitalMotion.Orbit orbit;
 
     int reference = -1;
     long tick;
@@ -39,6 +43,15 @@ public final class SpaceNavigation {
 
     public boolean assist() {
         return assist;
+    }
+
+    public boolean circling() {
+        return circling;
+    }
+
+    @Nullable
+    public OrbitalMotion.Orbit orbit() {
+        return orbit;
     }
 
     @Nullable
@@ -168,6 +181,14 @@ public final class SpaceNavigation {
             tag.putDouble("spin_yaw", spin.y);
             tag.putDouble("spin_roll", spin.z);
             tag.putBoolean("assist", assist);
+            tag.putBoolean("circling", circling);
+            if (orbit != null) {
+                CompoundTag path = new CompoundTag();
+                path.putInt("planet", orbit.planet());
+                path.putDouble("low", orbit.low());
+                path.putDouble("high", orbit.high());
+                tag.put("orbit", path);
+            }
             if (target != null) {
                 CompoundTag goal = new CompoundTag();
                 goal.putInt("planet", target.planet());
@@ -197,6 +218,12 @@ public final class SpaceNavigation {
                     tag.getDouble("qx"), tag.getDouble("qy"), tag.getDouble("qz"), tag.getDouble("qw"), result.yaw);
             result.spin = new Vec3(tag.getDouble("spin_pitch"), tag.getDouble("spin_yaw"), tag.getDouble("spin_roll"));
             result.assist = !tag.contains("assist") || tag.getBoolean("assist");
+            result.circling = tag.getBoolean("circling");
+            if (tag.contains("orbit")) {
+                CompoundTag path = tag.getCompound("orbit");
+                result.orbit =
+                        new OrbitalMotion.Orbit(path.getInt("planet"), path.getDouble("low"), path.getDouble("high"));
+            }
             if (tag.contains("target")) {
                 CompoundTag goal = tag.getCompound("target");
                 result.target = new OrbitalMotion.Target(

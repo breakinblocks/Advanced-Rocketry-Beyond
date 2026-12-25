@@ -471,6 +471,7 @@ final class ModLanguage extends LanguageProvider {
         add("key.adv_rocketry.roll_right", "Rocket Roll Right");
         add("key.adv_rocketry.brake", "Rocket Brake");
         add("key.adv_rocketry.approach_assist", "Rocket Approach Assist");
+        add("key.adv_rocketry.enter_orbit", "Rocket Enter Orbit");
         add("key.adv_rocketry.hovercraft_up", "Ascend in Hovercraft");
         add("key.adv_rocketry.hovercraft_down", "Descend in Hovercraft");
     }
@@ -1321,7 +1322,11 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.target_closing", "Target %s | distance %s | %s s");
         add("gui.adv_rocketry.rocket_hud.target_slowing", "Target %s | distance %s | %s s | slowing");
         add("gui.adv_rocketry.rocket_hud.pitch_strafe", "%s/%s nose up/down | %s/%s strafe left/right");
-        add("gui.adv_rocketry.rocket_hud.roll", "%s/%s roll left/right");
+        add("gui.adv_rocketry.rocket_hud.roll", "%s/%s roll left/right | %s enter orbit");
+        add("gui.adv_rocketry.rocket_hud.entering_orbit", "Entering orbit");
+        add("gui.adv_rocketry.rocket_hud.orbit_falling", "Path falls to %s");
+        add("gui.adv_rocketry.rocket_hud.orbit_leaving", "Path leaves %s | lowest point %s");
+        add("gui.adv_rocketry.rocket_hud.orbit_range", "Orbit of %s | height %s to %s");
         add("gui.adv_rocketry.rocket_hud.region", "%s | RCS %s");
         add("gui.adv_rocketry.rocket_hud.solar_navigation", "Solar navigation");
         add("gui.adv_rocketry.rocket_hud.speed", "Speed %s | Position %s, %s, %s");

@@ -88,7 +88,7 @@ public final class OrbitalMotionTests {
         Vec3 before = ship.velocity.add(OrbitalMotion.velocity(MOON, planet, galaxy, 1));
         OrbitalMotion.tick(ship, galaxy, 1, OrbitalMotion.Input.NONE, true);
         helper.assertTrue(ship.reference == PLANET, "The ship still follows a moon it left");
-        near(helper, ship.velocity, before, 1e-9, "Leaving the moon changed the ship's speed");
+        near(helper, ship.velocity, before, 2e-3, "Leaving the moon changed the ship's speed");
 
         double edge = OrbitalMotion.edge(planet, galaxy);
         for (Vec3 direction :
@@ -102,8 +102,8 @@ public final class OrbitalMotionTests {
                     direction.scale(40 / OrbitalMotion.SOLAR_SCALE).add(OrbitalMotion.solarVelocity(planet, galaxy, 2));
             OrbitalMotion.tick(ship, galaxy, 2, OrbitalMotion.Input.NONE, true);
             helper.assertTrue(ship.focus == -1, "The ship did not leave the planet");
-            near(helper, ship.position, position, 1e-6, "Leaving the planet moved the ship");
-            near(helper, ship.velocity, velocity, 1e-9, "Leaving the planet changed the ship's speed");
+            near(helper, ship.position, position, 1e-3, "Leaving the planet moved the ship");
+            near(helper, ship.velocity, velocity, 1e-3, "Leaving the planet changed the ship's speed");
             ship.velocity = Vec3.ZERO;
             OrbitalMotion.tick(ship, galaxy, 3, OrbitalMotion.Input.NONE, true);
             helper.assertTrue(ship.focus == -1, "The ship bounced back at the edge");
@@ -224,7 +224,7 @@ public final class OrbitalMotionTests {
         ship.spin = Vec3.ZERO;
         ship.velocity = up;
         OrbitalMotion.tick(ship, galaxy, ++ship.tick, new OrbitalMotion.Input(1, 1, 1, 1, 1, 1), true);
-        near(helper, ship.velocity, up, 1e-9, "Controls worked with RCS off");
+        near(helper, ship.velocity, up, .3, "Controls worked with RCS off");
         helper.succeed();
     }
 
@@ -299,7 +299,7 @@ public final class OrbitalMotionTests {
         coasting.rcs = false;
         coasting.velocity = new Vec3(0, 20, 0);
         OrbitalMotion.tick(coasting, galaxy, 1, STOP, true);
-        near(helper, coasting.velocity, new Vec3(0, 20, 0), 1e-9, "The brake worked with RCS off");
+        near(helper, coasting.velocity, new Vec3(0, 20, 0), .05, "The brake worked with RCS off");
         Planet planet = galaxy.planets.get(PLANET);
         SpaceNavigation solar = still(galaxy);
         solar.focus = solar.reference = -1;
@@ -406,6 +406,125 @@ public final class OrbitalMotionTests {
                 helper.assertTrue(
                         ship.velocity.length() < 20, "The ship docked at speed " + ship.velocity.length() + run);
             }
+        helper.succeed();
+    }
+
+    private static double height(SpaceNavigation ship, GalaxyData galaxy) {
+        return ship.position.distanceTo(moon(galaxy, ship.tick));
+    }
+
+    private static double ground(GalaxyData galaxy) {
+        return SpaceNavigation.radius(galaxy.planets.get(MOON), false) * Math.sqrt(.5);
+    }
+
+    @GameTest(template = "empty")
+    public static void gravityPullsCoastingShips(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        SpaceNavigation resting = still(galaxy);
+        for (int tick = 0; tick < 400; tick++)
+            OrbitalMotion.tick(resting, galaxy, resting.tick + 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(
+                Math.abs(height(resting, galaxy) - 1200) < 1e-3 && resting.orbit == null,
+                "A ship with RCS on did not hold its height");
+        SpaceNavigation falling = still(galaxy);
+        falling.rcs = false;
+        SpaceNavigation.Arrival arrival = null;
+        double speed = 0;
+        for (int tick = 0; tick < 4000 && arrival == null; tick++) {
+            arrival = OrbitalMotion.tick(falling, galaxy, falling.tick + 1, OrbitalMotion.Input.NONE, true);
+            if (arrival != null) break;
+            helper.assertTrue(falling.velocity.length() > speed, "A falling ship did not speed up");
+            helper.assertTrue(falling.orbit.low() == 0, "The fall is not shown");
+            speed = falling.velocity.length();
+        }
+        helper.assertTrue(arrival != null && arrival.planet() == MOON, "The ship did not fall to the moon");
+        for (double sideways : new double[] {1.6, 2.6}) {
+            SpaceNavigation ship = still(galaxy);
+            ship.rcs = false;
+            ship.velocity = new Vec3(0, 0, sideways);
+            OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true);
+            OrbitalMotion.Orbit expected = ship.orbit;
+            double low = Double.MAX_VALUE, high = 0;
+            for (int tick = 0; tick < 12000; tick++) {
+                helper.assertTrue(
+                        OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true) == null
+                                && ship.reference == MOON,
+                        "The orbit was lost after " + tick + " ticks");
+                low = Math.min(low, height(ship, galaxy) - ground(galaxy));
+                high = Math.max(high, height(ship, galaxy) - ground(galaxy));
+            }
+            helper.assertTrue(
+                    Math.abs(low - expected.low()) < 5 && Math.abs(high - expected.high()) < 5,
+                    "The orbit ran from " + low + " to " + high + " instead of " + expected);
+            helper.assertTrue(
+                    SpaceNavigation.load(ship.save()).save().equals(ship.save()), "A restart changed the orbit");
+        }
+        SpaceNavigation leaving = still(galaxy);
+        leaving.rcs = false;
+        leaving.velocity = new Vec3(0, 6, 0);
+        OrbitalMotion.tick(leaving, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(leaving.orbit.high() < 0, "A ship at escape speed is shown in orbit");
+        for (int tick = 0; tick < 1000; tick++)
+            OrbitalMotion.tick(leaving, galaxy, leaving.tick + 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(leaving.reference == PLANET, "A ship at escape speed stayed at the moon");
+        galaxy.planets.get(PLANET).gravity = 4;
+        SpaceNavigation heavy = still(galaxy);
+        heavy.reference = PLANET;
+        heavy.position = new Vec3(0, SpaceNavigation.radius(galaxy.planets.get(PLANET), false) * 1.1, 0);
+        heavy.circling = true;
+        for (int tick = 0; tick < 100; tick++)
+            OrbitalMotion.tick(heavy, galaxy, heavy.tick + 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(
+                !heavy.rcs && heavy.velocity.length() > 40 && heavy.velocity.length() <= 60,
+                "The orbit of a heavy planet has speed " + heavy.velocity.length());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void orbitKeyEntersARoundOrbit(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        for (Vec3 speed : new Vec3[] {Vec3.ZERO, new Vec3(0, -20, 0), new Vec3(60, 0, 50), new Vec3(0, 0, -3)}) {
+            SpaceNavigation ship = still(galaxy);
+            ship.velocity = speed;
+            ship.circling = true;
+            int ticks = 0;
+            while (ship.circling && ticks++ < 100)
+                OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true);
+            helper.assertTrue(
+                    ticks < 45 && !ship.rcs && !ship.circling,
+                    "Entering orbit took " + ticks + " ticks from speed " + speed);
+            double height = height(ship, galaxy);
+            for (int tick = 0; tick < 6000; tick++) {
+                helper.assertTrue(
+                        OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true) == null,
+                        "The orbit ended");
+                helper.assertTrue(
+                        Math.abs(height(ship, galaxy) - height) < height * .01,
+                        "The orbit changed from " + height + " to " + height(ship, galaxy));
+            }
+            Vec3 offset = ship.position.subtract(moon(galaxy, ship.tick));
+            helper.assertTrue(offset.length() > 0 && ship.orbit.high() - ship.orbit.low() < height * .02, "Not round");
+            OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, false);
+            for (int tick = 0; tick < 200; tick++)
+                OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, tick > 100);
+            helper.assertTrue(
+                    ship.rcs && ship.velocity.equals(Vec3.ZERO),
+                    "A pilot returning to the ship found it at speed " + ship.velocity);
+        }
+        SpaceNavigation steering = still(galaxy);
+        steering.circling = true;
+        OrbitalMotion.tick(steering, galaxy, 1, THRUST, true);
+        helper.assertTrue(!steering.circling && steering.rcs, "Thrust did not cancel entering orbit");
+        SpaceNavigation solar = still(galaxy);
+        solar.focus = solar.reference = -1;
+        solar.position = new Vec3(0, 90000, 0);
+        solar.velocity = new Vec3(0, 7, 0);
+        solar.circling = true;
+        solar.rcs = false;
+        OrbitalMotion.tick(solar, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(
+                !solar.circling && solar.velocity.equals(new Vec3(0, 7, 0)) && solar.orbit == null,
+                "Something pulled on a ship between the planets");
         helper.succeed();
     }
 }

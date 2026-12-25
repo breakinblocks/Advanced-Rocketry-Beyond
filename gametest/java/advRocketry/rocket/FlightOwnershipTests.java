@@ -660,7 +660,7 @@ public final class FlightOwnershipTests {
 
     private static OrbitalFlightControl control(RocketEntity rocket, int sequence, int pitch, boolean toggle) {
         return new OrbitalFlightControl(
-                rocket.getId(), sequence, new OrbitalMotion.Input(0, 0, 0, pitch, 0, 0), toggle, false);
+                rocket.getId(), sequence, new OrbitalMotion.Input(0, 0, 0, pitch, 0, 0), toggle, false, false);
     }
 
     @GameTest(template = "empty", batch = "flightControls")
@@ -678,7 +678,7 @@ public final class FlightOwnershipTests {
             rocket.orbitalControls(
                     pilot,
                     new OrbitalFlightControl(
-                            rocket.getId() + 1, 5, new OrbitalMotion.Input(0, 0, 0, 1, 0, 0), false, false));
+                            rocket.getId() + 1, 5, new OrbitalMotion.Input(0, 0, 0, 1, 0, 0), false, false, false));
             rocket.spaceControls(pilot, 1, 1, 1, true);
             helper.assertTrue(
                     rocket.orbitalInput.equals(OrbitalMotion.Input.NONE) && rocket.navigation.rcs,
@@ -696,6 +696,14 @@ public final class FlightOwnershipTests {
             rocket.orbitalControls(pilot, control(rocket, 200, -1, false));
             helper.assertTrue(rocket.orbitalInput.pitch() == -1, "The packet limit did not reset");
 
+            var orbit = new OrbitalFlightControl(rocket.getId(), 201, OrbitalMotion.Input.NONE, false, false, true);
+            rocket.navigation.rcs = false;
+            rocket.orbitalControls(pilot, orbit);
+            helper.assertTrue(rocket.navigation.circling && rocket.navigation.rcs, "The orbit key did nothing");
+            orbit = new OrbitalFlightControl(rocket.getId(), 202, OrbitalMotion.Input.NONE, false, false, true);
+            rocket.orbitalControls(pilot, orbit);
+            helper.assertTrue(!rocket.navigation.circling, "The orbit key did not cancel");
+
             rocket.navigation.attitude = new Quaterniond().rotateXYZ(.6, 1.1, 2.2);
             rocket.setBoundingBox(rocket.makeBoundingBox());
             for (Entity rider : rocket.getPassengers()) {
@@ -707,6 +715,60 @@ public final class FlightOwnershipTests {
                                 .contains(rider.getEyePosition().subtract(up)),
                         "A seat is outside the turned ship");
             }
+        }
+        helper.succeed();
+    }
+
+    private static double fuel(RocketEntity rocket) {
+        return RocketFuelRegistry.availablePoints(
+                rocket.propellant, rocket.primaryFuelCarry, rocket.structure.fuel, rocket.primaryFluid);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void onlyTheAscentUsesFuel(GameTestHelper helper) throws Exception {
+        helper.assertTrue(AdvancedRocketryConfig.rocketsRequireFuel(), "This test needs fuel use turned on");
+        try (Flight flight = new Flight(helper, 91)) {
+            RocketEntity rocket = flight.rocket();
+            rocket.structure.consumption = 3;
+            rocket.transferHeight = Integer.MAX_VALUE;
+            double start = fuel(rocket);
+            for (int tick = 0; tick < 40; tick++) LegacyFlight.tick(rocket, flight.earth);
+            rocket.transferHeight = 0;
+            LegacyFlight.tick(rocket, flight.earth);
+            rocket = flight.rocket();
+            helper.assertTrue(rocket.flight() == 3, "The ship did not reach space");
+            double left = fuel(rocket);
+            helper.assertTrue(
+                    Math.abs(start - left - 41 * 3) < 1e-6, "41 ticks of ascent used " + (start - left) + " points");
+            flight.save();
+            rocket.navigation.position = new Vec3(0, 3000, 0);
+            OrbitalMotion.Input[] keys = {
+                new OrbitalMotion.Input(1, 1, 1, 1, 1, 1),
+                new OrbitalMotion.Input(0, 0, 0, 0, 0, 0, true),
+                OrbitalMotion.Input.NONE
+            };
+            for (int tick = 0; tick < 300; tick++) {
+                if (tick == 200) rocket.navigation.circling = true;
+                rocket.orbitalInput = keys[tick / 100];
+                rocket.inputAge = 0;
+                LegacyFlight.tick(rocket, flight.space);
+                helper.assertTrue(
+                        rocket.flight() == 3 && fuel(rocket) == left, "Space flight used fuel in tick " + tick);
+            }
+            helper.assertTrue(!rocket.navigation.rcs, "The ship is not in orbit");
+            RocketEntity loaded = RocketRegistry.ROCKET.get().create(flight.space);
+            loaded.load(FlightOwnership.snapshot(rocket));
+            helper.assertTrue(
+                    fuel(loaded) == left && loaded.propellant == rocket.propellant, "A restart changed the fuel");
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
+            rocket.structure.destination = luna(flight.server).id;
+            rocket.transfer(flight.space);
+            flight.save();
+            rocket = flight.rocket();
+            helper.assertTrue(rocket.level() == moon && rocket.flight() == 2, "The ship did not arrive");
+            for (int tick = 0; tick < 3000 && rocket.flight() == 2; tick++) LegacyFlight.tick(rocket, moon);
+            helper.assertTrue(rocket.flight() == 0, "The ship did not touch down");
+            helper.assertTrue(fuel(rocket) == left, "The arrival used " + (left - fuel(rocket)) + " points of fuel");
         }
         helper.succeed();
     }

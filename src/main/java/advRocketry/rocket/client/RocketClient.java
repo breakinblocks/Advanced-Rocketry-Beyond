@@ -55,6 +55,7 @@ public final class RocketClient {
     private static final KeyMapping ROLL_RIGHT = key("roll_right", GLFW.GLFW_KEY_RIGHT);
     private static final KeyMapping BRAKE = key("brake", GLFW.GLFW_KEY_B);
     private static final KeyMapping ASSIST = key("approach_assist", GLFW.GLFW_KEY_G);
+    private static final KeyMapping ORBIT = key("enter_orbit", GLFW.GLFW_KEY_O);
     private static int sequence;
     private static final Map<RocketEntity, RocketEngineSound> ENGINE_SOUNDS = new IdentityHashMap<>();
 
@@ -83,7 +84,7 @@ public final class RocketClient {
         event.register(RCS);
         event.register(DOWN);
         for (KeyMapping key :
-                List.of(STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT, BRAKE, ASSIST))
+                List.of(STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT, BRAKE, ASSIST, ORBIT))
             event.register(key);
     }
 
@@ -142,7 +143,8 @@ public final class RocketClient {
             lines.add(Texts.translate(
                     "gui.adv_rocketry.rocket_hud.roll",
                     ROLL_LEFT.getTranslatedKeyMessage(),
-                    ROLL_RIGHT.getTranslatedKeyMessage()));
+                    ROLL_RIGHT.getTranslatedKeyMessage(),
+                    ORBIT.getTranslatedKeyMessage()));
             lines.add(Texts.translate(
                     "gui.adv_rocketry.rocket_hud.assist",
                     BRAKE.getTranslatedKeyMessage(),
@@ -152,8 +154,21 @@ public final class RocketClient {
                                     ? "gui.adv_rocketry.rocket_hud.on"
                                     : "gui.adv_rocketry.rocket_hud.off")));
             if (navigation.target() != null) lines.add(2, targetLine(navigation.target()));
+            if (navigation.circling())
+                lines.add(2, Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"));
+            else if (navigation.orbit() != null) lines.add(2, orbitLine(navigation.orbit()));
         }
         return lines;
+    }
+
+    private static Component orbitLine(OrbitalMotion.Orbit orbit) {
+        Planet planet = GalaxySync.clientPlanet(orbit.planet());
+        String name = planet == null ? "?" : planet.name;
+        String low = String.format(Locale.ROOT, "%.0f", orbit.low());
+        if (orbit.low() <= 0) return Texts.translate("gui.adv_rocketry.rocket_hud.orbit_falling", name);
+        if (orbit.high() < 0) return Texts.translate("gui.adv_rocketry.rocket_hud.orbit_leaving", name, low);
+        return Texts.translate(
+                "gui.adv_rocketry.rocket_hud.orbit_range", name, low, String.format(Locale.ROOT, "%.0f", orbit.high()));
     }
 
     private static Component targetLine(OrbitalMotion.Target target) {
@@ -207,6 +222,7 @@ public final class RocketClient {
         boolean jump = event.getInput().jumping;
         boolean toggle = RCS.consumeClick();
         boolean toggleAssist = ASSIST.consumeClick();
+        boolean toggleOrbit = ORBIT.consumeClick();
         if (event.getEntity().getVehicle() instanceof RocketEntity rocket
                 && (rocket.flight() == 3 || rocket.asteroidRcs() || rocket.flight() == 0 && toggle)) {
             boolean active = Minecraft.getInstance().screen == null;
@@ -223,7 +239,12 @@ public final class RocketClient {
                                 BRAKE.isDown())
                         : OrbitalMotion.Input.NONE;
                 PacketDistributor.sendToServer(new OrbitalFlightControl(
-                        rocket.getId(), ++sequence, input, active && toggle, active && toggleAssist));
+                        rocket.getId(),
+                        ++sequence,
+                        input,
+                        active && toggle,
+                        active && toggleAssist,
+                        active && toggleOrbit));
                 jumping = jump;
                 return;
             }
