@@ -2,6 +2,12 @@ package advRocketry.rocket;
 
 import advRocketry.space.GalaxyData;
 import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -22,6 +28,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.IOUtilities;
 import org.jetbrains.annotations.Nullable;
@@ -80,6 +87,7 @@ public final class TransferSaves {
                 save(server, transfers, missions, returns);
         } catch (RuntimeException error) {
             retryAt = server.getTickCount() + RETRY_TICKS;
+            GalaxyData.get(server).setDirty();
             LOGGER.error("Could not save rocket transfers. Trying again in {} ticks", RETRY_TICKS, error);
             return;
         }
@@ -106,6 +114,8 @@ public final class TransferSaves {
         saveData(server.overworld(), GalaxyData.FILE_ID);
         for (ServerLevel level : levels) saveData(level, ForcedChunksSavedData.FILE_ID);
         IOUtilities.waitUntilIOWorkerComplete();
+        syncFolder(folder(server.overworld(), "data"));
+        for (ServerLevel level : levels) if (level != server.overworld()) syncFolder(folder(level, "data"));
         List<Transfer> saved = transfers.stream()
                 .filter(transfer -> !transfer.rocket.isRemoved() && saveArrival(transfer.rocket, written))
                 .toList();
@@ -119,6 +129,7 @@ public final class TransferSaves {
                     server.registryAccess(),
                     server.getWorldData(),
                     server.getPlayerList().getSingleplayerData());
+        if (!transfers.isEmpty()) syncFolder(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
         for (Transfer transfer : saved) saveEntities(transfer.source, transfer.departure, written);
         for (MissionDeparture mission : missions) saveEntities(mission.source, mission.chunk, written);
         sync(written);
@@ -135,8 +146,28 @@ public final class TransferSaves {
     }
 
     private static void sync(Set<ServerLevel> written) {
-        for (ServerLevel level : written) level.entityManager.permanentStorage.flush(true);
+        for (ServerLevel level : written) {
+            level.entityManager.permanentStorage.flush(true);
+            syncFolder(folder(level, "entities"));
+        }
         written.clear();
+    }
+
+    private static Path folder(ServerLevel level, String name) {
+        return level.getServer()
+                .storageSource
+                .getDimensionPath(level.dimension())
+                .resolve(name);
+    }
+
+    private static void syncFolder(Path folder) {
+        if (!Files.isDirectory(folder)
+                || !folder.getFileSystem().supportedFileAttributeViews().contains("posix")) return;
+        try (FileChannel channel = FileChannel.open(folder, StandardOpenOption.READ)) {
+            channel.force(true);
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
     }
 
     public static boolean savedRocketIn(ServerLevel level, AABB column, @Nullable RocketEntity requester) {
