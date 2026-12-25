@@ -83,10 +83,10 @@ final class LegacyFlight {
                 return;
             }
             rocket.verticalSpeed += acceleration;
-            rocket.setPos(rocket.getX(), rocket.getY() + rocket.verticalSpeed, rocket.getZ());
+            double previousY = rocket.getY();
+            rocket.setPos(rocket.getX(), previousY + rocket.verticalSpeed, rocket.getZ());
             if (rocket.freeLaunch && AdvancedRocketryConfig.seamlessCrewedLaunches())
-                rocket.sync(
-                        RocketEntity.TILT, RocketAttitude.ascent(rocket.getY(), rocket.launchY, rocket.transferHeight));
+                rocket.tiltForAscent(level, previousY);
             if (rocket.getY() >= rocket.transferHeight) {
                 if (rocket.guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {
                     SatelliteLogic.recoverCargo(level, rocket.structure, rocket.guidanceChip());
@@ -117,12 +117,14 @@ final class LegacyFlight {
                 tickDeployableReturn(rocket);
                 return;
             }
+            float previousTilt = rocket.synced(RocketEntity.TILT);
             rocket.tiltForLanding(level);
             rocket.verticalSpeed = Math.max(-1, rocket.verticalSpeed - .02);
             if (rocket.poweredLanding)
                 rocket.verticalSpeed =
                         Math.max(rocket.verticalSpeed, -RocketAttitude.landingSpeed(rocket.getY() - rocket.landingY));
-            double next = Math.max(rocket.landingY, rocket.getY() + rocket.verticalSpeed);
+            double next = rocket.clearDescent(
+                    level, previousTilt, Math.max(rocket.landingY, rocket.getY() + rocket.verticalSpeed));
             rocket.setPos(rocket.getX(), next, rocket.getZ());
             if (next <= rocket.landingY) {
                 if (AdvancedRocketryConfig.launchBlockDestruction())

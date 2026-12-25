@@ -99,6 +99,12 @@ public final class RocketEntity extends ServerDrivenEntity {
     private float tiltShownOld;
     boolean poweredLanding;
     double uprightHeight = Double.NaN;
+    private static final double CLIMB = .5;
+
+    @Nullable
+    private RocketStructure hullClearanceOf;
+
+    private HullClearance hullClearance;
     RocketStructure structure = new RocketStructure();
     int propellant;
     ResourceLocation primaryFluid = RocketFuelRegistry.defaultFluid(RocketPartBlock.Fuel.MONOPROPELLANT);
@@ -320,13 +326,13 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     double uprightHeight(ServerLevel level) {
-        int reach = Math.min(48, structure.height + Math.max(structure.width, structure.depth));
+        int reach = (int) Math.ceil(hullClearance().radius) + 1;
         int top = landingY;
         for (int x = blockPosition().getX() - reach; x <= blockPosition().getX() + reach; x++)
             for (int z = blockPosition().getZ() - reach; z <= blockPosition().getZ() + reach; z++)
                 if (level.hasChunk(x >> 4, z >> 4))
                     top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z));
-        return top - landingY + 4d;
+        return top - landingY + Math.max(4d, Math.max(structure.width, structure.depth) / 2d + 2);
     }
 
     void tiltForLanding(ServerLevel level) {
@@ -335,7 +341,51 @@ public final class RocketEntity extends ServerDrivenEntity {
         poweredLanding = true;
         if (tilt >= RocketAttitude.FLAT && tickCount % 5 == 0 || Double.isNaN(uprightHeight))
             uprightHeight = uprightHeight(level);
-        entityData.set(TILT, RocketAttitude.step(tilt, RocketAttitude.descent(getY() - landingY, uprightHeight)));
+        entityData.set(
+                TILT,
+                Math.min(tilt, RocketAttitude.step(tilt, RocketAttitude.descent(getY() - landingY, uprightHeight))));
+    }
+
+    private HullClearance hullClearance() {
+        if (hullClearanceOf != structure) {
+            hullClearance = new HullClearance(structure);
+            hullClearanceOf = structure;
+        }
+        return hullClearance;
+    }
+
+    private HullClearance.Pose pose(double y, float tilt) {
+        return new HullClearance.Pose(new Vec3(getX(), y, getZ()), tilt, getYRot());
+    }
+
+    void tiltForAscent(ServerLevel level, double previousY) {
+        float tilt = entityData.get(TILT);
+        float target = RocketAttitude.ascent(getY(), launchY, transferHeight);
+        float rate =
+                Math.max(RocketAttitude.MAX_STEP, target - RocketAttitude.ascent(previousY, launchY, transferHeight));
+        target = Math.min(target, tilt + rate);
+        if (target <= 0) return;
+        HullClearance.Pose from = pose(previousY, tilt);
+        if (hullClearance().strikes(level, from, pose(getY(), target)))
+            target = hullClearance().strikes(level, from, pose(getY(), tilt)) ? RocketAttitude.step(tilt, 0) : tilt;
+        entityData.set(TILT, target);
+    }
+
+    double clearDescent(ServerLevel level, float previousTilt, double nextY) {
+        if (previousTilt <= 0) return nextY;
+        HullClearance hull = hullClearance();
+        HullClearance.Pose from = pose(getY(), previousTilt);
+        if (!hull.strikes(level, from, pose(nextY, entityData.get(TILT))) || hull.overlaps(level, from)) return nextY;
+        float upright = RocketAttitude.step(previousTilt, 0);
+        double[] heights = {getY(), getY() + CLIMB, getY() + CLIMB};
+        float[] tilts = {upright, upright, previousTilt};
+        for (int option = 0; option < heights.length; option++) {
+            if (hull.strikes(level, from, pose(heights[option], tilts[option]))) continue;
+            entityData.set(TILT, tilts[option]);
+            verticalSpeed = 0;
+            return heights[option];
+        }
+        return nextY;
     }
 
     public int propellant() {
