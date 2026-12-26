@@ -16,6 +16,9 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSection;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -28,13 +31,15 @@ public final class ArrivalView {
     private static final long HOLD_LIMIT = 500_000_000L;
     private static final long SEAT_LIMIT = 1_500_000_000L;
     private static final long FADE = 250_000_000L;
+    private static final long LONGEST_STEP = 100_000_000L;
     private static final int STEADY_FRAMES = 2;
     private static final int GROUND_REACH = 24;
     private static final float LOOKING_DOWN = 35;
 
     private static @Nullable RenderTarget picture;
     private static @Nullable ClientLevel left;
-    private static long since;
+    private static long lastFrame;
+    private static long shownFor;
     private static long seatedAt;
     private static long fadingSince;
     private static int steady;
@@ -57,7 +62,8 @@ public final class ArrivalView {
         if (!SectionGridReuse.aboard() || event.getLevel() != client.level || client.noRender) return;
         copy(client);
         left = client.level;
-        since = System.nanoTime();
+        lastFrame = System.nanoTime();
+        shownFor = 0;
         seatedAt = 0;
         fadingSince = 0;
         steady = 0;
@@ -76,6 +82,8 @@ public final class ArrivalView {
             return;
         }
         long now = System.nanoTime();
+        shownFor += Math.min(now - lastFrame, LONGEST_STEP);
+        lastFrame = now;
         if (seatedAt == 0 && rocket != null && client.level != left) {
             seatedAt = now;
             look(client);
@@ -83,10 +91,10 @@ public final class ArrivalView {
         if (fadingSince == 0) {
             boolean shown = seatedAt != 0 && client.screen == null;
             steady = shown && drawn(client) ? steady + 1 : 0;
-            if (steady >= STEADY_FRAMES || shown && now - since > HOLD_LIMIT || now - since > SEAT_LIMIT)
-                fadingSince = now;
+            if (steady >= STEADY_FRAMES || shown && shownFor > HOLD_LIMIT || shownFor > SEAT_LIMIT)
+                fadingSince = shownFor;
         }
-        cover = fadingSince == 0 ? 1 : 1 - (now - fadingSince) / (double) FADE;
+        cover = fadingSince == 0 ? 1 : 1 - (shownFor - fadingSince) / (double) FADE;
         if (cover <= 0) drop();
         else draw(client, (float) cover);
     }
@@ -115,6 +123,7 @@ public final class ArrivalView {
         var under = client.level.getChunkSource().getChunkNow(center.x, center.z);
         if (under == null) return false;
         if (under.getHighestFilledSectionIndex() < 0 || client.player.getXRot() < LOOKING_DOWN) return true;
+        if (!SectionGridReuse.gridInUse(client)) return surfaceDrawn(client);
         boolean visible = false;
         for (var section : client.levelRenderer.visibleSections) {
             double x = section.getOrigin().getX() + 8 - client.player.getX();
@@ -122,6 +131,26 @@ public final class ArrivalView {
             if (x * x + z * z > GROUND_REACH * GROUND_REACH) continue;
             if (section.getCompiled() == CompiledSection.UNCOMPILED) return false;
             visible |= !section.getCompiled().hasNoRenderableLayers();
+        }
+        return visible;
+    }
+
+    private static boolean surfaceDrawn(Minecraft client) {
+        var center = client.player.chunkPosition();
+        int reach = SectionPos.blockToSectionCoord(GROUND_REACH);
+        boolean visible = false;
+        for (int x = center.x - reach; x <= center.x + reach; x++) {
+            for (int z = center.z - reach; z <= center.z + reach; z++) {
+                var chunk = client.level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) return false;
+                int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, 8, 8);
+                if (top < client.level.getMinBuildHeight()) continue;
+                var surface = SectionPos.of(x, SectionPos.blockToSectionCoord(top), z);
+                if (!client.levelRenderer.getFrustum().isVisible(new AABB(surface.origin()).expandTowards(15, 15, 15)))
+                    continue;
+                if (!client.levelRenderer.isSectionCompiled(surface.origin())) return false;
+                visible = true;
+            }
         }
         return visible;
     }

@@ -23,6 +23,13 @@ public final class SectionGridReuse {
         return sinceSeated < SEAT_MEMORY;
     }
 
+    static boolean gridInUse(Minecraft client) {
+        ViewArea area = client.levelRenderer.viewArea;
+        return area != null
+                && area.getClass() == ViewArea.class
+                && area.getViewDistance() == client.options.getEffectiveRenderDistance();
+    }
+
     public static void tick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         if (kept != null) abandon(client);
@@ -36,10 +43,8 @@ public final class SectionGridReuse {
 
     public static void unload(LevelEvent.Unload event) {
         Minecraft client = Minecraft.getInstance();
-        if (!aboard() || kept != null || event.getLevel() != client.level) return;
-        ViewArea area = client.levelRenderer.viewArea;
-        if (area == null || area.getClass() != ViewArea.class) return;
-        kept = area;
+        if (!aboard() || kept != null || event.getLevel() != client.level || !gridInUse(client)) return;
+        kept = client.levelRenderer.viewArea;
         serverDistance = client.options.serverRenderDistance;
         client.levelRenderer.viewArea = null;
         client.options.setServerRenderDistance(PLACEHOLDER_DISTANCE);
