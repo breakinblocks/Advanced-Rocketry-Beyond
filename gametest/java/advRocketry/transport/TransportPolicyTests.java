@@ -88,16 +88,24 @@ public final class TransportPolicyTests {
         ChangingEnergySink.SINKS.put(targetPos, sink);
         h.getLevel().setBlock(targetPos, Blocks.EMERALD_BLOCK.defaultBlockState(), 3);
         source.injectGeneratedEnergy(10000);
-        p.side(Direction.WEST).retryCap = 4;
+        var side = p.side(Direction.WEST);
+        side.retryCap = 4;
         p.changed();
+        long[] openedAt = new long[1];
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(
-                        p.side(Direction.WEST).retry.delay() == 4, "Retry delay did not settle at its cap"))
-                .thenExecute(() -> sink.extractEnergy(1000, false))
+                .thenWaitUntil(() -> h.assertTrue(side.retry.delay() == 4, "Retry delay did not settle at its cap"))
+                .thenExecute(() -> {
+                    openedAt[0] = h.getLevel().getGameTime();
+                    sink.extractEnergy(1000, false);
+                })
                 .thenWaitUntil(() -> h.assertTrue(
                         sink.getEnergyStored() == 100000 && source.energyStorage.getEnergyStored() == 9000,
                         "Silent content change did not recover"))
-                .thenExecute(() -> ChangingEnergySink.SINKS.remove(targetPos))
+                .thenExecute(() -> {
+                    ChangingEnergySink.SINKS.remove(targetPos);
+                    long elapsed = h.getLevel().getGameTime() - openedAt[0];
+                    h.assertTrue(elapsed <= 4, "Energy recovery exceeded the retry cap: " + elapsed + " ticks");
+                })
                 .thenSucceed();
     }
 
