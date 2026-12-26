@@ -19,6 +19,10 @@ public final class SectionGridReuse {
 
     private SectionGridReuse() {}
 
+    static boolean aboard() {
+        return sinceSeated < SEAT_MEMORY;
+    }
+
     public static void tick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         if (kept != null) abandon(client);
@@ -32,7 +36,7 @@ public final class SectionGridReuse {
 
     public static void unload(LevelEvent.Unload event) {
         Minecraft client = Minecraft.getInstance();
-        if (sinceSeated >= SEAT_MEMORY || kept != null || event.getLevel() != client.level) return;
+        if (!aboard() || kept != null || event.getLevel() != client.level) return;
         ViewArea area = client.levelRenderer.viewArea;
         if (area == null || area.getClass() != ViewArea.class) return;
         kept = area;

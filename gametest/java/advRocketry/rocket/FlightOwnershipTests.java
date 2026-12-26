@@ -925,6 +925,15 @@ public final class FlightOwnershipTests {
             ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
             expect(helper, flight.check(moon, 2), "Unprepared arrival");
             shown(helper, flight, moon);
+            long under = flight.rocket().chunkPosition().toLong();
+            long end = System.nanoTime() + 20_000_000_000L;
+            flight.server.managedBlock(() -> {
+                while (moon.getChunkSource().pollTask()) {}
+                return moon.getChunkSource().chunkMap.getChunkToSend(under) != null || System.nanoTime() > end;
+            });
+            helper.assertTrue(
+                    moon.getChunkSource().chunkMap.getChunkToSend(under) != null, "The arrival chunk never got ready");
+            shown(helper, flight, moon);
             flight.save();
         }
         helper.succeed();

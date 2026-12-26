@@ -11,25 +11,31 @@ import advRocketry.space.Milestone;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
 import advRocketry.util.Texts;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.PlayerChunkSender;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import org.jetbrains.annotations.Nullable;
 
 final class RocketTransfer {
     private static final int LANDING_RETRY_TICKS = 20;
     private static final int TRACKING_STEPS = 200;
+    private static final Map<ServerPlayer, Shown> SENT_EARLY = new WeakHashMap<>();
 
     private RocketTransfer() {}
 
@@ -252,18 +258,39 @@ final class RocketTransfer {
         if (!(rocket.level() instanceof ServerLevel level)) return;
         if (rocket.getPassengers().stream().noneMatch(ServerPlayer.class::isInstance)) return;
         LevelChunk chunk = level.getChunkAt(rocket.blockPosition());
-        var ships = level.getChunkSource().chunkMap.entityMap;
-        for (int step = 0; step < TRACKING_STEPS && !ships.containsKey(rocket.getId()); step++)
+        var chunks = level.getChunkSource().chunkMap;
+        for (int step = 0; step < TRACKING_STEPS && !chunks.entityMap.containsKey(rocket.getId()); step++)
             if (!level.getChunkSource().pollTask()) break;
-        var tracked = ships.get(rocket.getId());
+        var tracked = chunks.entityMap.get(rocket.getId());
+        if (tracked == null) return;
+        boolean ready = chunks.getChunkToSend(chunk.getPos().toLong()) != null;
         for (Entity passenger : rocket.getPassengers()) {
-            if (!(passenger instanceof ServerPlayer player) || tracked == null) continue;
-            player.connection.chunkSender.pendingChunks.remove(chunk.getPos().toLong());
-            PlayerChunkSender.sendChunk(player.connection, level, chunk);
+            if (!(passenger instanceof ServerPlayer player)) continue;
+            if (ready) SENT_EARLY.remove(player);
+            else SENT_EARLY.put(player, new Shown(level.dimension(), chunk.getPos()));
+            send(player, level, chunk);
             tracked.updatePlayer(player);
             player.connection.send(new ClientboundSetPassengersPacket(rocket));
         }
     }
+
+    static void watched(ChunkWatchEvent.Watch event) {
+        ServerPlayer player = event.getPlayer();
+        Shown shown = SENT_EARLY.get(player);
+        if (shown == null) return;
+        if (!shown.level.equals(event.getLevel().dimension())) SENT_EARLY.remove(player);
+        else if (shown.chunk.equals(event.getPos())) {
+            SENT_EARLY.remove(player);
+            send(player, event.getLevel(), event.getChunk());
+        }
+    }
+
+    private static void send(ServerPlayer player, ServerLevel level, LevelChunk chunk) {
+        player.connection.chunkSender.pendingChunks.remove(chunk.getPos().toLong());
+        PlayerChunkSender.sendChunk(player.connection, level, chunk);
+    }
+
+    private record Shown(ResourceKey<Level> level, ChunkPos chunk) {}
 
     static Vec3 anchor(RocketEntity rocket, @Nullable Station station) {
         return station == null

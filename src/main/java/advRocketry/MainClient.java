@@ -38,6 +38,7 @@ import advRocketry.processing.client.LaserBeamRenderer;
 import advRocketry.processing.client.ProcessingClient;
 import advRocketry.processing.client.ProjectorScreen;
 import advRocketry.processing.client.StructurePreview;
+import advRocketry.rocket.client.ArrivalView;
 import advRocketry.rocket.client.HovercraftClient;
 import advRocketry.rocket.client.HovercraftRenderer;
 import advRocketry.rocket.client.RocketClient;
@@ -117,6 +118,9 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(RocketClient::tick);
         NeoForge.EVENT_BUS.addListener(RocketExhaust::tick);
         NeoForge.EVENT_BUS.addListener(RocketSmoke::render);
+        NeoForge.EVENT_BUS.addListener(ArrivalView::loggingOut);
+        NeoForge.EVENT_BUS.addListener(ArrivalView::unload);
+        NeoForge.EVENT_BUS.addListener(ArrivalView::frame);
         NeoForge.EVENT_BUS.addListener(SectionGridReuse::tick);
         NeoForge.EVENT_BUS.addListener(SectionGridReuse::loggingOut);
         NeoForge.EVENT_BUS.addListener(SectionGridReuse::unload);
