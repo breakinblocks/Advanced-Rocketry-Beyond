@@ -9,12 +9,14 @@ import advRocketry.space.PlanetRuntime;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +30,12 @@ final class FlightApproach {
     private static final int REST = 40;
     private static final int RENEW_TICKS = 20;
     private static final int TICKET_TICKS = 60;
+    private static final int SURROUNDINGS = 8;
+    private static final int REQUEST_LIMIT = 64;
+    private static final List<ChunkPos> NEAREST_FIRST = ChunkPos.rangeClosed(ChunkPos.ZERO, SURROUNDINGS)
+            .filter(chunk -> chunk.distanceSquared(ChunkPos.ZERO) <= SURROUNDINGS * SURROUNDINGS)
+            .sorted(Comparator.comparingInt(chunk -> chunk.distanceSquared(ChunkPos.ZERO)))
+            .toList();
     private static final TicketType<ChunkPos> TICKET =
             TicketType.create("advanced_rocketry_approach", Comparator.comparingLong(ChunkPos::toLong), TICKET_TICKS);
 
@@ -63,10 +71,7 @@ final class FlightApproach {
         }
 
         boolean loaded() {
-            for (ChunkPos chunk : area)
-                if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null
-                        || !level.areEntitiesLoaded(chunk.toLong())) return false;
-            return true;
+            return FlightApproach.loaded(level, area);
         }
     }
 
@@ -125,6 +130,7 @@ final class FlightApproach {
             approach.next = now + RENEW_TICKS;
         }
         boolean loaded = approach.loaded();
+        if (renew && loaded) surround(rocket, approach.level, approach.anchor.x, approach.anchor.z);
         if (arrival != null) {
             if (loaded) return true;
             if (approach.blocked < 0) approach.blocked = now;
@@ -189,9 +195,34 @@ final class FlightApproach {
             RocketEntity rocket, ServerLevel from, @Nullable Planet target, @Nullable Station station, Vec3 anchor) {
         if (target == null || !target.landable()) return;
         Set<ChunkPos> area = new HashSet<>();
-        if (rocket.overridePlanet == target.id) cover(area, rocket, rocket.overrideX, rocket.overrideZ);
+        boolean linked = rocket.overridePlanet == target.id;
+        double x = linked ? rocket.overrideX : anchor.x;
+        double z = linked ? rocket.overrideZ : anchor.z;
+        if (linked) cover(area, rocket, x, z);
         else coverSites(area, rocket, station, anchor);
-        request(PlanetRuntime.create(from.getServer(), target), area);
+        ServerLevel level = PlanetRuntime.create(from.getServer(), target);
+        request(level, area);
+        if (loaded(level, area)) surround(rocket, level, x, z);
+    }
+
+    private static boolean loaded(ServerLevel level, Set<ChunkPos> area) {
+        for (ChunkPos chunk : area)
+            if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null
+                    || !level.areEntitiesLoaded(chunk.toLong())) return false;
+        return true;
+    }
+
+    private static void surround(RocketEntity rocket, ServerLevel level, double x, double z) {
+        if (rocket.getPassengers().stream().noneMatch(ServerPlayer.class::isInstance)) return;
+        int reach = Math.min(SURROUNDINGS, level.getServer().getPlayerList().getViewDistance());
+        int centerX = SectionPos.blockToSectionCoord(x), centerZ = SectionPos.blockToSectionCoord(z);
+        int missing = 0;
+        for (ChunkPos offset : NEAREST_FIRST) {
+            if (offset.distanceSquared(ChunkPos.ZERO) > reach * reach || missing == REQUEST_LIMIT) return;
+            ChunkPos chunk = new ChunkPos(centerX + offset.x, centerZ + offset.z);
+            level.getChunkSource().addRegionTicket(TICKET, chunk, 0, chunk);
+            if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) missing++;
+        }
     }
 
     private static void request(ServerLevel level, Set<ChunkPos> area) {

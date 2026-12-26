@@ -30,6 +30,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -802,6 +803,18 @@ public final class FlightOwnershipTests {
                     "A rider was not sent the ship together with the new world");
     }
 
+    private static void withViewDistance(MinecraftServer server, Runnable action) throws Exception {
+        Field view = PlayerList.class.getDeclaredField("viewDistance");
+        view.setAccessible(true);
+        int before = view.getInt(server.getPlayerList());
+        view.setInt(server.getPlayerList(), 10);
+        try {
+            action.run();
+        } finally {
+            view.setInt(server.getPlayerList(), before);
+        }
+    }
+
     private static boolean load(Flight flight, ServerLevel level) {
         long end = System.nanoTime() + 20_000_000_000L;
         flight.server.managedBlock(() -> {
@@ -849,6 +862,15 @@ public final class FlightOwnershipTests {
                     flight.index().landings.reserved(flight.ship)
                             && approaches.ready(rocket, flight.space, arrival, now + 3),
                     "The prepared site was not ready");
+            withViewDistance(flight.server, () -> approaches.ready(rocket, flight.space, null, now + 30));
+            long end = System.nanoTime() + 20_000_000_000L;
+            flight.server.managedBlock(() -> {
+                while (moon.getChunkSource().pollTask()) {}
+                return moon.getChunkSource().getChunkNow(ground.x + 3, ground.z) != null || System.nanoTime() > end;
+            });
+            helper.assertTrue(
+                    moon.getChunkSource().getChunkNow(ground.x + 3, ground.z) != null,
+                    "The ground around the site was not loaded for the riders");
             rocket.structure.destination = luna.id;
             rocket.transfer(flight.space);
             expect(helper, flight.check(moon, 2), "Prepared arrival");
@@ -864,7 +886,7 @@ public final class FlightOwnershipTests {
     }
 
     @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
-    public static void guidedLaunchLoadsItsDestinationEarly(GameTestHelper helper) {
+    public static void guidedLaunchLoadsItsDestinationEarly(GameTestHelper helper) throws Exception {
         MinecraftServer server = helper.getLevel().getServer();
         ServerLevel earth = server.overworld();
         Planet luna = luna(server);
@@ -899,6 +921,11 @@ public final class FlightOwnershipTests {
             helper.assertTrue(
                     moon.getChunkSource().getChunkNow(expected.x, expected.z) != null,
                     "A guided rocket did not load its landing area during the ascent");
+            withViewDistance(server, () -> FlightApproach.preload(rocket, earth));
+            while (moon.getChunkSource().pollTask()) {}
+            helper.assertTrue(
+                    moon.getChunkSource().getChunkNow(expected.x + 5, expected.z) == null,
+                    "An empty rocket loaded the ground around its landing area");
         }
         helper.succeed();
     }
