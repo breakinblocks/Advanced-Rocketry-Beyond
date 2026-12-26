@@ -28,6 +28,7 @@ import advRocketry.processing.MachinePorts;
 import advRocketry.processing.ProcessingFluids;
 import advRocketry.processing.ProcessingRegistry;
 import advRocketry.processing.ProjectorSelection;
+import advRocketry.rocket.ArrivalSeen;
 import advRocketry.rocket.BreakDebug;
 import advRocketry.rocket.FlightOwnership;
 import advRocketry.rocket.HovercraftControl;
@@ -144,6 +145,7 @@ public final class Main {
         bus.addListener(RocketControl::register);
         bus.addListener(SpaceFlightControl::register);
         bus.addListener(OrbitalFlightControl::register);
+        bus.addListener(ArrivalSeen::register);
         bus.addListener(ProjectorSelection::register);
         bus.addListener(HovercraftControl::register);
         bus.addListener(GalaxySync::register);

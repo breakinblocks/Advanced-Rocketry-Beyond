@@ -1,5 +1,6 @@
 package advRocketry.rocket.client;
 
+import advRocketry.rocket.ArrivalSeen;
 import advRocketry.rocket.OrbitalMotion;
 import advRocketry.rocket.RocketEntity;
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -22,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -38,6 +40,7 @@ public final class ArrivalView {
 
     private static @Nullable RenderTarget picture;
     private static @Nullable ClientLevel left;
+    private static @Nullable ClientLevel unreported;
     private static long lastFrame;
     private static long shownFor;
     private static long seatedAt;
@@ -55,11 +58,14 @@ public final class ArrivalView {
 
     public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         drop();
+        unreported = null;
     }
 
     public static void unload(LevelEvent.Unload event) {
         Minecraft client = Minecraft.getInstance();
-        if (!SectionGridReuse.aboard() || event.getLevel() != client.level || client.noRender) return;
+        if (!SectionGridReuse.aboard() || event.getLevel() != client.level) return;
+        unreported = client.level;
+        if (client.noRender) return;
         copy(client);
         left = client.level;
         lastFrame = System.nanoTime();
@@ -74,6 +80,13 @@ public final class ArrivalView {
         RocketEntity rocket =
                 client.player != null && client.player.getRootVehicle() instanceof RocketEntity ship ? ship : null;
         if (picture == null || seatedAt != 0) remember(client, rocket);
+        if (unreported != null
+                && client.level != unreported
+                && rocket != null
+                && (picture == null || fadingSince != 0)) {
+            unreported = null;
+            PacketDistributor.sendToServer(new ArrivalSeen(rocket.getId()));
+        }
         if (picture == null) return;
         RenderTarget main = client.getMainRenderTarget();
         boolean otherScreen = client.screen != null && !(client.screen instanceof ReceivingLevelScreen);

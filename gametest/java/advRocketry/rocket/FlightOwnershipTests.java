@@ -959,6 +959,42 @@ public final class FlightOwnershipTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void arrivingShipWaitsUntilThePilotSeesTheGround(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 73)) {
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            flight.rocket().structure.destination = luna(flight.server).id;
+            flight.rocket().transfer(flight.space);
+            flight.save();
+            RocketEntity rocket = flight.rocket();
+            helper.assertTrue(rocket.level() == moon && rocket.flight() == 2, "The ship did not arrive");
+            UUID pilot = rocket.getFirstPassenger().getUUID();
+            UUID guest = rocket.getPassengers().get(1).getUUID();
+            double arrived = rocket.getY();
+            rocket.arrivalWait.seen(guest);
+            for (int tick = 0; tick < 5; tick++) rocket.tick();
+            helper.assertTrue(rocket.getY() == arrived, "The ship descended before its pilot could see");
+            rocket.arrivalWait.seen(pilot);
+            rocket.tick();
+            helper.assertTrue(rocket.getY() < arrived, "The ship did not descend once its pilot could see");
+            rocket.arrivalWait.begin(rocket);
+            double height = rocket.getY();
+            for (int tick = 0; tick < ArrivalWait.LIMIT; tick++) rocket.tick();
+            helper.assertTrue(rocket.getY() == height, "The ship did not wait for the full limit");
+            rocket.tick();
+            helper.assertTrue(rocket.getY() < height, "The ship waited past the limit");
+            rocket.arrivalWait.begin(rocket);
+            rocket.getFirstPassenger().stopRiding();
+            height = rocket.getY();
+            rocket.tick();
+            helper.assertTrue(rocket.getY() < height, "The ship waited for a pilot who had left");
+            flight.save();
+        }
+        helper.succeed();
+    }
+
     private static boolean ready(ServerLevel level, BlockPos pos) {
         ChunkPos chunk = new ChunkPos(pos);
         return level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null;

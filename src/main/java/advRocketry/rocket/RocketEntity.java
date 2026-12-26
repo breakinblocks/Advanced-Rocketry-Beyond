@@ -138,6 +138,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     final List<UUID> seatOrder = new ArrayList<>();
     private boolean duplicate;
     boolean arriving;
+    final ArrivalWait arrivalWait = new ArrivalWait();
 
     @Nullable
     String ownershipProblem;
@@ -1002,7 +1003,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             seatReturningCrew(serverLevel);
             return;
         }
-        if (holdForCrew(serverLevel)) return;
+        if (holdForCrew(serverLevel) || arrivalWait.holds(this)) return;
         LegacyFlight.tick(this, serverLevel);
     }
 
