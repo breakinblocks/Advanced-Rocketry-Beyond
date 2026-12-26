@@ -931,6 +931,40 @@ public final class FlightOwnershipTests {
     }
 
     @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void shipsLaunchedTogetherPrepareSeparateSlots(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 71);
+                Flight second = new Flight(helper, 72)) {
+            ServerLevel space = first.space;
+            List<BlockPos> slots = FlightSlots.free(first.rocket(), space, 2);
+            helper.assertTrue(
+                    slots.size() == 2 && slots.getFirst().equals(FlightSlots.allocate(second.rocket(), space)),
+                    "Two free slots were not found");
+            FlightApproach.preload(first.rocket(), first.earth);
+            FlightApproach.preload(second.rocket(), first.earth);
+            long end = System.nanoTime() + 20_000_000_000L;
+            first.server.managedBlock(() -> {
+                while (space.getChunkSource().pollTask()) {}
+                return slots.stream().allMatch(slot -> ready(space, slot)) || System.nanoTime() > end;
+            });
+            first.rocket().enterSpaceFlight(first.earth);
+            helper.assertTrue(
+                    slots.getLast().equals(FlightSlots.allocate(second.rocket(), space))
+                            && ready(space, slots.getLast()),
+                    "The second ship's slot was not prepared");
+            second.rocket().enterSpaceFlight(second.earth);
+            expect(helper, first.check(space, 3), "First ship");
+            expect(helper, second.check(space, 3), "Second ship");
+            first.save();
+        }
+        helper.succeed();
+    }
+
+    private static boolean ready(ServerLevel level, BlockPos pos) {
+        ChunkPos chunk = new ChunkPos(pos);
+        return level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null;
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
     public static void unloadedGroundDoesNotHoldForever(GameTestHelper helper) throws Exception {
         try (Flight flight = new Flight(helper, 32)) {
             flight.rocket().enterSpaceFlight(flight.earth);

@@ -131,6 +131,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     private UUID missionSource;
 
     static final int CREW_WAIT_TICKS = 12000;
+    private static final double PARKED_REACH = 4;
     final List<UUID> awaitingCrew = new ArrayList<>();
     int crewWait;
     int landingRetry;
@@ -622,8 +623,8 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     boolean holdForCrew(ServerLevel level) {
         if (awaitingCrew.isEmpty() || flight() == 0) {
-            awaitingCrew.clear();
             crewWait = 0;
+            seatParkedCrew(level);
             return false;
         }
         for (UUID id : List.copyOf(awaitingCrew)) {
@@ -650,6 +651,19 @@ public final class RocketEntity extends ServerDrivenEntity {
             abortTransfer(level);
         }
         return true;
+    }
+
+    private void seatParkedCrew(ServerLevel level) {
+        for (UUID id : List.copyOf(awaitingCrew)) {
+            ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
+            if (member == null || !member.isAlive()) continue;
+            awaitingCrew.remove(id);
+            if (member.level() == level
+                    && !member.isPassenger()
+                    && canAddPassenger(member)
+                    && getBoundingBox().inflate(PARKED_REACH).contains(member.position()))
+                member.startRiding(this, true);
+        }
     }
 
     private void seatReturningCrew(ServerLevel level) {
@@ -687,9 +701,8 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
-        if (event.getEntity().getVehicle() instanceof RocketEntity rocket
-                && rocket.flight() != 0
-                && !rocket.awaitingCrew.contains(id)) rocket.awaitingCrew.add(id);
+        if (event.getEntity().getVehicle() instanceof RocketEntity rocket && !rocket.awaitingCrew.contains(id))
+            rocket.awaitingCrew.add(id);
     }
 
     static Stream<RocketEntity> loaded(MinecraftServer server) {
@@ -960,6 +973,7 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     private boolean beginLaunch(@Nullable Player pilot) {
         if (refuseSuspended(pilot) || !RocketLaunch.begin(this, pilot)) return false;
+        awaitingCrew.clear();
         if (freeLaunch && FlightOwnership.protects(this)) claimSeats();
         return true;
     }

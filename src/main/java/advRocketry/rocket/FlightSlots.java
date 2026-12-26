@@ -3,6 +3,7 @@ package advRocketry.rocket;
 import advRocketry.AdvancedRocketryConfig;
 import advRocketry.orbit.StationLogic;
 import advRocketry.space.GalaxyData;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -37,17 +38,23 @@ final class FlightSlots {
 
     @Nullable
     static BlockPos allocate(RocketEntity rocket, ServerLevel space) {
-        if (used(space, rocket.getUUID()) >= AdvancedRocketryConfig.maxSeamlessFlights()) return null;
+        List<BlockPos> free = free(rocket, space, 1);
+        return free.isEmpty() ? null : free.getFirst();
+    }
+
+    static List<BlockPos> free(RocketEntity rocket, ServerLevel space, int count) {
+        List<BlockPos> free = new ArrayList<>();
+        int room = Math.min(count, AdvancedRocketryConfig.maxSeamlessFlights() - used(space, rocket.getUUID()));
         List<BlockPos> ships = FlightOwnership.of(space.getServer()).shipsIn(space, rocket.getUUID());
         GalaxyData galaxy = GalaxyData.get(space.getServer());
-        for (int index = 0; index < candidates(); index++) {
+        for (int index = 0; index < candidates() && free.size() < room; index++) {
             BlockPos slot = position(index);
             if (!taken(ships, slot)
                     && space.getWorldBorder().isWithinBounds(slot)
                     && StationLogic.at(galaxy, space, slot) == null
-                    && TransferSaves.savedShips(space, new ChunkPos(slot)).isEmpty()) return slot;
+                    && TransferSaves.savedShips(space, new ChunkPos(slot)).isEmpty()) free.add(slot);
         }
-        return null;
+        return free;
     }
 
     static boolean contains(BlockPos ship) {

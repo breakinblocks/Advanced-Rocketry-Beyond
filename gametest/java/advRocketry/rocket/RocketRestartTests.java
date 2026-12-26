@@ -263,6 +263,57 @@ public final class RocketRestartTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)
+    public static void parkedRocketSeatsReturningRiders(GameTestHelper helper) {
+        var players = helper.getLevel().getServer().getPlayerList();
+        RocketEntity rocket = lunarRocket(helper, new BlockPos(9700, 120, 9100));
+        addSecondSeat(rocket);
+        var moon = (ServerLevel) rocket.level();
+        List<CommonListenerCookie> crew = List.of(
+                CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "parked-pilot"), false),
+                CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "parked-second"), false));
+        List<ServerPlayer> riders = new ArrayList<>();
+        for (var cookie : crew) {
+            ServerPlayer rider = join(helper, cookie);
+            rider.teleportTo(moon, rocket.getX(), rocket.getY(), rocket.getZ(), 0, 0);
+            helper.assertTrue(rider.startRiding(rocket), "Rider could not board");
+            riders.add(rider);
+        }
+        rocket.tick();
+        for (ServerPlayer rider : riders) players.remove(rider);
+        helper.assertTrue(rocket.isRemoved(), "Logout left the rocket loaded");
+        ServerPlayer last = join(helper, crew.get(1));
+        helper.assertTrue(last.getVehicle() instanceof RocketEntity, "Last rider lost the parked rocket");
+        RocketEntity parked = (RocketEntity) last.getVehicle();
+        for (int i = 0; i < 5; i++) parked.tick();
+        ServerPlayer first = join(helper, crew.get(0));
+        parked.tick();
+        helper.assertTrue(
+                parked.flight() == 0 && first.getVehicle() == parked && last.getVehicle() == parked,
+                "Rider was not seated again in the parked rocket: " + parked.getPassengers());
+        first.stopRiding();
+        for (int i = 0; i < 5; i++) parked.tick();
+        helper.assertTrue(first.getVehicle() == null, "A rider who got out was seated again");
+        helper.assertTrue(first.startRiding(parked, true), "Rider could not board again");
+        players.remove(first);
+        first = join(helper, crew.get(0));
+        first.teleportTo(moon, parked.getX() + 40, parked.getY(), parked.getZ(), 0, 0);
+        parked.tick();
+        first.teleportTo(moon, parked.getX(), parked.getY(), parked.getZ(), 0, 0);
+        parked.tick();
+        helper.assertTrue(first.getVehicle() == null, "A rider who was far away was pulled into the rocket");
+        helper.assertTrue(first.startRiding(parked, true), "Rider could not board a third time");
+        players.remove(first);
+        helper.assertTrue(parked.launch(last), "Lunar launch rejected");
+        first = join(helper, crew.get(0));
+        parked.tick();
+        helper.assertTrue(first.getVehicle() == null, "A rider who missed the launch was pulled into the rocket");
+        players.remove(first);
+        players.remove(last);
+        parked.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void uncrewedArrivalIsOnDiskBeforeItsDeparture(GameTestHelper helper) throws IOException {
         var server = helper.getLevel().getServer();
         RocketEntity rocket = lunarRocket(helper, new BlockPos(9600, 120, 9100));

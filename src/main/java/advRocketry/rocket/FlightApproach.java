@@ -31,6 +31,7 @@ final class FlightApproach {
     private static final int RENEW_TICKS = 20;
     private static final int TICKET_TICKS = 60;
     private static final int SURROUNDINGS = 8;
+    private static final int SLOTS_AHEAD = 8;
     private static final int REQUEST_LIMIT = 64;
     private static final List<ChunkPos> NEAREST_FIRST = ChunkPos.rangeClosed(ChunkPos.ZERO, SURROUNDINGS)
             .filter(chunk -> chunk.distanceSquared(ChunkPos.ZERO) <= SURROUNDINGS * SURROUNDINGS)
@@ -168,9 +169,15 @@ final class FlightApproach {
                     RocketTransfer.anchor(rocket, station));
         } else if (rocket.freeLaunch) {
             ServerLevel space = PlanetRuntime.create(from.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
-            BlockPos slot =
-                    FlightOwnership.protects(rocket) ? FlightSlots.allocate(rocket, space) : rocket.blockPosition();
-            if (slot != null) request(space, Set.of(new ChunkPos(slot)));
+            Set<ChunkPos> area = new HashSet<>();
+            if (FlightOwnership.protects(rocket)) {
+                long climbing = RocketEntity.loaded(from.getServer())
+                        .filter(ship -> ship.flight() == 1 && ship.freeLaunch)
+                        .count();
+                for (BlockPos slot : FlightSlots.free(rocket, space, (int) Math.clamp(climbing, 1, SLOTS_AHEAD)))
+                    area.add(new ChunkPos(slot));
+            } else area.add(rocket.chunkPosition());
+            request(space, area);
         } else {
             Planet target = galaxy.planets.get(rocket.structure.destination);
             Station station = null;
