@@ -39,7 +39,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
     @Override
     public boolean shouldRender(RocketEntity rocket, Frustum frustum, double x, double y, double z) {
         if (super.shouldRender(rocket, frustum, x, y, z)) return true;
-        return rocket.enginesActive()
+        return (rocket.enginesActive() || ReentrySound.active(rocket))
                 && rocket.shouldRender(x, y, z)
                 && frustum.isVisible(rocket.getBoundingBoxForCulling()
                         .expandTowards(0, -10, 0)
@@ -74,6 +74,7 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
         }
         RocketExhaust.render(rocket, partialTick, pose, buffers);
         pose.popPose();
+        ReentryGlow.render(rocket, partialTick, pose, buffers);
         super.render(rocket, yaw, partialTick, pose, buffers, light);
     }
 

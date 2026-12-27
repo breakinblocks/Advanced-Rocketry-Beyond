@@ -172,4 +172,33 @@ public final class AtmosphereVisualTests {
                 "Twilight did not require a horizon sun and an atmosphere");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void entryHeatFollowsTheAir(GameTestHelper helper) {
+        for (double radii = .7; radii < 1.2; radii += .01)
+            helper.assertTrue(AtmosphereVisuals.orbitHeat(0, radii) == 0, "A world without air heats a ship in space");
+        for (double height = 0; height < 300; height += 5)
+            helper.assertTrue(
+                    AtmosphereVisuals.descentHeat(0, height) == 0, "A world without air heats a landing ship");
+        for (int pressure : new int[] {10, 100, 200, 800}) {
+            float crossing = AtmosphereVisuals.orbitHeat(pressure, Math.sqrt(.5));
+            helper.assertTrue(crossing > 0 && crossing <= 1, "Pressure " + pressure + " gives heat " + crossing);
+            helper.assertTrue(
+                    crossing == AtmosphereVisuals.descentHeat(pressure, 200), "The heat jumps when the ship crosses");
+            helper.assertTrue(
+                    AtmosphereVisuals.orbitHeat(pressure, 1.1) == 0 && AtmosphereVisuals.descentHeat(pressure, 45) == 0,
+                    "The ship is hot in high orbit or at the flip");
+            float before = crossing;
+            for (int height = 200; height >= 0; height--) {
+                float now = AtmosphereVisuals.descentHeat(pressure, height);
+                helper.assertTrue(now <= before, "The ship heats up again at " + height);
+                before = now;
+            }
+        }
+        helper.assertTrue(
+                AtmosphereVisuals.descentHeat(20, 200) < AtmosphereVisuals.descentHeat(100, 200)
+                        && AtmosphereVisuals.descentHeat(100, 200) < AtmosphereVisuals.descentHeat(200, 200),
+                "Denser air does not heat more");
+        helper.succeed();
+    }
 }

@@ -635,6 +635,7 @@
   "hud.adv_rocketry.atmosphere_warning": "Unsafe atmosphere: %s",
   "hud.adv_rocketry.breathable": "Breathable",
   "hud.adv_rocketry.flight_altitude": "ALT %s m",
+  "hud.adv_rocketry.flight_heat": "HEAT %s%%",
   "hud.adv_rocketry.flight_vertical": "V/S %s m/s",
   "hud.adv_rocketry.oxygen": "Oxygen",
   "hud.adv_rocketry.oxygen_amount": "%s / %s mB",

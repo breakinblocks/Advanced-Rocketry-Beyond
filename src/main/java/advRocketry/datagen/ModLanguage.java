@@ -64,6 +64,7 @@ final class ModLanguage extends LanguageProvider {
                         default -> javaTitle(name);
                     });
         add("hud.adv_rocketry.flight_altitude", "ALT %s m");
+        add("hud.adv_rocketry.flight_heat", "HEAT %s%%");
         add("hud.adv_rocketry.flight_vertical", "V/S %s m/s");
         add("message.adv_rocketry.assembly.protected", "Assembly is not allowed at %s");
         addItem();

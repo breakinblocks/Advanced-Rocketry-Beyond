@@ -58,6 +58,7 @@ public final class RocketClient {
     private static final KeyMapping ORBIT = key("enter_orbit", GLFW.GLFW_KEY_O);
     private static int sequence;
     private static final Map<RocketEntity, RocketEngineSound> ENGINE_SOUNDS = new IdentityHashMap<>();
+    private static final Map<RocketEntity, ReentrySound> REENTRY_SOUNDS = new IdentityHashMap<>();
 
     private RocketClient() {}
 
@@ -72,12 +73,17 @@ public final class RocketClient {
 
     public static void camera(ViewportEvent.ComputeCameraAngles event) {
         if (!(event.getCamera().getEntity().getVehicle() instanceof RocketEntity rocket)) return;
-        Quaterniondc attitude = rocket.attitude((float) event.getPartialTick());
-        if (attitude == null) return;
-        Vector3d view = OrbitalMotion.view(attitude, event.getYaw(), event.getPitch());
-        event.setYaw((float) view.x);
-        event.setPitch((float) view.y);
-        event.setRoll((float) view.z);
+        float partial = (float) event.getPartialTick();
+        Quaterniondc attitude = rocket.attitude(partial);
+        if (attitude != null) {
+            Vector3d view = OrbitalMotion.view(attitude, event.getYaw(), event.getPitch());
+            event.setYaw((float) view.x);
+            event.setPitch((float) view.y);
+            event.setRoll((float) view.z);
+        }
+        if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+        event.setPitch(event.getPitch() + ReentryGlow.shake(rocket, partial, 0));
+        event.setRoll(event.getRoll() + ReentryGlow.shake(rocket, partial, 1));
     }
 
     public static void keys(RegisterKeyMappingsEvent event) {
@@ -264,12 +270,17 @@ public final class RocketClient {
 
     public static void tick(ClientTickEvent.Post event) {
         ENGINE_SOUNDS.entrySet().removeIf(entry -> entry.getValue().isStopped());
+        REENTRY_SOUNDS.entrySet().removeIf(entry -> entry.getValue().isStopped());
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
         for (var entity : minecraft.level.entitiesForRendering()) {
-            if (!(entity instanceof RocketEntity rocket)
-                    || !RocketEngineSound.active(rocket)
-                    || ENGINE_SOUNDS.containsKey(rocket)) continue;
+            if (!(entity instanceof RocketEntity rocket)) continue;
+            if (ReentrySound.active(rocket) && !REENTRY_SOUNDS.containsKey(rocket)) {
+                ReentrySound roar = new ReentrySound(rocket);
+                REENTRY_SOUNDS.put(rocket, roar);
+                minecraft.getSoundManager().play(roar);
+            }
+            if (!RocketEngineSound.active(rocket) || ENGINE_SOUNDS.containsKey(rocket)) continue;
             RocketEngineSound sound = new RocketEngineSound(rocket);
             ENGINE_SOUNDS.put(rocket, sound);
             minecraft.getSoundManager().play(sound);

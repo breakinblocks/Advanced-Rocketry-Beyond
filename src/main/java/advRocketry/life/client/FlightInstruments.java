@@ -2,6 +2,7 @@ package advRocketry.life.client;
 
 import advRocketry.client.effects.EffectProfiles;
 import advRocketry.rocket.RocketEntity;
+import advRocketry.rocket.client.ReentryGlow;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +11,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** Camera-relative pitch ladder and measured altitude/vertical-speed tapes. */
 public final class FlightInstruments {
+    private static final int HEAT_COLOR = 0xFFFF9A40;
+
     private static RocketEntity trackedRocket;
     private static double previousAltitude;
     private static long previousTick;
@@ -70,6 +73,10 @@ public final class FlightInstruments {
         graphics.disableScissor();
         graphics.hLine(x - 6, x + 6, y, color);
         graphics.vLine(x, y - 3, y + 3, color);
+        int heat = Math.round(ReentryGlow.heat(rocket) * 100);
+        if (heat > 0)
+            graphics.drawCenteredString(
+                    client.font, Component.translatable("hud.adv_rocketry.flight_heat", heat), x, y + 77, HEAT_COLOR);
         if (orbital) return;
         int altitude = (int) Math.floor(rocket.getY());
         int speed = rocket == trackedRocket ? verticalSpeed : 0;
