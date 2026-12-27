@@ -54,6 +54,7 @@ public final class DistantTerrainView {
     private static final float PACK_RED = .4f;
     private static final float PACK_GREEN = .3f;
     private static final float PACK_BLUE = .1f;
+    private static final double PACK_FOG_PUSH = .6;
     private static final int WATER_DEPTH = 0xB4B4B4;
     private static final int LEAF_GAPS = 0xA8A8A8;
 
@@ -149,6 +150,10 @@ public final class DistantTerrainView {
         if (strength <= 0) return distance;
         double push = Math.min(FOG_PUSH, 3 / Math.max(1e-6, density(planet) * HAZE) / 256);
         return (float) (distance * (1 + strength * Math.max(0, push - 1)));
+    }
+
+    public static int packDistance(int distance) {
+        return (int) Math.round(distance * (1 + strength * PACK_FOG_PUSH));
     }
 
     private static double density(Planet planet) {
