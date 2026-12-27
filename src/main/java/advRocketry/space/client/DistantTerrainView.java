@@ -1,6 +1,7 @@
 package advRocketry.space.client;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.AdvancedRocketryConfig.TerrainDetail;
 import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.SpaceNavigation;
@@ -15,6 +16,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -78,6 +80,7 @@ public final class DistantTerrainView {
         final DistantTerrainRing[] rings = new DistantTerrainRing[DistantTerrainRing.RINGS];
         final VertexBuffer[] meshes = new VertexBuffer[DistantTerrainRing.RINGS];
         final boolean[] changed = new boolean[DistantTerrainRing.RINGS];
+        int step;
 
         Area(int x, int z) {
             this.x = x;
@@ -92,6 +95,9 @@ public final class DistantTerrainView {
         boolean build(Minecraft client) {
             boolean complete = true;
             boolean built = false;
+            int wanted = AdvancedRocketryConfig.distantTerrain().step();
+            if (step != wanted) Arrays.fill(changed, true);
+            step = wanted;
             for (int ring = 0; ring < rings.length; ring++) {
                 if (changed[ring] && !built) {
                     changed[ring] = false;
@@ -107,7 +113,7 @@ public final class DistantTerrainView {
             if (meshes[ring] == null) meshes[ring] = new VertexBuffer(VertexBuffer.Usage.STATIC);
             BufferBuilder buffer =
                     Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            mesh(client, rings[ring], buffer);
+            mesh(client, rings[ring], step, buffer);
             meshes[ring].bind();
             meshes[ring].upload(buffer.buildOrThrow());
             VertexBuffer.unbind();
@@ -137,7 +143,7 @@ public final class DistantTerrainView {
     private DistantTerrainView() {}
 
     public static void receive(DistantTerrainRing ring) {
-        if (!AdvancedRocketryConfig.distantTerrain()) return;
+        if (AdvancedRocketryConfig.distantTerrain() == TerrainDetail.OFF) return;
         Area shown = SHOWN.get(ring.level());
         boolean current = shown != null && shown.x == ring.x() && shown.z == ring.z();
         Area area = current ? shown : INCOMING.get(ring.level());
@@ -191,7 +197,9 @@ public final class DistantTerrainView {
         double step = seconds / FADE_SECONDS;
         lastFrame = now;
         strength = 0;
-        if (client.level == null || client.player == null || !AdvancedRocketryConfig.distantTerrain()) return;
+        if (client.level == null
+                || client.player == null
+                || AdvancedRocketryConfig.distantTerrain() == TerrainDetail.OFF) return;
         ResourceLocation level = client.level.dimension().location();
         Planet planet = GalaxySync.clientPlanet(level);
         if (planet != null && planet.id == GalaxyData.SPACE_ID) {
@@ -352,7 +360,7 @@ public final class DistantTerrainView {
         return part * part * (3 - 2 * part);
     }
 
-    private static void mesh(Minecraft client, DistantTerrainRing ring, BufferBuilder buffer) {
+    private static void mesh(Minecraft client, DistantTerrainRing ring, int step, BufferBuilder buffer) {
         int spacing = DistantTerrainRing.spacing(ring.ring()), half = DistantTerrainRing.CELLS / 2;
         int[] palette = new int[ring.palette().size()];
         for (int entry = 0; entry < palette.length; entry++)
@@ -360,12 +368,12 @@ public final class DistantTerrainView {
         float[] heights = new float[DistantTerrainRing.COUNT];
         int[] colors = new int[DistantTerrainRing.COUNT];
         for (int point = 0; point < heights.length; point++) heights[point] = ring.heights()[point];
-        if (ring.ring() < DistantTerrainRing.RINGS - 1) joinEdges(heights);
+        if (ring.ring() < DistantTerrainRing.RINGS - 1) joinEdges(heights, 4 * step);
         for (int row = 0; row < DistantTerrainRing.POINTS; row++)
             for (int column = 0; column < DistantTerrainRing.POINTS; column++) {
                 int point = index(column, row);
-                int west = Math.max(0, column - 1), east = Math.min(DistantTerrainRing.CELLS, column + 1);
-                int north = Math.max(0, row - 1), south = Math.min(DistantTerrainRing.CELLS, row + 1);
+                int west = Math.max(0, column - step), east = Math.min(DistantTerrainRing.CELLS, column + step);
+                int north = Math.max(0, row - step), south = Math.min(DistantTerrainRing.CELLS, row + step);
                 float slopeX = (heights[index(east, row)] - heights[index(west, row)]) / ((east - west) * spacing);
                 float slopeZ =
                         (heights[index(column, south)] - heights[index(column, north)]) / ((south - north) * spacing);
@@ -373,27 +381,27 @@ public final class DistantTerrainView {
                 colors[point] = shaded(palette[Byte.toUnsignedInt(ring.surfaces()[point])], shade);
             }
         int inner = ring.ring() == 0 ? 0 : half / 4;
-        for (int row = 0; row < DistantTerrainRing.CELLS; row++)
-            for (int column = 0; column < DistantTerrainRing.CELLS; column++) {
+        for (int row = 0; row < DistantTerrainRing.CELLS; row += step)
+            for (int column = 0; column < DistantTerrainRing.CELLS; column += step) {
                 if (column >= half - inner && column < half + inner && row >= half - inner && row < half + inner)
                     continue;
                 vertex(buffer, heights, colors, column, row, spacing);
-                vertex(buffer, heights, colors, column, row + 1, spacing);
-                vertex(buffer, heights, colors, column + 1, row + 1, spacing);
-                vertex(buffer, heights, colors, column + 1, row, spacing);
+                vertex(buffer, heights, colors, column, row + step, spacing);
+                vertex(buffer, heights, colors, column + step, row + step, spacing);
+                vertex(buffer, heights, colors, column + step, row, spacing);
             }
     }
 
-    private static void joinEdges(float[] heights) {
+    private static void joinEdges(float[] heights, int group) {
         for (int step = 0; step < DistantTerrainRing.POINTS; step++) {
-            if (step % 4 == 0) continue;
-            int before = step - step % 4;
-            float part = step % 4 / 4f;
+            if (step % group == 0) continue;
+            int before = step - step % group;
+            float part = step % group / (float) group;
             for (int edge = 0; edge <= DistantTerrainRing.CELLS; edge += DistantTerrainRing.CELLS) {
                 heights[index(step, edge)] =
-                        Mth.lerp(part, heights[index(before, edge)], heights[index(before + 4, edge)]);
+                        Mth.lerp(part, heights[index(before, edge)], heights[index(before + group, edge)]);
                 heights[index(edge, step)] =
-                        Mth.lerp(part, heights[index(edge, before)], heights[index(edge, before + 4)]);
+                        Mth.lerp(part, heights[index(edge, before)], heights[index(edge, before + group)]);
             }
         }
     }

@@ -85,7 +85,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.BooleanValue PLANET_SKY_OVERRIDE;
     private static final ModConfigSpec.BooleanValue STATION_SKY_OVERRIDE;
     private static final ModConfigSpec.BooleanValue OVERWORLD_SKY_OVERRIDE;
-    private static final ModConfigSpec.BooleanValue DISTANT_TERRAIN;
+    private static final ModConfigSpec.EnumValue<TerrainDetail> DISTANT_TERRAIN;
     private static final ModConfigSpec.BooleanValue ADVANCED_VFX;
     private static final ModConfigSpec.BooleanValue REDUCED_MOTION;
     private static final ModConfigSpec.BooleanValue SINGULARITY_DISTORTION;
@@ -263,12 +263,28 @@ public final class AdvancedRocketryConfig {
         STATION_SKY_OVERRIDE = client.define("StationSkyOverride", true);
         OVERWORLD_SKY_OVERRIDE = client.define("overworldSkyOverride", true);
         ADVANCED_VFX = client.define("advancedVFX", true);
-        DISTANT_TERRAIN = client.define("distantTerrain", true);
+        DISTANT_TERRAIN = client.defineEnum("distantTerrainDetail", TerrainDetail.FULL);
         REDUCED_MOTION = client.define("reducedMotion", false);
         SINGULARITY_DISTORTION = client.define("singularityDistortion", true);
         EFFECT_DETAIL = client.defineInRange("effectDetail", 2, 0, 2);
         client.pop();
         CLIENT_SPEC = client.build();
+    }
+
+    public enum TerrainDetail {
+        FULL(1),
+        REDUCED(2),
+        OFF(0);
+
+        private final int step;
+
+        TerrainDetail(int step) {
+            this.step = step;
+        }
+
+        public int step() {
+            return step;
+        }
     }
 
     private AdvancedRocketryConfig() {}
@@ -403,7 +419,7 @@ public final class AdvancedRocketryConfig {
         return client(OVERWORLD_SKY_OVERRIDE);
     }
 
-    public static boolean distantTerrain() {
+    public static TerrainDetail distantTerrain() {
         return client(DISTANT_TERRAIN);
     }
 

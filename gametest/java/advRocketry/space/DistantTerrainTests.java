@@ -2,7 +2,9 @@ package advRocketry.space;
 
 import com.mojang.logging.LogUtils;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -183,6 +185,31 @@ public final class DistantTerrainTests {
                         && read.palette().equals(after.palette())
                         && buffer.readableBytes() == 0,
                 "A terrain ring changed on its way to the client");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void distantTerrainFitsItsNetworkBudget(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<DistantTerrainRing.Surface> palette = new ArrayList<>();
+        for (int entry = 0; entry < DistantTerrainRing.PALETTE_LIMIT; entry++)
+            palette.add(new DistantTerrainRing.Surface(1 << 20, 1 << 14));
+        var ring = new DistantTerrainRing(
+                level.dimension().location(),
+                0,
+                0,
+                0,
+                new short[DistantTerrainRing.COUNT],
+                new byte[DistantTerrainRing.COUNT],
+                palette);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess(), ConnectionType.NEOFORGE);
+        DistantTerrainRing.CODEC.encode(buffer, ring);
+        int largest = buffer.readableBytes();
+        buffer.release();
+        LogUtils.getLogger().info("The largest terrain ring takes {} bytes", largest);
+        helper.assertTrue(
+                largest * DistantTerrainRing.RINGS * 2 <= 256 * 1024,
+                "Leaving one world for another sends " + largest * DistantTerrainRing.RINGS * 2 + " bytes");
         helper.succeed();
     }
 }
