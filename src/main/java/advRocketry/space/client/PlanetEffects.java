@@ -140,6 +140,7 @@ public final class PlanetEffects extends DimensionSpecialEffects {
         BeaconFinderItem.clearClient();
         GalaxySync.clearClient();
         PlanetSky.clear();
+        DistantTerrainView.clear();
     }
 
     public static void fog(ViewportEvent.RenderFog event) {
@@ -153,8 +154,8 @@ public final class PlanetEffects extends DimensionSpecialEffects {
         if (planet == null) return;
         int pressure = AtmosphereSync.clientPressure(client.level.dimension().location(), planet.atmosphere);
         var fog = AtmosphereVisuals.fog(pressure, visor("atmosphere_upgrade"), event.getFarPlaneDistance());
-        event.setNearPlaneDistance(fog.near());
-        event.setFarPlaneDistance(fog.far());
+        event.setNearPlaneDistance(DistantTerrainView.fog(planet, fog.near()));
+        event.setFarPlaneDistance(DistantTerrainView.fog(planet, fog.far()));
         event.setCanceled(true);
     }
 

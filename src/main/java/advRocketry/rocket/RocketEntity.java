@@ -1003,6 +1003,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             seatReturningCrew(serverLevel);
             return;
         }
+        if (flight() != 0 && tickCount % 20 == 0) FlightApproach.showTerrain(this, serverLevel, getX(), getZ());
         if (holdForCrew(serverLevel) || arrivalWait.holds(this)) return;
         LegacyFlight.tick(this, serverLevel);
     }

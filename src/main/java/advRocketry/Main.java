@@ -41,6 +41,7 @@ import advRocketry.rocket.SpaceFlightControl;
 import advRocketry.rocket.TransferSaves;
 import advRocketry.space.AdvancementLogic;
 import advRocketry.space.BiomeMaterials;
+import advRocketry.space.DistantTerrain;
 import advRocketry.space.GalaxySync;
 import advRocketry.space.OreWorldgen;
 import advRocketry.space.PlanetBiomeCatalog;
@@ -138,6 +139,8 @@ public final class Main {
         NeoForge.EVENT_BUS.addListener(FlightOwnership::joining);
         NeoForge.EVENT_BUS.addListener(FlightOwnership::playerLoggedIn);
         NeoForge.EVENT_BUS.addListener(FlightOwnership::serverStopped);
+        NeoForge.EVENT_BUS.addListener(DistantTerrain::stopping);
+        ServerSchedule.every(2, DistantTerrain::tick);
         ServerSchedule.every(20, GalaxySync::syncStations);
         ServerSchedule.every(40, BeaconLogic::sendFinders);
         NeoForge.EVENT_BUS.addListener(ElevatorCapsule::serverStopped);
@@ -149,6 +152,7 @@ public final class Main {
         bus.addListener(ProjectorSelection::register);
         bus.addListener(HovercraftControl::register);
         bus.addListener(GalaxySync::register);
+        bus.addListener(DistantTerrain::register);
         bus.addListener(DockingPortConfig::register);
         bus.addListener(StationChipAction::register);
         bus.addListener(JetpackControl::register);

@@ -3,6 +3,7 @@ package advRocketry.rocket;
 import advRocketry.AdvancedRocketryConfig;
 import advRocketry.orbit.Station;
 import advRocketry.orbit.StationLogic;
+import advRocketry.space.DistantTerrain;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
@@ -221,6 +222,7 @@ final class FlightApproach {
 
     private static void surround(RocketEntity rocket, ServerLevel level, double x, double z) {
         if (rocket.getPassengers().stream().noneMatch(ServerPlayer.class::isInstance)) return;
+        showTerrain(rocket, level, x, z);
         int reach = Math.min(SURROUNDINGS, level.getServer().getPlayerList().getViewDistance());
         int centerX = SectionPos.blockToSectionCoord(x), centerZ = SectionPos.blockToSectionCoord(z);
         int missing = 0;
@@ -230,6 +232,11 @@ final class FlightApproach {
             level.getChunkSource().addRegionTicket(TICKET, chunk, 0, chunk);
             if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) missing++;
         }
+    }
+
+    static void showTerrain(RocketEntity rocket, ServerLevel level, double x, double z) {
+        for (var passenger : rocket.getPassengers())
+            if (passenger instanceof ServerPlayer player) DistantTerrain.want(player, level, x, z);
     }
 
     private static void request(ServerLevel level, Set<ChunkPos> area) {

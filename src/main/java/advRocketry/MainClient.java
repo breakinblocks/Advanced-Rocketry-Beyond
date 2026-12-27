@@ -47,6 +47,7 @@ import advRocketry.rocket.client.RocketExhaust;
 import advRocketry.rocket.client.RocketSmoke;
 import advRocketry.rocket.client.SectionGridReuse;
 import advRocketry.rocket.client.ShaderReuse;
+import advRocketry.space.client.DistantTerrainView;
 import advRocketry.space.client.PlanetClouds;
 import advRocketry.space.client.PlanetEffects;
 import advRocketry.space.client.PlanetSky;
@@ -136,6 +137,7 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(ZeroGravityClient::tick);
         NeoForge.EVENT_BUS.addListener(PlanetEffects::fog);
         NeoForge.EVENT_BUS.addListener(PlanetEffects::afterSky);
+        NeoForge.EVENT_BUS.addListener(DistantTerrainView::render);
         NeoForge.EVENT_BUS.addListener(PlanetEffects::disconnected);
         NeoForge.EVENT_BUS.addListener(StructurePreview::render);
         NeoForge.EVENT_BUS.addListener(MainClient::formedPartHighlight);
