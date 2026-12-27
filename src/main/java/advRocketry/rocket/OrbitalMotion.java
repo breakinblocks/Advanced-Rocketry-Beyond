@@ -130,9 +130,10 @@ public final class OrbitalMotion {
                     .rotateX(-Math.toRadians(ship.spin.x))
                     .rotateZ(Math.toRadians(ship.spin.z))
                     .normalize();
-            Vec3 nose = rotate(ship.attitude, new Vec3(0, 0, 1));
-            if (nose.horizontalDistanceSqr() > 1e-4) ship.yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
         }
+        Quaterniond level = upright(outward(ship, galaxy, ticks)).conjugate();
+        Vec3 nose = rotate(level.mul(ship.attitude), new Vec3(0, 0, 1));
+        if (nose.horizontalDistanceSqr() > 1e-4) ship.yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
         if (ship.velocity.length() > MAX_SPEED)
             ship.velocity = ship.velocity.normalize().scale(MAX_SPEED);
         approach(ship, before, galaxy, ticks, piloted);
@@ -313,6 +314,37 @@ public final class OrbitalMotion {
     static void face(SpaceNavigation ship, float yaw) {
         ship.yaw = yaw;
         ship.attitude = attitude(0, 0, 0, 0, yaw);
+    }
+
+    static void startOver(SpaceNavigation ship, GalaxyData galaxy, long ticks, float dayAngle) {
+        Planet center = galaxy.planets.get(ship.focus);
+        Planet body = galaxy.planets.get(ship.reference);
+        if (center == null || body == null) return;
+        Vec3 place = local(body, center, galaxy, ticks);
+        Vec3 sun = SpaceNavigation.bodyPosition(center, galaxy.stars.get(ship.star), null, ticks)
+                .add(place)
+                .scale(-1);
+        if (sun.lengthSqr() < 1e-6) return;
+        double height = ship.position.distanceTo(place);
+        Quaterniond turn = new Quaterniond().rotateY(dayAngle * Math.PI * 2);
+        ship.position = place.add(rotate(turn, sun.normalize()).scale(height));
+    }
+
+    static void faceAbove(SpaceNavigation ship, float yaw, GalaxyData galaxy, long ticks) {
+        face(ship, yaw);
+        ship.attitude.premul(upright(outward(ship, galaxy, ticks)));
+    }
+
+    static Vec3 outward(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        Planet center = galaxy.planets.get(ship.focus);
+        Planet body = galaxy.planets.get(ship.reference);
+        if (center == null || body == null) return new Vec3(0, 1, 0);
+        return ship.position.subtract(local(body, center, galaxy, ticks));
+    }
+
+    public static Quaterniond upright(Vec3 outward) {
+        if (outward.lengthSqr() < 1e-6) return new Quaterniond();
+        return new Quaterniond().rotationTo(0, 1, 0, outward.x, outward.y, outward.z);
     }
 
     public static Vector3d view(Quaterniondc attitude, float yaw, float pitch) {

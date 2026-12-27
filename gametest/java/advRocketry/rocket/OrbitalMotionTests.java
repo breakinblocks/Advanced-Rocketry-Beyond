@@ -10,6 +10,7 @@ import java.util.Deque;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -225,6 +226,50 @@ public final class OrbitalMotionTests {
         ship.velocity = up;
         OrbitalMotion.tick(ship, galaxy, ++ship.tick, new OrbitalMotion.Input(1, 1, 1, 1, 1, 1), true);
         near(helper, ship.velocity, up, .3, "Controls worked with RCS off");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void launchStartsOverTheSideThatWasLeft(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        for (int planet : new int[] {PLANET, MOON})
+            for (float angle : new float[] {0, .2f, .5f, .8f}) {
+                SpaceNavigation ship = OrbitalMotion.launch(galaxy.planets.get(planet), galaxy, 0);
+                Planet center = galaxy.planets.get(ship.focus);
+                Vec3 place = OrbitalMotion.local(galaxy.planets.get(ship.reference), center, galaxy, 0);
+                double height = ship.position.distanceTo(place);
+                OrbitalMotion.startOver(ship, galaxy, 0, angle);
+                Vec3 up = ship.position.subtract(place);
+                Vec3 sun = SpaceNavigation.bodyPosition(center, galaxy.stars.get(ship.star), null, 0)
+                        .add(place)
+                        .scale(-1)
+                        .normalize();
+                helper.assertTrue(Math.abs(up.length() - height) < 1e-6, "The start height changed");
+                helper.assertTrue(
+                        Math.abs(up.normalize().dot(sun) - Math.cos(angle * Math.PI * 2)) < 1e-3,
+                        "Planet " + planet + " at " + angle + " starts over the wrong side");
+            }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void headingIsMeasuredOverTheGroundBelow(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        Vec3[] sides = {
+            new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0), new Vec3(.3, -.5, .8)
+        };
+        for (Vec3 side : sides)
+            for (float yaw : new float[] {-135, 0, 60}) {
+                SpaceNavigation ship = still(galaxy);
+                ship.position = moon(galaxy, 0).add(side.normalize().scale(1200));
+                OrbitalMotion.faceAbove(ship, yaw, galaxy, 0);
+                near(helper, turned(ship, 0, 1, 0), side.normalize(), 1e-6, "The planet is not below the ship");
+                ship.yaw = 0;
+                OrbitalMotion.tick(ship, galaxy, 1, OrbitalMotion.Input.NONE, true);
+                helper.assertTrue(
+                        Math.abs(Mth.wrapDegrees(ship.yaw - yaw)) < 2,
+                        "Heading " + yaw + " above " + side + " became " + ship.yaw);
+            }
         helper.succeed();
     }
 

@@ -672,8 +672,17 @@ public final class FlightOwnershipTests {
             flight.rocket().enterSpaceFlight(flight.earth);
             RocketEntity rocket = flight.rocket();
             ServerPlayer pilot = flight.crew.getFirst();
+            Vec3 outward = OrbitalMotion.outward(
+                            rocket.navigation, GalaxyData.get(flight.earth.getServer()), rocket.navigation.tick)
+                    .normalize();
+            Quaterniond ground = OrbitalMotion.upright(outward).conjugate();
             helper.assertTrue(
-                    OrbitalMotion.rotate(rocket.navigation.attitude, new Vec3(0, 0, 1)).x < -.999,
+                    OrbitalMotion.rotate(rocket.navigation.attitude, new Vec3(0, 1, 0))
+                                    .dot(outward)
+                            > .999,
+                    "The planet is not below the ship");
+            helper.assertTrue(
+                    OrbitalMotion.rotate(ground.mul(rocket.navigation.attitude), new Vec3(0, 0, 1)).x < -.999,
                     "The launch heading was lost");
             rocket.orbitalControls(flight.crew.get(1), control(rocket, 5, 1, false));
             rocket.orbitalControls(pilot, control(flight.rocket(), 5, 2, false));

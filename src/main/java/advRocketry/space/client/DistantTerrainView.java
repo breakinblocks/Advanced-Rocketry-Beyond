@@ -3,7 +3,10 @@ package advRocketry.space.client;
 import advRocketry.AdvancedRocketryConfig;
 import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.rocket.RocketEntity;
+import advRocketry.rocket.SpaceNavigation;
+import advRocketry.rocket.client.ArrivalView;
 import advRocketry.space.DistantTerrainRing;
+import advRocketry.space.GalaxyData;
 import advRocketry.space.GalaxySync;
 import advRocketry.space.Planet;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -17,6 +20,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -33,10 +37,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FogType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 public final class DistantTerrainView {
@@ -55,6 +62,13 @@ public final class DistantTerrainView {
     private static final float PACK_GREEN = .3f;
     private static final float PACK_BLUE = .1f;
     private static final double PACK_FOG_PUSH = .6;
+    private static final double LEAVE_SECONDS = 6;
+    private static final double GLOBE_FROM = .75;
+    private static final double GLOBE_BY = 1.08;
+    private static final double GLOBE_SOLID = .12;
+    private static final double ARRIVAL_HEIGHT = 200;
+    private static final double MESH_REACH = 15500;
+    private static final double FOLLOW_RATE = 8;
     private static final int WATER_DEPTH = 0xB4B4B4;
     private static final int LEAF_GAPS = 0xA8A8A8;
 
@@ -110,6 +124,12 @@ public final class DistantTerrainView {
 
     private static final Map<ResourceLocation, Area> SHOWN = new LinkedHashMap<>(4, .75f, true);
     private static final Map<ResourceLocation, Area> INCOMING = new HashMap<>();
+
+    private record Departure(ResourceLocation level, double x, double height, double z, float[] light, float[] haze) {}
+
+    private static @Nullable Departure departure;
+    private static double leaving;
+    private static double nearness;
     private static double aboard;
     private static double strength;
     private static long lastFrame;
@@ -144,6 +164,9 @@ public final class DistantTerrainView {
         INCOMING.clear();
         aboard = 0;
         strength = 0;
+        departure = null;
+        leaving = 0;
+        nearness = 0;
     }
 
     static float fog(Planet planet, float distance) {
@@ -164,13 +187,20 @@ public final class DistantTerrainView {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || ShaderCompatibility.shadowPass()) return;
         Minecraft client = Minecraft.getInstance();
         long now = System.nanoTime();
-        double step = Math.min(.1, (now - lastFrame) / 1e9) / FADE_SECONDS;
+        double seconds = Math.min(.1, (now - lastFrame) / 1e9);
+        double step = seconds / FADE_SECONDS;
         lastFrame = now;
         strength = 0;
         if (client.level == null || client.player == null || !AdvancedRocketryConfig.distantTerrain()) return;
         ResourceLocation level = client.level.dimension().location();
-        Area area = SHOWN.get(level);
         Planet planet = GalaxySync.clientPlanet(level);
+        if (planet != null && planet.id == GalaxyData.SPACE_ID) {
+            aboard = 0;
+            orbit(event, client, seconds);
+            return;
+        }
+        nearness = 0;
+        Area area = SHOWN.get(level);
         var shader = SkyLayerShader.terrain;
         boolean ready = area != null && planet != null && shader != null && area.build(client);
         boolean flying = client.player.getRootVehicle() instanceof RocketEntity rocket && rocket.flight() != 0;
@@ -184,18 +214,106 @@ public final class DistantTerrainView {
         if (strength <= 0) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         float[] haze = RenderSystem.getShaderFogColor();
+        float[] light = light(client.level.getSkyDarken(partial));
+        departure = new Departure(
+                level, camera.x, camera.y - area.ground(), camera.z, light, new float[] {haze[0], haze[1], haze[2]});
+        leaving = 1;
         shader.safeGetUniform("Offset")
                 .set((float) (area.x - camera.x), (float) -camera.y, (float) (area.z - camera.z));
         shader.safeGetUniform("Radius").set(RADIUS);
-        float day = client.level.getSkyDarken(partial);
-        float light = day * .95f + .05f;
-        float sun = ShaderCompatibility.shaderPackActive() ? day : 0;
-        shader.safeGetUniform("Light")
-                .set(light * (1 + sun * PACK_RED), light * (1 + sun * PACK_GREEN), light * (1 + sun * PACK_BLUE));
+        shader.safeGetUniform("Sun").set(0f, 1f, 0f, 0f);
+        shader.safeGetUniform("Light").set(light[0], light[1], light[2]);
         shader.safeGetUniform("HazeColor").set(haze[0], haze[1], haze[2]);
         shader.safeGetUniform("Haze").set((float) (density(planet) * HAZE));
         shader.safeGetUniform("HazeStart").set(client.gameRenderer.getRenderDistance());
-        RenderSystem.setShaderColor(1, 1, 1, (float) strength);
+        draw(event, area, shader, event.getModelViewMatrix(), strength);
+    }
+
+    private static void orbit(RenderLevelStageEvent event, Minecraft client, double seconds) {
+        if (ArrivalView.cover() < 1) leaving = Math.max(0, leaving - seconds / LEAVE_SECONDS);
+        var shader = SkyLayerShader.terrain;
+        double ticks =
+                client.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        OrbitFrame frame =
+                client.player.getRootVehicle() instanceof RocketEntity rocket ? OrbitFrame.of(rocket, ticks) : null;
+        Area area = frame == null ? null : area(frame.body());
+        if (area == null || shader == null || !area.build(client)) {
+            nearness = 0;
+            return;
+        }
+        boolean left = departure != null && leaving > 0 && area == SHOWN.get(departure.level());
+        double radii = frame.distance() / SpaceNavigation.radius(frame.body(), false);
+        double wanted = Math.max(1 - smooth(GLOBE_FROM, GLOBE_BY, radii), left ? smooth(0, 1, leaving) : 0);
+        nearness = left && ArrivalView.cover() > 0
+                ? wanted
+                : nearness + (wanted - nearness) * (1 - Math.exp(-seconds * FOLLOW_RATE));
+        if (nearness < .001 || hidden(event)) return;
+        double height = left ? Math.max(1, departure.height()) : ARRIVAL_HEIGHT;
+        double angle = Mth.lerp(
+                Math.clamp((nearness - GLOBE_SOLID) / (1 - GLOBE_SOLID), 0, 1),
+                PlanetSky.globeAngle(frame.body(), frame.distance()),
+                Math.asin(RADIUS / (RADIUS + height)));
+        double radius = Math.min(RADIUS, MESH_REACH / (Math.PI / 2 - angle));
+        double altitude = radius * (1 / Math.sin(angle) - 1);
+        float[] light = left ? departure.light() : light(skyLight(client, frame.body()));
+        float[] haze = left ? departure.haze() : haze(frame.body(), light);
+        Quaternionf upright = new Quaternionf(frame.upright());
+        Vector3f sun =
+                new Quaternionf(upright).conjugate().transform(frame.sun().toVector3f());
+        shader.safeGetUniform("Offset")
+                .set(
+                        (float) (left ? (area.x - departure.x()) * nearness : 0),
+                        (float) -(area.ground() + altitude),
+                        (float) (left ? (area.z - departure.z()) * nearness : 0));
+        shader.safeGetUniform("Radius").set((float) radius);
+        shader.safeGetUniform("Sun").set(sun.x, sun.y, sun.z, (float) (1 - nearness));
+        shader.safeGetUniform("Light").set(light[0], light[1], light[2]);
+        shader.safeGetUniform("HazeColor").set(haze[0], haze[1], haze[2]);
+        shader.safeGetUniform("Haze").set((float) (density(frame.body()) * HAZE * nearness));
+        shader.safeGetUniform("HazeStart").set(client.gameRenderer.getRenderDistance());
+        draw(
+                event,
+                area,
+                shader,
+                new Matrix4f(event.getModelViewMatrix()).rotate(upright),
+                smooth(0, GLOBE_SOLID, nearness));
+    }
+
+    @Nullable
+    private static Area area(Planet body) {
+        for (var entry : SHOWN.entrySet()) {
+            Planet planet = GalaxySync.clientPlanet(entry.getKey());
+            if (planet != null && planet.id == body.id) return entry.getValue();
+        }
+        return null;
+    }
+
+    private static float[] light(float day) {
+        float light = day * .95f + .05f;
+        float sun = ShaderCompatibility.shaderPackActive() ? day : 0;
+        return new float[] {light * (1 + sun * PACK_RED), light * (1 + sun * PACK_GREEN), light * (1 + sun * PACK_BLUE)
+        };
+    }
+
+    private static float skyLight(Minecraft client, Planet body) {
+        Planet space = GalaxySync.clientPlanet(client.level.dimension().location());
+        double time = (client.level.getDayTime() - space.dayTimeOffset) * (double) space.rotationPeriod / 24000;
+        long day = Math.floorMod((long) (time * 24000 / body.rotationPeriod) + body.dayTimeOffset, 24000L);
+        double part = Mth.frac(day / 24000d - .25);
+        float angle = (float) (part * 2 + .5 - Math.cos(part * Math.PI) / 2) / 3;
+        return Mth.clamp(Mth.cos(angle * Mth.TWO_PI) * 2 + .2f, 0, 1) * .8f + .2f;
+    }
+
+    private static float[] haze(Planet body, float[] light) {
+        if (body.atmosphere == 0) return new float[3];
+        Vec3 color = Vec3.fromRGB24(body.fogColor);
+        float bright = Math.min(1, light[2]);
+        return new float[] {(float) color.x * bright, (float) color.y * bright, (float) color.z * bright};
+    }
+
+    private static void draw(
+            RenderLevelStageEvent event, Area area, ShaderInstance shader, Matrix4f view, double alpha) {
+        RenderSystem.setShaderColor(1, 1, 1, (float) alpha);
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.depthMask(true);
@@ -205,7 +323,7 @@ public final class DistantTerrainView {
         Matrix4f projection = distant(event.getProjectionMatrix());
         for (VertexBuffer mesh : area.meshes) {
             mesh.bind();
-            mesh.drawWithShader(event.getModelViewMatrix(), projection, shader);
+            mesh.drawWithShader(view, projection, shader);
         }
         VertexBuffer.unbind();
         RenderSystem.setShaderColor(1, 1, 1, 1);

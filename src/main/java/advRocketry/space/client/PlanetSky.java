@@ -312,8 +312,7 @@ public final class PlanetSky {
                     ? Vec3.ZERO
                     : SpaceNavigation.bodyPosition(body, star, focus, ticks);
             Vec3 delta = bodyPosition.subtract(navigation.position);
-            float size = (float) Math.clamp(
-                    SpaceNavigation.radius(body, focus == null) * 100 / Math.max(1, delta.length()), .05, 160);
+            float size = globeSize(body, focus == null, delta.length());
             var orientation = facingRotation(delta);
             PoseStack bodyPose = facing(view, orientation);
             Vec3 light = stellarPosition.subtract(bodyPosition).normalize();
@@ -333,6 +332,18 @@ public final class PlanetSky {
                 }
             }
         }
+    }
+
+    private static float globeSize(Planet body, boolean solar, double distance) {
+        return (float) Math.clamp(SpaceNavigation.radius(body, solar) * 100 / Math.max(1, distance), .05, 160);
+    }
+
+    static double globeAngle(Planet body, double distance) {
+        return Math.atan(globeSize(body, false, distance) * discScale(body) / 100);
+    }
+
+    private static float discScale(Planet planet) {
+        return planet.customIcon.isBlank() ? 5f / 6 : 1;
     }
 
     private static float hash(int index, int salt) {
@@ -404,7 +415,7 @@ public final class PlanetSky {
         RenderSystem.setShaderColor(1, 1, 1, alpha);
         quad(pose.last().pose(), icon, size);
         // The shipped planet sprites have a 60-pixel disc on a 72-pixel canvas.
-        float discScale = planet.customIcon.isBlank() ? 5f / 6 : 1;
+        float discScale = discScale(planet);
         PlanetAccents.render(pose, planet, size * discScale, alpha);
         var lighting = SkyLayerShader.planetLighting;
         if (planet.hasShading() && lighting != null && size > 0) {

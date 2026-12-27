@@ -3,6 +3,10 @@ package advRocketry.rocket.client;
 import advRocketry.rocket.ArrivalSeen;
 import advRocketry.rocket.OrbitalMotion;
 import advRocketry.rocket.RocketEntity;
+import advRocketry.space.GalaxyData;
+import advRocketry.space.GalaxySync;
+import advRocketry.space.Planet;
+import advRocketry.space.client.OrbitFrame;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -26,6 +30,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Quaterniond;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
@@ -48,6 +53,8 @@ public final class ArrivalView {
     private static int steady;
     private static float yaw;
     private static float pitch;
+    private static @Nullable Quaterniond turned;
+    private static @Nullable Quaterniond upright;
     private static double cover;
 
     private ArrivalView() {}
@@ -99,7 +106,7 @@ public final class ArrivalView {
         lastFrame = now;
         if (seatedAt == 0 && rocket != null && client.level != left) {
             seatedAt = now;
-            look(client);
+            look(client, rocket);
         }
         if (fadingSince == 0) {
             boolean shown = seatedAt != 0 && client.screen == null;
@@ -117,13 +124,20 @@ public final class ArrivalView {
         yaw = client.player.getYRot();
         pitch = client.player.getXRot();
         var attitude = rocket.attitude(1);
-        if (attitude == null) return;
-        var view = OrbitalMotion.view(attitude, yaw, pitch);
-        yaw = (float) view.x;
-        pitch = (float) view.y;
+        turned = attitude == null ? null : new Quaterniond(attitude);
+        var frame = attitude == null || client.level == null ? null : OrbitFrame.of(rocket, client.level.getGameTime());
+        upright = frame == null ? null : frame.upright();
     }
 
-    private static void look(Minecraft client) {
+    private static void look(Minecraft client, RocketEntity rocket) {
+        if (turned != null) {
+            Planet planet = GalaxySync.clientPlanet(client.level.dimension().location());
+            boolean ground = planet != null && planet.id != GalaxyData.SPACE_ID && upright != null;
+            var view = OrbitalMotion.view(
+                    ground ? new Quaterniond(upright).conjugate().mul(turned) : turned, yaw, pitch);
+            yaw = (float) view.x;
+            pitch = (float) view.y;
+        } else if (rocket.navigation() != null && rocket.navigation().orbital()) yaw -= rocket.navigation().yaw;
         client.player.setYRot(yaw);
         client.player.yRotO = yaw;
         client.player.setYHeadRot(yaw);

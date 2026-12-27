@@ -42,6 +42,10 @@ public final class SpaceNavigation {
         return orbital;
     }
 
+    public int reference() {
+        return reference;
+    }
+
     public boolean assist() {
         return assist;
     }
