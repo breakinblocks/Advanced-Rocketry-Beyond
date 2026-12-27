@@ -22,6 +22,7 @@ public final class OrbitalMotion {
     private static final double RELEASE_RADII = 8;
     private static final double SURFACE_SHARE = Math.sqrt(.5);
     private static final double STATION_RANGE = 100;
+    private static final double DEPARTURE_GAP = 200;
     private static final double MAX_SPEED = 100;
     private static final double MAIN_THRUST = 2;
     private static final double SIDE_THRUST = .5;
@@ -328,6 +329,20 @@ public final class OrbitalMotion {
         double height = ship.position.distanceTo(place);
         Quaterniond turn = new Quaterniond().rotateY(dayAngle * Math.PI * 2);
         ship.position = place.add(rotate(turn, sun.normalize()).scale(height));
+    }
+
+    static void startBeside(SpaceNavigation ship, GalaxyData galaxy, long ticks, long station) {
+        Planet center = galaxy.planets.get(ship.focus);
+        Planet body = galaxy.planets.get(ship.reference);
+        if (center == null || body == null) return;
+        Vec3 place = local(body, center, galaxy, ticks);
+        List<Map.Entry<Long, Station>> stations = SpaceNavigation.stations(galaxy, body.id);
+        for (int index = 0; index < stations.size(); index++) {
+            if (stations.get(index).getKey() != station) continue;
+            Vec3 dock = SpaceNavigation.stationPosition(body, place, index, stations.size());
+            ship.position = dock.add(dock.subtract(place).normalize().scale(DEPARTURE_GAP));
+            return;
+        }
     }
 
     static void faceAbove(SpaceNavigation ship, float yaw, GalaxyData galaxy, long ticks) {

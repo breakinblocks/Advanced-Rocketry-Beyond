@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -557,6 +558,61 @@ public final class FlightOwnershipTests {
             galaxy.stations.remove(id);
             galaxy.setDirty();
             first.space.removeBlock(pad, false);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void shipsLeaveStations(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 27)) {
+            GalaxyData galaxy = GalaxyData.get(flight.server);
+            flight.rocket().enterSpaceFlight(flight.earth);
+            expect(helper, flight.check(flight.space, 3), "Leaving Earth");
+            flight.save();
+            RocketEntity docked = flight.rocket();
+            BlockPos dock = docked.blockPosition();
+            Station station = new Station();
+            station.deployed = true;
+            station.orbitPlanet = GalaxyData.EARTH_ID;
+            station.x = dock.getX();
+            station.y = 130;
+            station.z = dock.getZ();
+            long id = galaxy.newStation(station);
+            try {
+                docked.navigation = null;
+                docked.sync(RocketEntity.NAVIGATION, new CompoundTag());
+                docked.sync(RocketEntity.FLIGHT, 1);
+                docked.freeLaunch = true;
+                docked.enterSpaceFlight(flight.space);
+                expect(helper, flight.check(flight.space, 3), "Leaving the station");
+                RocketEntity left = flight.rocket();
+                helper.assertTrue(
+                        left.isAddedToLevel()
+                                && FlightSlots.contains(left.blockPosition())
+                                && !left.blockPosition().equals(dock)
+                                && left.navigation != null
+                                && left.navigation.reference() == GalaxyData.EARTH_ID,
+                        "The ship did not start its flight around Earth");
+                long now = flight.earth.getGameTime();
+                Planet earth = galaxy.planets.get(GalaxyData.EARTH_ID);
+                List<Long> stations = SpaceNavigation.stations(galaxy, earth.id).stream()
+                        .map(Map.Entry::getKey)
+                        .toList();
+                double gap = SpaceNavigation.stationPosition(
+                                earth,
+                                OrbitalMotion.local(earth, earth, galaxy, now),
+                                stations.indexOf(id),
+                                stations.size())
+                        .distanceTo(left.navigation.position);
+                helper.assertTrue(
+                        gap > 100 && gap < 300, "The ship started " + gap + " away from the station it had left");
+                helper.assertTrue(
+                        OrbitalMotion.tick(left.navigation, galaxy, now, OrbitalMotion.Input.NONE, true) == null,
+                        "The ship docked again as soon as it had left");
+            } finally {
+                galaxy.stations.remove(id);
+                galaxy.setDirty();
+            }
         }
         helper.succeed();
     }

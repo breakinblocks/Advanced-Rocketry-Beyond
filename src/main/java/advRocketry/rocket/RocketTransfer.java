@@ -42,8 +42,9 @@ final class RocketTransfer {
     static void enterSpaceFlight(RocketEntity rocket, ServerLevel level) {
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Planet origin = galaxy.planet(level);
+        Station station = null;
         if (origin.id == GalaxyData.SPACE_ID) {
-            Station station = StationLogic.at(galaxy, rocket.level(), rocket.blockPosition());
+            station = StationLogic.at(galaxy, rocket.level(), rocket.blockPosition());
             origin = station == null ? null : galaxy.planets.get(station.orbitPlanet);
         }
         if (origin == null || !(rocket.getFirstPassenger() instanceof Player)) {
@@ -82,6 +83,7 @@ final class RocketTransfer {
             long now = level.getServer().overworld().getGameTime();
             if (galaxy.planet(level).id == origin.id)
                 OrbitalMotion.startOver(rocket.navigation, galaxy, now, level.getTimeOfDay(1));
+            else if (station != null) OrbitalMotion.startBeside(rocket.navigation, galaxy, now, station.id);
             OrbitalMotion.faceAbove(rocket.navigation, rocket.getYRot(), galaxy, now);
         }
         rocket.freeLaunch = false;
