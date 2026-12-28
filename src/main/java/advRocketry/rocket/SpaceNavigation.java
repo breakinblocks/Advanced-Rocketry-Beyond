@@ -27,6 +27,8 @@ public final class SpaceNavigation {
     boolean circling;
     boolean aimed;
     boolean burning;
+    int fuel = -1;
+    FlightInstruments.Site site = FlightInstruments.Site.NONE;
 
     @Nullable
     OrbitalMotion.Target target;
@@ -60,6 +62,14 @@ public final class SpaceNavigation {
 
     public boolean burning() {
         return burning;
+    }
+
+    public int fuel() {
+        return fuel;
+    }
+
+    public FlightInstruments.Site site() {
+        return site;
     }
 
     @Nullable
@@ -203,6 +213,8 @@ public final class SpaceNavigation {
             tag.putBoolean("assist", assist);
             tag.putBoolean("circling", circling);
             tag.putBoolean("burning", burning);
+            if (fuel >= 0) tag.putInt("fuel", fuel);
+            if (site != FlightInstruments.Site.NONE) tag.putInt("site", site.ordinal());
             if (landing != null) {
                 CompoundTag spot = new CompoundTag();
                 spot.putInt("planet", landing.planet());
@@ -248,6 +260,8 @@ public final class SpaceNavigation {
             result.assist = !tag.contains("assist") || tag.getBoolean("assist");
             result.circling = tag.getBoolean("circling");
             result.burning = tag.getBoolean("burning");
+            result.fuel = tag.contains("fuel") ? tag.getInt("fuel") : -1;
+            result.site = FlightInstruments.Site.of(tag.getInt("site"));
             if (tag.contains("landing")) {
                 CompoundTag spot = tag.getCompound("landing");
                 result.landing = new Landing(spot.getInt("planet"), spot.getDouble("x"), spot.getDouble("z"));

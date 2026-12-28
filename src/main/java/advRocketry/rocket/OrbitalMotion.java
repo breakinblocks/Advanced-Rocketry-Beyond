@@ -174,6 +174,10 @@ public final class OrbitalMotion {
         return velocity.scale((MIN_APPROACH + excess / (1 + drag * excess * step)) / speed);
     }
 
+    static double surface(Planet body) {
+        return SpaceNavigation.radius(body, false) * SURFACE_SHARE;
+    }
+
     private static double strength(Planet body) {
         double radius = SpaceNavigation.radius(body, false);
         double pull = Math.min(SURFACE_PULL * Math.max(0, body.gravity), MAX_ORBIT_SPEED * MAX_ORBIT_SPEED / radius);

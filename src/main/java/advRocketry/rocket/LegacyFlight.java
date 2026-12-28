@@ -35,6 +35,7 @@ final class LegacyFlight {
                 arrival = rocket.navigation.navigate(galaxy, now);
             }
             rocket.setYRot(rocket.navigation.yaw);
+            rocket.navigation.fuel = FlightInstruments.fuel(rocket);
             rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
             FlightApproach.tick(rocket, level);
             if (rocket.navigation.orbital

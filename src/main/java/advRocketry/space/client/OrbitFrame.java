@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 
-public record OrbitFrame(Planet body, Quaterniond upright, double distance, Vec3 sun) {
+public record OrbitFrame(Planet body, Quaterniond upright, Vec3 outward, Vec3 sun) {
     @Nullable
     public static OrbitFrame of(RocketEntity rocket, double ticks) {
         SpaceNavigation ship = rocket.navigation();
@@ -25,6 +25,10 @@ public record OrbitFrame(Planet body, Quaterniond upright, double distance, Vec3
                 .add(center)
                 .scale(-1)
                 .normalize();
-        return new OrbitFrame(body, OrbitalMotion.upright(offset), offset.length(), sun);
+        return new OrbitFrame(body, OrbitalMotion.upright(offset), offset, sun);
+    }
+
+    public double distance() {
+        return outward.length();
     }
 }

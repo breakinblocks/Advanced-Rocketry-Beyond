@@ -474,6 +474,7 @@ final class ModLanguage extends LanguageProvider {
         add("key.adv_rocketry.approach_assist", "Rocket Approach Assist");
         add("key.adv_rocketry.enter_orbit", "Rocket Enter Orbit");
         add("key.adv_rocketry.mark_landing", "Rocket Mark Landing Spot");
+        add("key.adv_rocketry.flight_keys", "Rocket Show Flight Keys");
         add("key.adv_rocketry.hovercraft_up", "Ascend in Hovercraft");
         add("key.adv_rocketry.hovercraft_down", "Descend in Hovercraft");
     }
@@ -1329,14 +1330,22 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.controls", "Steer with movement keys | %s/%s up/down | %s RCS");
         add("gui.adv_rocketry.rocket_hud.landing_aim", "Looking at %s, %s | %s to land there");
         add("gui.adv_rocketry.rocket_hud.landing_marked", "Landing at %s, %s | %s to clear");
+        add("gui.adv_rocketry.rocket_hud.heading", "Heading %s");
+        add("gui.adv_rocketry.rocket_hud.heading_fuel", "Heading %s | Fuel %s%%");
+        add("gui.adv_rocketry.rocket_hud.motion", "Speed %s | Height %s | Climb %s");
+        add("gui.adv_rocketry.rocket_hud.orbital_region", "%s | RCS %s | %s keys");
+        add("gui.adv_rocketry.rocket_hud.site_preparing", "Preparing the landing site");
+        add("gui.adv_rocketry.rocket_hud.site_ready", "Landing site ready");
+        add("gui.adv_rocketry.rocket_hud.site_waiting", "Waiting for a free landing site");
+        add("gui.adv_rocketry.rocket_hud.too_fast", "Too fast to stop | %s to brake");
         add("gui.adv_rocketry.rocket_hud.off", "off");
         add("gui.adv_rocketry.rocket_hud.on", "on");
         add("gui.adv_rocketry.rocket_hud.orbit", "Orbit: %s");
         add("gui.adv_rocketry.rocket_hud.assist", "%s brake | %s approach assist %s");
         add("gui.adv_rocketry.rocket_hud.station", "Station %s");
         add("gui.adv_rocketry.rocket_hud.target", "Target %s | distance %s");
-        add("gui.adv_rocketry.rocket_hud.target_closing", "Target %s | distance %s | %s s");
-        add("gui.adv_rocketry.rocket_hud.target_slowing", "Target %s | distance %s | %s s | slowing");
+        add("gui.adv_rocketry.rocket_hud.target_closing", "Target %s | distance %s | %s s | stops in %s");
+        add("gui.adv_rocketry.rocket_hud.target_slowing", "Target %s | distance %s | %s s | stops in %s | slowing");
         add("gui.adv_rocketry.rocket_hud.pitch_strafe", "%s/%s nose up/down | %s/%s strafe left/right");
         add("gui.adv_rocketry.rocket_hud.roll", "%s/%s roll left/right | %s enter orbit");
         add("gui.adv_rocketry.rocket_hud.entering_orbit", "Entering orbit");

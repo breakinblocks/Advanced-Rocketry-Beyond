@@ -1191,9 +1191,12 @@ public final class FlightOwnershipTests {
             SpaceNavigation loaded = SpaceNavigation.load(rocket.navigation.save());
             helper.assertTrue(
                     first.equals(loaded.landing)
-                            && loaded.save().equals(rocket.navigation.save())
-                            && first.equals(rocket.navigation().landing()),
+                            && loaded.save()
+                                    .getCompound("landing")
+                                    .equals(rocket.navigation.save().getCompound("landing")),
                     "A restart lost the marked spot");
+            CompoundTag seen = rocket.synced(RocketEntity.NAVIGATION);
+            helper.assertTrue(first.equals(SpaceNavigation.load(seen).landing), "The marked spot was not synchronized");
             helper.assertTrue(
                     RocketTransfer.anchor(rocket, null, luna.id).equals(new Vec3(first.x(), 0, first.z()))
                             && RocketTransfer.anchor(rocket, null, GalaxyData.EARTH_ID)
@@ -1245,6 +1248,62 @@ public final class FlightOwnershipTests {
                     rocket.getX() == spot.x() && rocket.getZ() == spot.z(),
                     "The ship arrived at " + rocket.position() + " instead of " + spot);
             flight.save();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void pilotsSeeTheStateOfTheLandingSite(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 36);
+                Flight second = new Flight(helper, 37)) {
+            GalaxyData galaxy = GalaxyData.get(first.server);
+            Station station = new Station();
+            station.deployed = true;
+            station.orbitPlanet = GalaxyData.EARTH_ID;
+            station.x = 61000;
+            station.y = 130;
+            station.z = 61000;
+            long id = galaxy.newStation(station);
+            FlightApproach approaches = first.index().approaches;
+            try {
+                int now = first.server.getTickCount();
+                for (Flight flight : List.of(first, second)) {
+                    flight.rocket().enterSpaceFlight(flight.earth);
+                    flight.save();
+                    SpaceNavigation ship = flight.rocket().navigation;
+                    ship.aimed = false;
+                    ship.target = new OrbitalMotion.Target(GalaxyData.EARTH_ID, id, 50, 10, false);
+                    approaches.ready(flight.rocket(), flight.space, null, now);
+                    helper.assertTrue(ship.site == FlightInstruments.Site.NONE, "A ship flying past prepares a site");
+                    ship.aimed = true;
+                    approaches.ready(flight.rocket(), flight.space, null, now);
+                    helper.assertTrue(
+                            ship.site == FlightInstruments.Site.PREPARING || approaches.loaded(flight.ship),
+                            "The pilot is not told that the site is being prepared");
+                    helper.assertTrue(load(flight, flight.space), "The station was not loaded");
+                    approaches.ready(flight.rocket(), flight.space, null, now + 1);
+                }
+                helper.assertTrue(
+                        first.rocket().navigation.site == FlightInstruments.Site.READY
+                                && second.rocket().navigation.site == FlightInstruments.Site.WAITING,
+                        "Two ships for one place see " + first.rocket().navigation.site + " and "
+                                + second.rocket().navigation.site);
+                approaches.release(first.ship);
+                approaches.ready(second.rocket(), second.space, null, now + 40);
+                helper.assertTrue(
+                        second.rocket().navigation.site == FlightInstruments.Site.READY,
+                        "The waiting ship did not get the free place");
+                second.rocket().navigation.aimed = false;
+                approaches.ready(second.rocket(), second.space, null, now + 41);
+                helper.assertTrue(
+                        second.rocket().navigation.site == FlightInstruments.Site.NONE,
+                        "A ship that turned away still shows a landing site");
+            } finally {
+                approaches.release(first.ship);
+                approaches.release(second.ship);
+                galaxy.stations.remove(id);
+                galaxy.setDirty();
+            }
         }
         helper.succeed();
     }

@@ -667,4 +667,63 @@ public final class OrbitalMotionTests {
                 "Something pulled on a ship between the planets");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void instrumentsMatchTheFlight(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        Planet body = galaxy.planets.get(PLANET);
+        double ground = SpaceNavigation.radius(body, false) * Math.sqrt(.5);
+        for (double speed : new double[] {1, 2, 7.5, 30, 60}) {
+            SpaceNavigation ship = still(galaxy);
+            ship.velocity = new Vec3(0, speed, 0);
+            Vec3 start = OrbitalMotion.outward(ship, galaxy, ship.tick);
+            for (int tick = 1; tick < 100 && ship.velocity.length() > 0; tick++)
+                OrbitalMotion.tick(ship, galaxy, ship.tick + 1, STOP, true);
+            double moved = OrbitalMotion.outward(ship, galaxy, ship.tick).distanceTo(start);
+            helper.assertTrue(
+                    Math.abs(FlightInstruments.stopping(speed) - moved) < 1e-6,
+                    "Braking from " + speed + " took " + moved + " but the HUD says "
+                            + FlightInstruments.stopping(speed));
+        }
+        SpaceNavigation ship = still(galaxy);
+        ship.velocity = new Vec3(3, -4, 0);
+        ship.yaw = -90;
+        FlightInstruments reading = FlightInstruments.read(ship, body, new Vec3(0, ground + 250, 0));
+        helper.assertTrue(
+                Math.abs(reading.height() - 250) < 1e-6 && reading.climb() == -4 && reading.heading() == 90,
+                "Wrong instruments: " + reading);
+        ship.yaw = 179.9f;
+        helper.assertTrue(
+                FlightInstruments.read(ship, body, new Vec3(0, 1, 0)).heading() == 359
+                        && FlightInstruments.read(ship, body, Vec3.ZERO).climb() == 0,
+                "The instruments leave their range");
+        helper.assertTrue(
+                FlightInstruments.tooFast(new OrbitalMotion.Target(MOON, 0, 100, 30, false))
+                        && !FlightInstruments.tooFast(new OrbitalMotion.Target(MOON, 0, 300, 30, false))
+                        && !FlightInstruments.tooFast(
+                                new OrbitalMotion.Target(MOON, 0, 1, OrbitalMotion.MIN_APPROACH, false))
+                        && !FlightInstruments.tooFast(new OrbitalMotion.Target(MOON, 0, 0, -50, false))
+                        && !FlightInstruments.tooFast(null),
+                "The speed warning is wrong");
+        SpaceNavigation assisted = still(galaxy);
+        assisted.velocity = new Vec3(0, -90, 0);
+        assisted.position = assisted.position.add(0, 3000, 0);
+        while (OrbitalMotion.tick(assisted, galaxy, assisted.tick + 1, OrbitalMotion.Input.NONE, true) == null
+                && assisted.tick < 1000)
+            helper.assertTrue(
+                    !assisted.aimed || !FlightInstruments.tooFast(assisted.target),
+                    "The warning shows on an assisted approach: " + assisted.target);
+        ship.fuel = 42;
+        ship.site = FlightInstruments.Site.WAITING;
+        SpaceNavigation loaded = SpaceNavigation.load(ship.save());
+        CompoundTag odd = ship.save();
+        odd.putInt("site", 99);
+        helper.assertTrue(
+                loaded.fuel() == 42
+                        && loaded.site() == FlightInstruments.Site.WAITING
+                        && SpaceNavigation.load(odd).site() == FlightInstruments.Site.NONE
+                        && SpaceNavigation.load(still(galaxy).save()).fuel() == -1,
+                "The client does not see the fuel or the landing site");
+        helper.succeed();
+    }
 }

@@ -106,6 +106,21 @@ final class FlightApproach {
     }
 
     boolean ready(RocketEntity rocket, ServerLevel from, @Nullable SpaceNavigation.Arrival arrival, int now) {
+        boolean ready = prepare(rocket, from, arrival, now);
+        if (rocket.navigation != null) rocket.navigation.site = site(rocket, now);
+        return ready;
+    }
+
+    private FlightInstruments.Site site(RocketEntity rocket, int now) {
+        Approach approach = approaches.get(rocket.getUUID());
+        if (approach == null || approach.renewed != now) return FlightInstruments.Site.NONE;
+        if (landings.reserved(rocket.getUUID())) return FlightInstruments.Site.READY;
+        return approach.loaded() && landings.holds(rocket, now)
+                ? FlightInstruments.Site.WAITING
+                : FlightInstruments.Site.PREPARING;
+    }
+
+    private boolean prepare(RocketEntity rocket, ServerLevel from, @Nullable SpaceNavigation.Arrival arrival, int now) {
         UUID ship = rocket.getUUID();
         SpaceNavigation.Arrival goal = arrival == null ? expected(rocket.navigation) : arrival;
         if (!FlightOwnership.protects(rocket)

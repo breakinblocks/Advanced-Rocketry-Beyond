@@ -5,6 +5,7 @@ package advRocketry.rocket.client;
 
 import advRocketry.Main;
 import advRocketry.client.ui.UiTheme;
+import advRocketry.rocket.FlightInstruments;
 import advRocketry.rocket.LandingMark;
 import advRocketry.rocket.OrbitalFlightControl;
 import advRocketry.rocket.OrbitalMotion;
@@ -16,6 +17,7 @@ import advRocketry.rocket.SpaceNavigation;
 import advRocketry.space.GalaxySync;
 import advRocketry.space.Planet;
 import advRocketry.space.client.DistantTerrainView;
+import advRocketry.space.client.OrbitFrame;
 import advRocketry.util.Texts;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -63,7 +65,12 @@ public final class RocketClient {
     private static final KeyMapping ASSIST = key("approach_assist", GLFW.GLFW_KEY_G);
     private static final KeyMapping ORBIT = key("enter_orbit", GLFW.GLFW_KEY_O);
     private static final KeyMapping LANDING = key("mark_landing", GLFW.GLFW_KEY_V);
+    private static final KeyMapping KEYS = key("flight_keys", GLFW.GLFW_KEY_H);
     private static final int MARK_SIZE = 7;
+    private static boolean showKeys = true;
+
+    private record Line(Component text, int color) {}
+
     private static int sequence;
     private static final Map<RocketEntity, RocketEngineSound> ENGINE_SOUNDS = new IdentityHashMap<>();
     private static final Map<RocketEntity, ReentrySound> REENTRY_SOUNDS = new IdentityHashMap<>();
@@ -98,8 +105,17 @@ public final class RocketClient {
         event.register(RCS);
         event.register(DOWN);
         for (KeyMapping key : List.of(
-                STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT, BRAKE, ASSIST, ORBIT, LANDING))
-            event.register(key);
+                STRAFE_LEFT,
+                STRAFE_RIGHT,
+                PITCH_UP,
+                PITCH_DOWN,
+                ROLL_LEFT,
+                ROLL_RIGHT,
+                BRAKE,
+                ASSIST,
+                ORBIT,
+                LANDING,
+                KEYS)) event.register(key);
     }
 
     public static void layers(RegisterGuiLayersEvent event) {
@@ -107,11 +123,11 @@ public final class RocketClient {
     }
 
     public static int hudHeight() {
-        List<Component> lines = hudLines(Minecraft.getInstance());
+        List<Line> lines = hudLines(Minecraft.getInstance());
         return lines == null ? 0 : lines.size() * 12 + 10;
     }
 
-    private static List<Component> hudLines(Minecraft client) {
+    private static List<Line> hudLines(Minecraft client) {
         if (client.player == null || !(client.player.getVehicle() instanceof RocketEntity rocket)) return null;
         if (client.options.hideGui || client.player.isSpectator()) return null;
         SpaceNavigation navigation = rocket.navigation();
@@ -119,62 +135,120 @@ public final class RocketClient {
         if (navigation == null) {
             if (!rocket.asteroidRcs()) return null;
             return List.of(
-                    Component.translatable("gui.adv_rocketry.rocket_hud.asteroid_rcs"),
-                    Texts.translate(
-                            "gui.adv_rocketry.rocket_hud.asteroid_controls",
-                            RCS.getTranslatedKeyMessage(),
-                            jump,
-                            DOWN.getTranslatedKeyMessage()));
+                    new Line(Component.translatable("gui.adv_rocketry.rocket_hud.asteroid_rcs"), UiTheme.TEXT),
+                    new Line(
+                            Texts.translate(
+                                    "gui.adv_rocketry.rocket_hud.asteroid_controls",
+                                    RCS.getTranslatedKeyMessage(),
+                                    jump,
+                                    DOWN.getTranslatedKeyMessage()),
+                            UiTheme.MUTED));
         }
+        List<Line> lines = new ArrayList<>();
         Planet focus = GalaxySync.clientPlanet(navigation.focus);
         Component region = focus == null
                 ? Component.translatable("gui.adv_rocketry.rocket_hud.solar_navigation")
                 : Texts.translate("gui.adv_rocketry.rocket_hud.orbit", focus.name);
-        List<Component> lines = new ArrayList<>(List.of(
-                Texts.translate(
-                        "gui.adv_rocketry.rocket_hud.region",
-                        region,
-                        Component.translatable(
-                                navigation.rcs ? "gui.adv_rocketry.rocket_hud.on" : "gui.adv_rocketry.rocket_hud.off")),
-                Texts.translate(
-                        "gui.adv_rocketry.rocket_hud.speed",
-                        String.format(Locale.ROOT, "%.1f", navigation.velocity.length()),
-                        String.format(Locale.ROOT, "%.0f", navigation.position.x),
-                        String.format(Locale.ROOT, "%.0f", navigation.position.y),
-                        String.format(Locale.ROOT, "%.0f", navigation.position.z)),
+        Component rcs = Component.translatable(
+                navigation.rcs ? "gui.adv_rocketry.rocket_hud.on" : "gui.adv_rocketry.rocket_hud.off");
+        lines.add(new Line(
+                navigation.orbital()
+                        ? Texts.translate(
+                                "gui.adv_rocketry.rocket_hud.orbital_region",
+                                region,
+                                rcs,
+                                KEYS.getTranslatedKeyMessage())
+                        : Texts.translate("gui.adv_rocketry.rocket_hud.region", region, rcs),
+                UiTheme.TEXT));
+        if (navigation.orbital()) instruments(lines, rocket, navigation);
+        else lines.add(new Line(placeLine(navigation), UiTheme.ACCENT));
+        if (navigation.orbital() && !showKeys) return lines;
+        lines.add(new Line(
                 Texts.translate(
                         "gui.adv_rocketry.rocket_hud.controls",
                         jump,
                         DOWN.getTranslatedKeyMessage(),
-                        RCS.getTranslatedKeyMessage())));
+                        RCS.getTranslatedKeyMessage()),
+                UiTheme.MUTED));
         if (navigation.orbital()) {
-            lines.add(Texts.translate(
-                    "gui.adv_rocketry.rocket_hud.pitch_strafe",
-                    PITCH_UP.getTranslatedKeyMessage(),
-                    PITCH_DOWN.getTranslatedKeyMessage(),
-                    STRAFE_LEFT.getTranslatedKeyMessage(),
-                    STRAFE_RIGHT.getTranslatedKeyMessage()));
-            lines.add(Texts.translate(
-                    "gui.adv_rocketry.rocket_hud.roll",
-                    ROLL_LEFT.getTranslatedKeyMessage(),
-                    ROLL_RIGHT.getTranslatedKeyMessage(),
-                    ORBIT.getTranslatedKeyMessage()));
-            lines.add(Texts.translate(
-                    "gui.adv_rocketry.rocket_hud.assist",
-                    BRAKE.getTranslatedKeyMessage(),
-                    ASSIST.getTranslatedKeyMessage(),
-                    Component.translatable(
-                            navigation.assist()
-                                    ? "gui.adv_rocketry.rocket_hud.on"
-                                    : "gui.adv_rocketry.rocket_hud.off")));
-            if (navigation.target() != null) lines.add(2, targetLine(navigation.target()));
-            if (navigation.circling())
-                lines.add(2, Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"));
-            else if (navigation.orbit() != null) lines.add(2, orbitLine(navigation.orbit()));
-            Component landing = landingLine(navigation);
-            if (landing != null) lines.add(2, landing);
+            lines.add(new Line(
+                    Texts.translate(
+                            "gui.adv_rocketry.rocket_hud.pitch_strafe",
+                            PITCH_UP.getTranslatedKeyMessage(),
+                            PITCH_DOWN.getTranslatedKeyMessage(),
+                            STRAFE_LEFT.getTranslatedKeyMessage(),
+                            STRAFE_RIGHT.getTranslatedKeyMessage()),
+                    UiTheme.MUTED));
+            lines.add(new Line(
+                    Texts.translate(
+                            "gui.adv_rocketry.rocket_hud.roll",
+                            ROLL_LEFT.getTranslatedKeyMessage(),
+                            ROLL_RIGHT.getTranslatedKeyMessage(),
+                            ORBIT.getTranslatedKeyMessage()),
+                    UiTheme.MUTED));
+            lines.add(new Line(
+                    Texts.translate(
+                            "gui.adv_rocketry.rocket_hud.assist",
+                            BRAKE.getTranslatedKeyMessage(),
+                            ASSIST.getTranslatedKeyMessage(),
+                            Component.translatable(
+                                    navigation.assist()
+                                            ? "gui.adv_rocketry.rocket_hud.on"
+                                            : "gui.adv_rocketry.rocket_hud.off")),
+                    UiTheme.MUTED));
         }
         return lines;
+    }
+
+    private static Component placeLine(SpaceNavigation navigation) {
+        return Texts.translate(
+                "gui.adv_rocketry.rocket_hud.speed",
+                String.format(Locale.ROOT, "%.1f", navigation.velocity.length()),
+                String.format(Locale.ROOT, "%.0f", navigation.position.x),
+                String.format(Locale.ROOT, "%.0f", navigation.position.y),
+                String.format(Locale.ROOT, "%.0f", navigation.position.z));
+    }
+
+    private static void instruments(List<Line> lines, RocketEntity rocket, SpaceNavigation navigation) {
+        OrbitFrame frame = OrbitFrame.of(rocket, rocket.level().getGameTime());
+        if (frame == null) lines.add(new Line(placeLine(navigation), UiTheme.ACCENT));
+        else {
+            FlightInstruments reading = FlightInstruments.read(navigation, frame.body(), frame.outward());
+            lines.add(new Line(
+                    Texts.translate(
+                            "gui.adv_rocketry.rocket_hud.motion",
+                            String.format(Locale.ROOT, "%.1f", navigation.velocity.length()),
+                            String.format(Locale.ROOT, "%.0f", reading.height()),
+                            String.format(Locale.ROOT, "%+.1f", reading.climb())),
+                    UiTheme.ACCENT));
+            String heading = String.format(Locale.ROOT, "%03d", reading.heading());
+            lines.add(new Line(
+                    navigation.fuel() < 0
+                            ? Texts.translate("gui.adv_rocketry.rocket_hud.heading", heading)
+                            : Texts.translate("gui.adv_rocketry.rocket_hud.heading_fuel", heading, navigation.fuel()),
+                    UiTheme.ACCENT));
+        }
+        Component landing = landingLine(navigation);
+        if (landing != null) lines.add(new Line(landing, UiTheme.MUTED));
+        if (navigation.circling())
+            lines.add(new Line(Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"), UiTheme.MUTED));
+        else if (navigation.orbit() != null) lines.add(new Line(orbitLine(navigation.orbit()), UiTheme.MUTED));
+        if (navigation.target() != null) lines.add(new Line(targetLine(navigation.target()), UiTheme.MUTED));
+        switch (navigation.site()) {
+            case PREPARING ->
+                lines.add(new Line(
+                        Component.translatable("gui.adv_rocketry.rocket_hud.site_preparing"), UiTheme.WARNING));
+            case WAITING ->
+                lines.add(
+                        new Line(Component.translatable("gui.adv_rocketry.rocket_hud.site_waiting"), UiTheme.WARNING));
+            case READY ->
+                lines.add(new Line(Component.translatable("gui.adv_rocketry.rocket_hud.site_ready"), UiTheme.POSITIVE));
+            case NONE -> {}
+        }
+        if (FlightInstruments.tooFast(navigation.target()))
+            lines.add(new Line(
+                    Texts.translate("gui.adv_rocketry.rocket_hud.too_fast", BRAKE.getTranslatedKeyMessage()),
+                    UiTheme.NEGATIVE));
     }
 
     @Nullable
@@ -237,26 +311,27 @@ public final class RocketClient {
                         : "gui.adv_rocketry.rocket_hud.target_closing",
                 name,
                 gap,
-                String.format(Locale.ROOT, "%.0f", Math.ceil(target.gap() / target.closing() / 20)));
+                String.format(Locale.ROOT, "%.0f", Math.ceil(target.gap() / target.closing() / 20)),
+                String.format(Locale.ROOT, "%.0f", FlightInstruments.stopping(target.closing())));
     }
 
     private static void hud(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
-        List<Component> lines = hudLines(client);
+        List<Line> lines = hudLines(client);
         if (lines == null) return;
         var mark = DistantTerrainView.mark();
         if (mark != null) landingMark(graphics, mark);
         int width = 0;
-        for (Component line : lines) width = Math.max(width, client.font.width(line));
+        for (Line line : lines) width = Math.max(width, client.font.width(line.text()));
         width = Math.min(width, graphics.guiWidth() - 28);
         UiTheme.hudPanel(graphics, 6, 6, width + 14, lines.size() * 12 + 6, UiTheme.ACCENT);
         for (int line = 0; line < lines.size(); line++)
             graphics.drawString(
                     client.font,
-                    UiTheme.fit(client.font, lines.get(line), width),
+                    UiTheme.fit(client.font, lines.get(line).text(), width),
                     12,
                     10 + line * 12,
-                    line == 0 ? UiTheme.TEXT : line > 1 || line == lines.size() - 1 ? UiTheme.MUTED : UiTheme.ACCENT,
+                    lines.get(line).color(),
                     false);
     }
 
@@ -279,6 +354,9 @@ public final class RocketClient {
         boolean toggleAssist = ASSIST.consumeClick();
         boolean toggleOrbit = ORBIT.consumeClick();
         boolean mark = LANDING.consumeClick();
+        if (KEYS.consumeClick()
+                && event.getEntity().getVehicle() instanceof RocketEntity rocket
+                && rocket.navigation() != null) showKeys = !showKeys;
         if (event.getEntity().getVehicle() instanceof RocketEntity rocket
                 && (rocket.flight() == 3 || rocket.asteroidRcs() || rocket.flight() == 0 && toggle)) {
             boolean active = Minecraft.getInstance().screen == null;
