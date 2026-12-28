@@ -2414,4 +2414,99 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    private static void restart(GameTestHelper helper, List<Flight> flights) throws Exception {
+        List<CompoundTag> saved = new ArrayList<>();
+        List<ServerLevel> levels = new ArrayList<>();
+        for (Flight flight : flights) {
+            RocketEntity rocket = flight.rocket();
+            saved.add(FlightOwnership.snapshot(rocket));
+            levels.add((ServerLevel) rocket.level());
+            rocket.ejectPassengers();
+            rocket.supersede();
+        }
+        FlightOwnership.replace(new FlightOwnership(flights.getFirst().server));
+        flights.getFirst().index().recover();
+        for (int index = 0; index < flights.size(); index++) {
+            RocketEntity rocket = RocketRegistry.ROCKET.get().create(levels.get(index));
+            rocket.load(saved.get(index));
+            helper.assertTrue(levels.get(index).addFreshEntity(rocket), "The restart refused ship " + index);
+            helper.assertTrue(!rocket.holdForCrew(levels.get(index)), "The crew of ship " + index + " did not return");
+        }
+    }
+
+    @GameTest(template = "empty", batch = "flightOff", timeoutTicks = 2400)
+    public static void switchingEverythingOffFinishesShipsInSpace(GameTestHelper helper) throws Exception {
+        var seamless = setting("SEAMLESS_CREWED_LAUNCHES");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var guided = setting("GUIDED_SEAMLESS_FLIGHTS");
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldGuided = guided.get(), oldDocking = docking.get(), oldFuel = fuel.get();
+        try (Flight docks = new Flight(helper, 71);
+                Flight lands = new Flight(helper, 72);
+                Flight steered = new Flight(helper, 73)) {
+            List<Flight> flights = List.of(docks, lands, steered);
+            GalaxyData galaxy = GalaxyData.get(docks.server);
+            Planet luna = luna(docks.server);
+            ServerLevel moon = PlanetRuntime.create(docks.server, luna);
+            Station station = station(docks, 15180000, 0);
+            fuel.set(false);
+            try {
+                steered.rocket().enterSpaceFlight(steered.earth);
+                steered.save();
+                free.set(false);
+                guided.set(true);
+                docking.set(true);
+                park(docks, stationChip(station));
+                park(lands, planetChip(luna));
+                climb(helper, docks, docks.earth);
+                climb(helper, lands, lands.earth);
+                for (Flight flight : flights) expect(helper, flight.check(flight.space, 3), "Before switching off");
+                for (var each : List.of(seamless, free, guided, docking)) each.set(false);
+                restart(helper, flights);
+                for (Flight flight : flights) expect(helper, flight.check(flight.space, 3), "After switching off");
+                cruise(helper, docks, docks.space, 2000);
+                expect(helper, docks.check(docks.space, 2), "The ship going to the station");
+                helper.assertTrue(
+                        Math.abs(docks.rocket().getX() - 15180000) < 2,
+                        "The ship docked at " + docks.rocket().position());
+                descend(docks, docks.space);
+                expect(helper, docks.check(docks.space, 0), "The docked ship");
+                cruise(helper, lands, moon, 3000);
+                expect(helper, lands.check(moon, 2), "The ship going to Luna");
+                descend(lands, moon);
+                expect(helper, lands.check(moon, 0), "The landed ship");
+                head(steered, luna, 200, 20);
+                cruise(helper, steered, moon, 400);
+                expect(helper, steered.check(moon, 2), "The ship flown by hand");
+                descend(steered, moon);
+                expect(helper, steered.check(moon, 0), "The ship landed by hand");
+                RocketEntity again = lands.rocket();
+                again.setGuidanceChip(planetChip(galaxy.planets.get(GalaxyData.EARTH_ID)));
+                helper.assertTrue(
+                        again.launch(lands.crew.getFirst()) && !again.guidedFlight && !again.freeLaunch,
+                        "A new launch still used the seamless flight");
+                again.setPos(again.getX(), again.transferHeight, again.getZ());
+                LegacyFlight.tick(again, moon);
+                expect(helper, lands.check(lands.earth, 2), "The ordinary trip home");
+                descend(lands, lands.earth);
+                seamless.set(true);
+                guided.set(true);
+                RocketEntity home = lands.rocket();
+                home.setGuidanceChip(planetChip(luna));
+                helper.assertTrue(
+                        home.launch(lands.crew.getFirst()) && home.guidedFlight,
+                        "Switching it on again did not bring the autopilot back");
+            } finally {
+                galaxy.stations.remove(station.id);
+                galaxy.setDirty();
+            }
+        } finally {
+            guided.set(oldGuided);
+            docking.set(oldDocking);
+            fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
 }

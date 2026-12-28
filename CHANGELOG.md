@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Added seamless space flight for rockets with a crew. It is in development and off by default. Rockets tip over on the way up, fly through space and flip upright to land, without a loading screen. Turn it on with `seamlessCrewedLaunches` in the server config, together with one or more of these:
+  - `experimentalSpaceFlight`: fly by hand with an empty Guidance Computer.
+  - `guidedSeamlessFlights`: an autopilot flies programmed trips between planets and moons.
+  - `stationSeamlessFlights`: an autopilot flies programmed trips to and from stations.
+- Added the `reentryHazards` server config, off by default. Flying into air too fast by hand burns the crew.
+- Added the `maxSeamlessFlights` server config. It limits how many crewed ships can be in space at once.
+- Crews in space see the other ships around the same planet.
+- Added `/advancedrocketry flight status` and `/advancedrocketry flight repair` for server operators.
+- Added a guide page about flying through space.
+
 ## 1.4.0
 
 - Stations can warp to gas giants. The Warp Controller and the Planet Selectors only accepted planets with a surface, so no station could reach the orbit that gas collection missions and the Deployable Rocket Assembler need.
