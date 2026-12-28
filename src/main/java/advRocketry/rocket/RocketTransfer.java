@@ -165,7 +165,10 @@ final class RocketTransfer {
             explainReturn(
                     rocket,
                     Component.translatable("message.adv_rocketry.rocket.autopilot_turning_back"),
-                    Component.translatable("message.adv_rocketry.rocket.turned_back_could_not_land"));
+                    Component.translatable(
+                            linked
+                                    ? "message.adv_rocketry.rocket.turned_back_linked_ground_taken"
+                                    : "message.adv_rocketry.rocket.turned_back_could_not_land"));
         rocket.overridePlanet = Integer.MIN_VALUE;
         ship.route = ship.route.back();
     }
@@ -181,8 +184,7 @@ final class RocketTransfer {
             abortTransfer(rocket, level);
             return;
         }
-        boolean guarded =
-                rocket.navigation != null && rocket.overridePlanet != target.id && FlightOwnership.protects(rocket);
+        boolean guarded = rocket.navigation != null && FlightOwnership.protects(rocket);
         LandingSites landings = guarded ? FlightOwnership.of(level.getServer()).landings : null;
         int now = level.getServer().getTickCount();
         if (guarded && landings.waiting(rocket, now)) {

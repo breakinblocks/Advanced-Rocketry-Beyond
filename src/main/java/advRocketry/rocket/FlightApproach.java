@@ -48,6 +48,7 @@ final class FlightApproach {
         @Nullable
         final Station station;
 
+        final boolean linked;
         final Vec3 anchor;
         final Set<ChunkPos> area = new HashSet<>();
         int began;
@@ -60,8 +61,10 @@ final class FlightApproach {
             this.goal = goal;
             this.level = level;
             this.station = station;
-            anchor = RocketTransfer.anchor(rocket, station, goal.planet());
-            coverSites(area, rocket, station, anchor);
+            linked = linked(rocket, goal);
+            anchor = place(rocket);
+            if (linked) cover(rocket, anchor.x, anchor.z);
+            else coverSites(area, rocket, station, anchor);
         }
 
         boolean cover(RocketEntity rocket, double x, double z) {
@@ -77,7 +80,13 @@ final class FlightApproach {
         }
 
         boolean moved(RocketEntity rocket) {
-            return station == null && !anchor.equals(RocketTransfer.anchor(rocket, null, goal.planet()));
+            return linked != linked(rocket, goal) || (linked || station == null) && !anchor.equals(place(rocket));
+        }
+
+        private Vec3 place(RocketEntity rocket) {
+            return linked
+                    ? new Vec3(rocket.overrideX, 0, rocket.overrideZ)
+                    : RocketTransfer.anchor(rocket, station, goal.planet());
         }
     }
 
@@ -127,9 +136,7 @@ final class FlightApproach {
     private boolean prepare(RocketEntity rocket, ServerLevel from, @Nullable SpaceNavigation.Arrival arrival, int now) {
         UUID ship = rocket.getUUID();
         SpaceNavigation.Arrival goal = arrival == null ? expected(rocket.navigation) : arrival;
-        if (!FlightOwnership.protects(rocket)
-                || !AdvancedRocketryConfig.chunkLoading("rockets")
-                || goal != null && rocket.overridePlanet == destination(goal)) {
+        if (!FlightOwnership.protects(rocket) || !AdvancedRocketryConfig.chunkLoading("rockets")) {
             release(ship);
             return true;
         }
@@ -301,6 +308,10 @@ final class FlightApproach {
         approach.began = now;
         approaches.put(rocket.getUUID(), approach);
         return approach;
+    }
+
+    private static boolean linked(RocketEntity rocket, SpaceNavigation.Arrival goal) {
+        return rocket.overridePlanet == destination(goal);
     }
 
     private static int destination(SpaceNavigation.Arrival goal) {

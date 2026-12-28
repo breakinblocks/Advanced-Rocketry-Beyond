@@ -2276,4 +2276,56 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 1200)
+    public static void linkedLandingPlaceIsReserved(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 57);
+                Flight second = new Flight(helper, 58)) {
+            Planet luna = luna(first.server);
+            ServerLevel moon = PlanetRuntime.create(first.server, luna);
+            FlightApproach approaches = first.index().approaches;
+            LandingSites landings = first.index().landings;
+            double x = first.rocket().launchX + 4096, z = first.rocket().launchZ;
+            int now = first.server.getTickCount();
+            for (Flight flight : List.of(first, second)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                RocketEntity rocket = flight.rocket();
+                rocket.overridePlanet = luna.id;
+                rocket.overrideX = x;
+                rocket.overrideZ = z;
+                head(flight, luna, 1000, 10);
+                approaches.ready(rocket, flight.space, null, now);
+                helper.assertTrue(
+                        approaches.active(flight.ship) && load(flight, moon), "The linked place was not loaded");
+                approaches.ready(rocket, flight.space, null, now + 1);
+            }
+            helper.assertTrue(
+                    landings.reserved(first.ship) && !landings.reserved(second.ship),
+                    "Both ships reserved one linked place");
+            for (Flight flight : List.of(second, first)) {
+                flight.rocket().structure.destination = luna.id;
+                flight.rocket().transfer(flight.space);
+            }
+            expect(helper, first.check(moon, 2), "The first ship");
+            expect(helper, second.check(second.space, 3), "The second ship");
+            helper.assertTrue(
+                    first.rocket().getX() == x
+                            && first.rocket().getZ() == z
+                            && second.rocket().navigation.velocity.equals(Vec3.ZERO)
+                            && second.rocket().overridePlanet == luna.id,
+                    "The first ship is at " + first.rocket().position());
+            first.save();
+            first.rocket().setPos(x + 300, first.rocket().getY(), z);
+            first.save();
+            landings.release(second.ship);
+            second.rocket().transfer(second.space);
+            expect(helper, second.check(moon, 2), "The second ship after the place was free");
+            helper.assertTrue(
+                    second.rocket().getX() == x && second.rocket().getZ() == z,
+                    "The second ship is at " + second.rocket().position());
+            second.save();
+        }
+        helper.succeed();
+    }
 }

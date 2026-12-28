@@ -908,6 +908,7 @@
   "message.adv_rocketry.rocket.this_flight_requires_a_trans_body": "This planet is reached by launching from a space station in orbit",
   "message.adv_rocketry.rocket.turned_back_could_not_land": "The ship could not land for a minute and is flying back",
   "message.adv_rocketry.rocket.turned_back_landing_pads_taken": "Your rocket turned back because every Landing Pad on station #%s is taken and another rocket is parked in the middle of it. Free a pad or add another one, then launch again",
+  "message.adv_rocketry.rocket.turned_back_linked_ground_taken": "Your rocket turned back because another rocket is on its linked landing spot. Move that rocket or link a different spot, then launch again",
   "message.adv_rocketry.rocket.turned_back_linked_spot_taken": "Your rocket turned back because another rocket is parked on its linked landing spot on station #%s. Move that rocket or link a different spot, then launch again",
   "message.adv_rocketry.rocket.turned_back_no_landing_pad": "Your rocket turned back because station #%s has no Landing Pad and another rocket is parked in the middle of it. Add a Landing Pad or move that rocket, then launch again",
   "message.adv_rocketry.rocket.turned_back_planet_unavailable": "The planet can no longer be landed on. The ship is flying back",

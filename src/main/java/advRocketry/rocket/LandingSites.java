@@ -2,6 +2,7 @@ package advRocketry.rocket;
 
 import advRocketry.orbit.LandingPadBlockEntity;
 import advRocketry.orbit.Station;
+import advRocketry.space.GalaxyData;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -75,22 +76,34 @@ final class LandingSites {
     Site choose(RocketEntity rocket, ServerLevel level, @Nullable Station station, double x, double z, int now) {
         requests.values().removeIf(request -> now - request.renewed > LEASE_TICKS);
         leases.values().removeIf(lease -> now > lease.until);
+        boolean linked = linked(rocket, level);
+        if (linked) {
+            x = rocket.overrideX;
+            z = rocket.overrideZ;
+        }
         Lease own = leases.get(rocket.getUUID());
         Site site = own != null
                         && own.level == level.dimension()
                         && own.station == station
+                        && (!linked || own.site.x == x && own.site.z == z)
                         && clear(rocket, level, own.site.x, own.site.z)
                 ? own.site
-                : station == null ? ground(rocket, level, x, z) : station(rocket, level, station, x, z, now);
+                : linked
+                        ? clear(rocket, level, x, z) ? new Site(x, z, null) : null
+                        : station == null ? ground(rocket, level, x, z) : station(rocket, level, station, x, z, now);
         if (site != null) release(rocket.getUUID());
         else {
             leases.remove(rocket.getUUID());
             Request request = requests.get(rocket.getUUID());
-            long target = station == null ? 0 : station.id;
+            long target = station == null || linked ? 0 : station.id;
             int since = request == null || request.station != target ? now : request.since;
             requests.put(rocket.getUUID(), new Request(target, since, now, now + CHECK_TICKS));
         }
         return site;
+    }
+
+    private static boolean linked(RocketEntity rocket, ServerLevel level) {
+        return rocket.overridePlanet == GalaxyData.get(level.getServer()).planet(level).id;
     }
 
     @Nullable
