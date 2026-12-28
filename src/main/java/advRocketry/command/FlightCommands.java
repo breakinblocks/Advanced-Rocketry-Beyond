@@ -89,8 +89,11 @@ final class FlightCommands {
                         + ", guidedSeamlessFlights="
                         + AdvancedRocketryConfig.guidedSeamlessFlights()
                         + ", stationSeamlessFlights="
-                        + AdvancedRocketryConfig.stationSeamlessFlights() + ", loaded rockets=" + rockets.size()),
+                        + AdvancedRocketryConfig.stationSeamlessFlights()
+                        + ", reentryHazards="
+                        + AdvancedRocketryConfig.reentryHazards() + ", loaded rockets=" + rockets.size()),
                 false);
+        source.sendSuccess(() -> Component.literal(FlightDiagnostics.summary(source.getServer())), false);
         for (String rocket : rockets) source.sendSuccess(() -> Component.literal(rocket), false);
         return rockets.size();
     }

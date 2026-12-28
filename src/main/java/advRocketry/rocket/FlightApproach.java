@@ -88,6 +88,10 @@ final class FlightApproach {
         this.landings = landings;
     }
 
+    int count() {
+        return approaches.size();
+    }
+
     boolean active(UUID ship) {
         return approaches.containsKey(ship);
     }

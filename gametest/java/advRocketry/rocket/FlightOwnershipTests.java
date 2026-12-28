@@ -2133,4 +2133,147 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    private static void together(GameTestHelper helper, List<Flight> flights, ServerLevel to, int ticks)
+            throws Exception {
+        for (int tick = 0; tick < ticks; tick++)
+            for (Flight flight : flights) {
+                if (flight.rocket().flight() != 3) continue;
+                LegacyFlight.tick(flight.rocket(), flight.space);
+                if (flight.index().approaches.active(flight.ship)
+                        && !flight.index().approaches.loaded(flight.ship))
+                    helper.assertTrue(load(flight, to), "The place was not loaded");
+            }
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 2400)
+    public static void convoySharesTheStationPads(GameTestHelper helper) throws Exception {
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldDocking = docking.get(), oldFuel = fuel.get();
+        try (Flight first = new Flight(helper, 51);
+                Flight second = new Flight(helper, 52);
+                Flight third = new Flight(helper, 53)) {
+            List<Flight> convoy = List.of(first, second, third);
+            GalaxyData galaxy = GalaxyData.get(first.server);
+            Station station = station(first, 15170000, 0, 40);
+            fuel.set(false);
+            free.set(false);
+            docking.set(true);
+            try {
+                for (Flight flight : convoy) park(flight, stationChip(station));
+                for (Flight flight : convoy) climb(helper, flight, flight.earth);
+                helper.assertTrue(
+                        convoy.stream()
+                                        .map(flight -> flight.rocket().blockPosition())
+                                        .distinct()
+                                        .count()
+                                == 3,
+                        "Two ships share a place in space");
+                together(helper, convoy, first.space, 5);
+                String report = FlightDiagnostics.describe(first.rocket());
+                helper.assertTrue(
+                        report.contains("autopilot=to_station#" + station.id) && report.contains("ships_in_sight=2"),
+                        "The status shows " + report);
+                ServerPlayer rider = second.crew.getLast();
+                first.server.getPlayerList().remove(rider);
+                helper.assertTrue(
+                        second.rocket().awaitingCrew.contains(rider.getUUID())
+                                && first.check(first.space, 3) == null
+                                && third.check(third.space, 3) == null,
+                        "A rider leaving changed another ship");
+                together(helper, convoy, first.space, 900);
+                List<Flight> docked = convoy.stream()
+                        .filter(flight -> flight.rocket().flight() == 2)
+                        .toList();
+                List<Flight> left = convoy.stream()
+                        .filter(flight -> flight.rocket().flight() == 3)
+                        .toList();
+                helper.assertTrue(
+                        docked.size() == 2
+                                && left.size() == 1
+                                && Math.abs(docked.getFirst().rocket().getX()
+                                                - docked.getLast().rocket().getX())
+                                        == 40,
+                        docked.size() + " ships docked");
+                Flight last = left.getFirst();
+                helper.assertTrue(
+                        last.rocket().navigation.waited > 0
+                                && !last.rocket().navigation.route().returning()
+                                && FlightDiagnostics.describe(last.rocket())
+                                        .contains("waiting for a free landing site"),
+                        "The last ship is not waiting: " + FlightDiagnostics.describe(last.rocket()));
+                Flight leaving = docked.getFirst();
+                double pad = leaving.rocket().getX();
+                leaving.rocket().setPos(pad, leaving.rocket().getY(), 15100000 + 300);
+                leaving.save();
+                Field clock = MinecraftServer.class.getDeclaredField("tickCount");
+                clock.setAccessible(true);
+                clock.setInt(first.server, first.server.getTickCount() + 21);
+                together(helper, List.of(last), first.space, 100);
+                helper.assertTrue(
+                        last.rocket().flight() == 2 && last.rocket().getX() == pad,
+                        "The last ship did not take the free pad: " + FlightDiagnostics.describe(last.rocket()));
+                last.save();
+            } finally {
+                galaxy.stations.remove(station.id);
+                galaxy.setDirty();
+            }
+        } finally {
+            docking.set(oldDocking);
+            fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 2400)
+    public static void repeatedRestartsKeepEveryShip(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 54);
+                Flight second = new Flight(helper, 55);
+                Flight third = new Flight(helper, 56)) {
+            List<Flight> flights = List.of(first, second, third);
+            for (Flight flight : flights) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                flight.rocket().navigation.velocity = new Vec3(flights.indexOf(flight), 2, 3);
+            }
+            long epoch = first.rocket().seamless.epoch();
+            for (int restart = 0; restart < 25; restart++) {
+                List<CompoundTag> saved = new ArrayList<>();
+                List<BlockPos> places = new ArrayList<>();
+                for (Flight flight : flights) {
+                    RocketEntity rocket = flight.rocket();
+                    saved.add(FlightOwnership.snapshot(rocket));
+                    places.add(rocket.blockPosition());
+                    rocket.ejectPassengers();
+                    rocket.supersede();
+                }
+                FlightOwnership.replace(new FlightOwnership(first.server));
+                first.index().recover();
+                for (int index = 0; index < flights.size(); index++) {
+                    Flight flight = flights.get(index);
+                    RocketEntity rocket = RocketRegistry.ROCKET.get().create(flight.space);
+                    rocket.load(saved.get(index));
+                    helper.assertTrue(
+                            flight.space.addFreshEntity(rocket) && rocket.awaitingCrew.size() == 2,
+                            "Restart " + restart + " refused ship " + index);
+                    helper.assertTrue(!rocket.holdForCrew(flight.space), "The crew did not return");
+                    expect(helper, flight.check(flight.space, 3), "Restart " + restart + " ship " + index);
+                    helper.assertTrue(
+                            rocket.blockPosition().equals(places.get(index))
+                                    && rocket.navigation.velocity.equals(new Vec3(index, 2, 3)),
+                            "Restart " + restart + " moved ship " + index);
+                }
+                for (Flight flight : flights) flight.save();
+            }
+            helper.assertTrue(first.rocket().seamless.epoch() == epoch, "Restarts counted as transfers");
+            helper.assertTrue(
+                    FlightSlots.used(first.space, null) >= 3
+                            && FlightDiagnostics.summary(first.server).contains("navigating="),
+                    "The places in space were lost");
+        }
+        helper.succeed();
+    }
 }

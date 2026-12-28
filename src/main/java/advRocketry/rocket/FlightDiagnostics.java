@@ -1,13 +1,16 @@
 package advRocketry.rocket;
 
+import advRocketry.AdvancedRocketryConfig;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
+import advRocketry.space.PlanetRuntime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -57,8 +60,60 @@ public final class FlightDiagnostics {
                 rocket.awaitingCrew,
                 target(rocket),
                 pending(rocket));
+        text += flying(rocket);
         List<String> problems = problems(rocket);
         return problems.isEmpty() ? text : text + " stuck=" + String.join("; ", problems);
+    }
+
+    private static String flying(RocketEntity rocket) {
+        SpaceNavigation navigation = rocket.navigation;
+        if (rocket.flight() != 3 || navigation == null) return "";
+        MinecraftServer server = rocket.level().getServer();
+        FlightOwnership index = FlightOwnership.of(server);
+        String text = String.format(
+                Locale.ROOT,
+                " star=%d body=%d navigation=%.0f,%.0f,%.0f speed=%.1f ships_in_sight=%d destination_chunks=%s landing_site=%s",
+                navigation.star,
+                navigation.focus,
+                navigation.position.x,
+                navigation.position.y,
+                navigation.position.z,
+                navigation.velocity.length(),
+                NearbyShips.inSight(rocket),
+                !index.approaches.active(rocket.getUUID())
+                        ? "none"
+                        : index.approaches.loaded(rocket.getUUID()) ? "loaded" : "loading",
+                index.landings.reserved(rocket.getUUID()) ? "reserved" : "none");
+        if (navigation.route == null) return text;
+        return text
+                + String.format(
+                        Locale.ROOT,
+                        " autopilot=%s waited=%d/%d",
+                        (navigation.route.returning() ? "returning_to_" : "to_")
+                                + (navigation.route.dock() != 0
+                                        ? "station#" + navigation.route.dock()
+                                        : "planet#" + navigation.route.goal()),
+                        navigation.waited,
+                        RocketTransfer.DOCK_WAIT);
+    }
+
+    public static String summary(MinecraftServer server) {
+        List<RocketEntity> rockets = RocketEntity.loaded(server).toList();
+        FlightOwnership index = FlightOwnership.of(server);
+        return "ascending=" + count(rockets, 1) + ", navigating=" + count(rockets, 3) + ", descending="
+                + count(rockets, 2) + ", places in space used="
+                + FlightSlots.used(space(server), null)
+                + "/" + AdvancedRocketryConfig.maxSeamlessFlights() + ", approaches=" + index.approaches.count()
+                + ", landing sites reserved=" + index.landings.leased() + ", waiting for a landing site="
+                + index.landings.requested();
+    }
+
+    private static ServerLevel space(MinecraftServer server) {
+        return PlanetRuntime.create(server, GalaxyData.get(server).planets.get(GalaxyData.SPACE_ID));
+    }
+
+    private static long count(List<RocketEntity> rockets, int flight) {
+        return rockets.stream().filter(rocket -> rocket.flight() == flight).count();
     }
 
     private static String phase(RocketEntity rocket) {

@@ -106,6 +106,16 @@ public final class NearbyShips {
                 .toList();
     }
 
+    static int inSight(RocketEntity rocket) {
+        if (!flies(rocket)) return 0;
+        return around(
+                        rocket,
+                        RocketEntity.loaded(rocket.level().getServer())
+                                .filter(NearbyShips::flies)
+                                .toList())
+                .size();
+    }
+
     static Hull hull(RocketEntity rocket) {
         CompoundTag whole = rocket.structure.save(false), blocks = new CompoundTag();
         for (String key : List.of("palette", "blocks", "position_bits", "width", "height", "depth", "fuel"))

@@ -22,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 public final class NearbyShipsView {
+    private static final double DOT_RANGE = 80;
     private static final long STEP_MILLIS = NearbyShips.INTERVAL * 50L;
     private static final Map<Integer, Ship> SHIPS = new HashMap<>();
     private static final Map<Integer, Hull> HULLS = new HashMap<>();
@@ -90,7 +91,7 @@ public final class NearbyShipsView {
         List<Vec3> distant = new ArrayList<>();
         for (Map.Entry<Integer, Ship> entry : SHIPS.entrySet()) {
             Vec3 offset = entry.getValue().offset();
-            if (!drawsHull(entry.getKey(), offset)) distant.add(offset);
+            if (!drawsHull(entry.getKey(), offset) || offset.length() > DOT_RANGE) distant.add(offset);
         }
         return distant;
     }

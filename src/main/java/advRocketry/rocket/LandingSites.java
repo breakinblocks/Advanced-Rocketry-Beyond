@@ -49,6 +49,14 @@ final class LandingSites {
         leases.remove(ship);
     }
 
+    int leased() {
+        return leases.size();
+    }
+
+    int requested() {
+        return requests.size();
+    }
+
     boolean reserved(UUID ship) {
         return leases.containsKey(ship);
     }

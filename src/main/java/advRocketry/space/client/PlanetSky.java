@@ -340,7 +340,7 @@ public final class PlanetSky {
         for (Vec3 ship : NearbyShipsView.distant()) {
             tint(0xffd890, 1);
             quad(facing(view, facingRotation(ship)).last().pose(), SUN, (float)
-                    Math.clamp(600 / Math.max(1, ship.length()), .15, 3));
+                    Math.clamp(600 / Math.max(1, ship.length()), .6, 3));
         }
     }
 
