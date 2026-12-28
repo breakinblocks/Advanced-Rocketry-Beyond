@@ -374,8 +374,13 @@ public final class RocketEntity extends ServerDrivenEntity {
     @Override
     public Entity changeDimension(DimensionTransition transition) {
         ServerLevel destination = transition.newLevel();
-        if (!(level() instanceof ServerLevel source) || isRemoved() || destination == source)
+        if (!(level() instanceof ServerLevel source) || isRemoved()) return super.changeDimension(transition);
+        if (destination == source) {
+            ChunkPos arrival = new ChunkPos(BlockPos.containing(transition.pos()));
+            source.getChunk(arrival.x, arrival.z);
+            TicketedTransit.keepLoaded(source, arrival);
             return super.changeDimension(transition);
+        }
         List<Entity> riders = List.copyOf(getPassengers());
         if (!CommonHooks.onTravelToDimension(this, destination.dimension())) return null;
         for (Entity rider : riders) if (!CommonHooks.onTravelToDimension(rider, destination.dimension())) return null;
