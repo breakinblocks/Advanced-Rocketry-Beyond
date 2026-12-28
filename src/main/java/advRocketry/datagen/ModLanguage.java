@@ -1351,6 +1351,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.controls", "Steer with movement keys | %s/%s up/down | %s RCS");
         add("gui.adv_rocketry.rocket_hud.landing_aim", "Looking at %s, %s | %s to land there");
         add("gui.adv_rocketry.rocket_hud.landing_marked", "Landing at %s, %s | %s to clear");
+        add("gui.adv_rocketry.rocket_hud.nearby_ship", "Nearest ship | distance %s");
         add("gui.adv_rocketry.rocket_hud.autopilot", "Autopilot to %s");
         add("gui.adv_rocketry.rocket_hud.autopilot_returning", "Autopilot returning to %s");
         add("gui.adv_rocketry.rocket_hud.heading", "Heading %s");

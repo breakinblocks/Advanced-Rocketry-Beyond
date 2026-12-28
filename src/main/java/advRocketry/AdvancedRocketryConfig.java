@@ -231,7 +231,7 @@ public final class AdvancedRocketryConfig {
                         "In development. The same as guidedSeamlessFlights for crewed trips to or from a space station. The ship waits for a free landing pad for a minute, then turns back")
                 .define("stationSeamlessFlights", false);
         REENTRY_HAZARDS = builder.comment(
-                        "In development. Burn the crew when a pilot flies into air too fast by hand. It costs up to 5 hearts, never kills and does not harm the ship or its cargo. Flights by autopilot are always slow enough")
+                        "In development. Burn the crew when a pilot flies into air too fast by hand. The fastest entry costs about 5 hearts. It never kills and does not harm the ship or its cargo. Flights by autopilot are always slow enough")
                 .define("reentryHazards", false);
         TRAVEL_WITHIN_STAR_SYSTEM = builder.comment("Let rockets fly to any planet or station in their own star system")
                 .define("travelWithinStarSystem", false);

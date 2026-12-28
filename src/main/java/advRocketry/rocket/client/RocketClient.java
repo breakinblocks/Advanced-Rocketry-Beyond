@@ -34,6 +34,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -247,6 +248,13 @@ public final class RocketClient {
             lines.add(new Line(Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"), UiTheme.MUTED));
         else if (navigation.orbit() != null) lines.add(new Line(orbitLine(navigation.orbit()), UiTheme.MUTED));
         if (navigation.target() != null) lines.add(new Line(targetLine(navigation.target()), UiTheme.MUTED));
+        Vec3 ship = NearbyShipsView.nearest();
+        if (ship != null)
+            lines.add(new Line(
+                    Texts.translate(
+                            "gui.adv_rocketry.rocket_hud.nearby_ship",
+                            String.format(Locale.ROOT, "%.0f", ship.length())),
+                    UiTheme.TEXT));
         switch (navigation.site()) {
             case PREPARING ->
                 lines.add(new Line(

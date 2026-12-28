@@ -576,6 +576,7 @@
   "gui.adv_rocketry.rocket_hud.landing_aim": "Looking at %s, %s | %s to land there",
   "gui.adv_rocketry.rocket_hud.landing_marked": "Landing at %s, %s | %s to clear",
   "gui.adv_rocketry.rocket_hud.motion": "Speed %s | Height %s | Climb %s",
+  "gui.adv_rocketry.rocket_hud.nearby_ship": "Nearest ship | distance %s",
   "gui.adv_rocketry.rocket_hud.off": "off",
   "gui.adv_rocketry.rocket_hud.on": "on",
   "gui.adv_rocketry.rocket_hud.orbit": "Orbit: %s",

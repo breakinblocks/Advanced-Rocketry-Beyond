@@ -62,6 +62,20 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
         }
         pose.translate(-structure.width / 2d, 0, -structure.depth / 2d);
         var data = modelData.computeIfAbsent(structure, ship -> modelData(rocket, ship));
+        drawHull(blocks, structure, data, pose, buffers, light);
+        RocketExhaust.render(rocket, partialTick, pose, buffers);
+        pose.popPose();
+        ReentryGlow.render(rocket, partialTick, pose, buffers);
+        super.render(rocket, yaw, partialTick, pose, buffers, light);
+    }
+
+    static void drawHull(
+            BlockRenderDispatcher blocks,
+            RocketStructure structure,
+            ModelData[] data,
+            PoseStack pose,
+            MultiBufferSource buffers,
+            int light) {
         for (int i = 0; i < structure.cells.size(); i++) {
             var cell = structure.cells.get(i);
             pose.pushPose();
@@ -72,15 +86,16 @@ public final class RocketRenderer extends EntityRenderer<RocketEntity> {
             blocks.renderSingleBlock(cell.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY, data[i], null);
             pose.popPose();
         }
-        RocketExhaust.render(rocket, partialTick, pose, buffers);
-        pose.popPose();
-        ReentryGlow.render(rocket, partialTick, pose, buffers);
-        super.render(rocket, yaw, partialTick, pose, buffers, light);
+    }
+
+    static ModelData[] plain(RocketStructure structure) {
+        ModelData[] data = new ModelData[structure.cells.size()];
+        Arrays.fill(data, ModelData.EMPTY);
+        return data;
     }
 
     private static ModelData[] modelData(RocketEntity rocket, RocketStructure structure) {
-        ModelData[] data = new ModelData[structure.cells.size()];
-        Arrays.fill(data, ModelData.EMPTY);
+        ModelData[] data = plain(structure);
         if (!(rocket.level() instanceof ClientLevel level)) return data;
         BlockPos origin = rocket.origin();
         for (int i = 0; i < data.length; i++) {

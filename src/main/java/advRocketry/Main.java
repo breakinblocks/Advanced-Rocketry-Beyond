@@ -34,6 +34,7 @@ import advRocketry.rocket.FlightOwnership;
 import advRocketry.rocket.HovercraftControl;
 import advRocketry.rocket.HovercraftRegistry;
 import advRocketry.rocket.LandingMark;
+import advRocketry.rocket.NearbyShips;
 import advRocketry.rocket.OrbitalFlightControl;
 import advRocketry.rocket.RocketControl;
 import advRocketry.rocket.RocketEntity;
@@ -128,6 +129,7 @@ public final class Main {
         NeoForge.EVENT_BUS.addListener(TerraformBiomeLogic::chunkLoaded);
         NeoForge.EVENT_BUS.addListener(TerraformBiomeLogic::chunkUnloaded);
         NeoForge.EVENT_BUS.addListener(ServerSchedule::tick);
+        ServerSchedule.every(NearbyShips.INTERVAL, NearbyShips::tick);
         ServerSchedule.every(1, RocketEntity::tickUnscheduled);
         ServerSchedule.every(1, ElevatorCapsule::tickUnscheduled);
         ServerSchedule.every(1, WarpLogic::tick);
@@ -150,6 +152,7 @@ public final class Main {
         bus.addListener(SpaceFlightControl::register);
         bus.addListener(OrbitalFlightControl::register);
         bus.addListener(ArrivalSeen::register);
+        bus.addListener(NearbyShips::register);
         bus.addListener(LandingMark::register);
         bus.addListener(ProjectorSelection::register);
         bus.addListener(HovercraftControl::register);

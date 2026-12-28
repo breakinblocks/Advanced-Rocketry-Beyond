@@ -8,6 +8,7 @@ import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.orbit.Station;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.SpaceNavigation;
+import advRocketry.rocket.client.NearbyShipsView;
 import advRocketry.space.AtmosphereVisuals;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.GalaxySync;
@@ -151,6 +152,7 @@ public final class PlanetSky {
                 player != null && player.getVehicle() instanceof RocketEntity rocket ? rocket.navigation() : null;
         if (navigation != null) {
             drawNavigation(skyView, navigation, ticks);
+            if (navigation.orbital()) drawShips(skyView);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             RenderSystem.disableBlend();
             RenderSystem.enableCull();
@@ -331,6 +333,14 @@ public final class PlanetSky {
                             Math.clamp(3000 / Math.max(1, location.length()), .2, 12));
                 }
             }
+        }
+    }
+
+    private static void drawShips(Matrix4f view) {
+        for (Vec3 ship : NearbyShipsView.distant()) {
+            tint(0xffd890, 1);
+            quad(facing(view, facingRotation(ship)).last().pose(), SUN, (float)
+                    Math.clamp(600 / Math.max(1, ship.length()), .15, 3));
         }
     }
 

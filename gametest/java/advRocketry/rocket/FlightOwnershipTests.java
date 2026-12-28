@@ -39,6 +39,8 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -2010,6 +2012,124 @@ public final class FlightOwnershipTests {
             expect(helper, flight.check(flight.space, 3), "The ship after the dives");
         } finally {
             hazards.set(old);
+        }
+        helper.succeed();
+    }
+
+    private static List<CustomPacketPayload> received(ServerPlayer player) {
+        EmbeddedChannel channel =
+                (EmbeddedChannel) player.connection.getConnection().channel();
+        channel.runPendingTasks();
+        List<CustomPacketPayload> payloads = new ArrayList<>();
+        for (Object sent = channel.readOutbound(); sent != null; sent = channel.readOutbound())
+            if (sent instanceof ClientboundCustomPayloadPacket packet) payloads.add(packet.payload());
+        return payloads;
+    }
+
+    private static List<NearbyShips.Payload> sightings(List<CustomPacketPayload> payloads) {
+        return payloads.stream()
+                .filter(NearbyShips.Payload.class::isInstance)
+                .map(NearbyShips.Payload.class::cast)
+                .toList();
+    }
+
+    private static long hulls(List<CustomPacketPayload> payloads) {
+        return payloads.stream().filter(NearbyShips.Hull.class::isInstance).count();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void crewsInSpaceSeeEachOther(GameTestHelper helper) throws Exception {
+        try (Flight first = new Flight(helper, 49);
+                Flight second = new Flight(helper, 50)) {
+            for (Flight flight : List.of(first, second)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                flight.save();
+            }
+            RocketEntity one = first.rocket(), two = second.rocket();
+            List<RocketEntity> both = List.of(one, two);
+            two.navigation.position = one.navigation.position.add(150, 20, -10);
+            two.navigation.burning = true;
+            two.structure.destination = 4321;
+            two.structure.stationId = 8765;
+            NearbyShips.Seen seen = NearbyShips.around(one, both).getFirst();
+            NearbyShips.Seen back = NearbyShips.around(two, both).getFirst();
+            helper.assertTrue(
+                    seen.ship() == two.getId()
+                            && seen.burning()
+                            && seen.offset().distanceTo(new Vec3(150, 20, -10)) < 1e-3
+                            && back.ship() == one.getId()
+                            && back.offset().distanceTo(new Vec3(-150, -20, 10)) < 1e-3,
+                    "The ships see " + seen + " and " + back);
+            CompoundTag blocks = NearbyShips.hull(two).blocks();
+            helper.assertTrue(
+                    RocketStructure.load(blocks).cells.size() == two.structure.cells.size()
+                            && !blocks.contains("destination")
+                            && !blocks.contains("station_id")
+                            && !blocks.contains("block_entities"),
+                    "The hull shows " + blocks.getAllKeys());
+            ServerPlayer pilot = first.crew.getFirst(), rider = first.crew.getLast();
+            received(pilot);
+            received(rider);
+            NearbyShips.tick(first.server);
+            NearbyShips.tick(first.server);
+            for (ServerPlayer player : List.of(pilot, rider)) {
+                List<CustomPacketPayload> payloads = received(player);
+                helper.assertTrue(
+                        sightings(payloads).size() == 2
+                                && sightings(payloads).getLast().ships().stream()
+                                        .anyMatch(ship -> ship.ship() == two.getId())
+                                && hulls(payloads) == 1,
+                        player.getScoreboardName() + " received " + payloads);
+            }
+            two.navigation.position = one.navigation.position.add(1000, 0, 0);
+            NearbyShips.tick(first.server);
+            List<CustomPacketPayload> far = received(pilot);
+            helper.assertTrue(
+                    sightings(far).size() == 1
+                            && sightings(far).getFirst().ships().size() == 1
+                            && hulls(far) == 0,
+                    "A distant ship was shown as " + far);
+            two.navigation.position = one.navigation.position.add(NearbyShips.SIGHT_RANGE + 1, 0, 0);
+            NearbyShips.tick(first.server);
+            NearbyShips.tick(first.server);
+            List<CustomPacketPayload> gone = received(pilot);
+            helper.assertTrue(
+                    sightings(gone).size() == 1
+                            && sightings(gone).getFirst().ships().isEmpty(),
+                    "A ship out of sight was shown as " + gone);
+            two.navigation.position = one.navigation.position.add(100, 0, 0);
+            NearbyShips.tick(first.server);
+            helper.assertTrue(hulls(received(pilot)) == 1, "A returning ship has no hull");
+            int focus = two.navigation.focus;
+            two.navigation.focus = luna(first.server).id;
+            helper.assertTrue(NearbyShips.around(one, both).isEmpty(), "A ship in another frame was shown");
+            two.navigation.focus = focus;
+            one.sync(RocketEntity.FLIGHT, 2);
+            NearbyShips.tick(first.server);
+            NearbyShips.tick(first.server);
+            List<CustomPacketPayload> landed = received(pilot);
+            helper.assertTrue(
+                    sightings(landed).size() == 1
+                            && sightings(landed).getFirst().ships().isEmpty(),
+                    "A landing crew still sees " + landed);
+            one.sync(RocketEntity.FLIGHT, 3);
+            List<RocketEntity> crowd = new ArrayList<>();
+            for (int index = 0; index < 64; index++) {
+                RocketEntity ship = RocketRegistry.ROCKET.get().create(first.space);
+                ship.navigation = SpaceNavigation.load(one.navigation.save());
+                ship.navigation.position = one.navigation.position.add(10 + 10 * index, 0, 0);
+                crowd.add(ship);
+            }
+            List<NearbyShips.Seen> nearest = NearbyShips.around(one, crowd);
+            helper.assertTrue(
+                    nearest.size() == NearbyShips.MOST_SHIPS
+                            && nearest.getLast().offset().length() < 10 * NearbyShips.MOST_SHIPS + 1,
+                    "A crowd was not limited to the nearest ships");
+            for (int warm = 0; warm < 50; warm++) for (RocketEntity ship : crowd) NearbyShips.around(ship, crowd);
+            long start = System.nanoTime();
+            for (int round = 0; round < 20; round++) for (RocketEntity ship : crowd) NearbyShips.around(ship, crowd);
+            System.out.println("NEARBY_SHIPS ships=64 microsPerUpdate=" + (System.nanoTime() - start) / 20000);
         }
         helper.succeed();
     }
