@@ -43,6 +43,7 @@ public final class SpaceNavigation {
     Route route;
 
     int waited;
+    double strain;
 
     int reference = -1;
     long tick;

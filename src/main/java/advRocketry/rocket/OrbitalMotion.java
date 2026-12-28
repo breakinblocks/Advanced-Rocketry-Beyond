@@ -218,7 +218,9 @@ public final class OrbitalMotion {
             velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
             offset = offset.add(velocity.scale(step));
             velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
+            double before = velocity.length();
             velocity = slow(velocity, drag(body, offset.length()), step);
+            ship.strain += ReentryHazard.strain(before, velocity.length());
         }
         ship.position = origin.add(offset);
         ship.velocity = velocity.length() > MAX_SPEED ? velocity.normalize().scale(MAX_SPEED) : velocity;

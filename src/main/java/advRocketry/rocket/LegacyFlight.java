@@ -36,6 +36,7 @@ final class LegacyFlight {
                 arrival = rocket.navigation.navigate(galaxy, now);
             }
             if (route != null && !route.equals(rocket.navigation.route)) RocketTransfer.autopilotTurned(rocket, route);
+            if (rocket.navigation.orbital) ReentryHazard.tick(rocket, now, arrival != null);
             rocket.setYRot(rocket.navigation.yaw);
             rocket.navigation.fuel = FlightInstruments.fuel(rocket);
             rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());

@@ -57,6 +57,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.BooleanValue SEAMLESS_CREWED_LAUNCHES;
     private static final ModConfigSpec.BooleanValue GUIDED_SEAMLESS_FLIGHTS;
     private static final ModConfigSpec.BooleanValue STATION_SEAMLESS_FLIGHTS;
+    private static final ModConfigSpec.BooleanValue REENTRY_HAZARDS;
     private static final ModConfigSpec.BooleanValue TRAVEL_WITHIN_STAR_SYSTEM;
     private static final ModConfigSpec.IntValue MAX_SEAMLESS_FLIGHTS;
     private static final ModConfigSpec.DoubleValue ROCKET_THRUST_MULTIPLIER;
@@ -229,6 +230,9 @@ public final class AdvancedRocketryConfig {
         STATION_SEAMLESS_FLIGHTS = builder.comment(
                         "In development. The same as guidedSeamlessFlights for crewed trips to or from a space station. The ship waits for a free landing pad for a minute, then turns back")
                 .define("stationSeamlessFlights", false);
+        REENTRY_HAZARDS = builder.comment(
+                        "In development. Burn the crew when a pilot flies into air too fast by hand. It costs up to 5 hearts, never kills and does not harm the ship or its cargo. Flights by autopilot are always slow enough")
+                .define("reentryHazards", false);
         TRAVEL_WITHIN_STAR_SYSTEM = builder.comment("Let rockets fly to any planet or station in their own star system")
                 .define("travelWithinStarSystem", false);
         MAX_SEAMLESS_FLIGHTS = builder.comment(
@@ -557,6 +561,10 @@ public final class AdvancedRocketryConfig {
 
     public static boolean stationSeamlessFlights() {
         return get(STATION_SEAMLESS_FLIGHTS);
+    }
+
+    public static boolean reentryHazards() {
+        return get(REENTRY_HAZARDS);
     }
 
     public static boolean travelWithinStarSystem() {

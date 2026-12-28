@@ -977,6 +977,7 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "message.adv_rocketry.rocket.turned_back_station_unavailable",
                 "Station #%s has moved or is no longer there. The ship is flying back");
+        add("message.adv_rocketry.rocket.entry_too_fast", "Too fast through the air. The crew is burning");
         add("message.adv_rocketry.rocket.autopilot_off", "Autopilot off. You have the controls");
         add(
                 "message.adv_rocketry.rocket.autopilot_has_nowhere_to_go",

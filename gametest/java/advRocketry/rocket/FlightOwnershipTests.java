@@ -2,11 +2,14 @@ package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
 import advRocketry.ModComponents;
+import advRocketry.orbit.LandingPadBlockEntity;
 import advRocketry.orbit.LinkTarget;
 import advRocketry.orbit.LinkerItem;
 import advRocketry.orbit.OrbitalInventory;
 import advRocketry.orbit.OrbitalRegistry;
 import advRocketry.orbit.PlanetIdChipItem;
+import advRocketry.orbit.Satellite;
+import advRocketry.orbit.SatelliteLink;
 import advRocketry.orbit.Station;
 import advRocketry.orbit.StationLink;
 import advRocketry.processing.ProcessingRegistry;
@@ -45,6 +48,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -1723,6 +1727,289 @@ public final class FlightOwnershipTests {
         } finally {
             docking.set(oldDocking);
             fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    private enum Trip {
+        MANUAL,
+        PLANET,
+        STATION,
+        OLD,
+        REFUSED
+    }
+
+    private record Launch(String name, ItemStack chip, int destination, boolean crewed, Trip trip) {}
+
+    private static void launchesAsListed(GameTestHelper helper, Flight flight, List<Launch> launches) throws Exception {
+        String[] names = {
+            "SEAMLESS_CREWED_LAUNCHES",
+            "EXPERIMENTAL_SPACE_FLIGHT",
+            "GUIDED_SEAMLESS_FLIGHTS",
+            "STATION_SEAMLESS_FLIGHTS"
+        };
+        RocketEntity rocket = flight.rocket();
+        for (Launch launch : launches) {
+            CompoundTag expected = null;
+            for (int bits = 0; bits < 16; bits++) {
+                String where = launch.name() + " with";
+                for (int index = 0; index < names.length; index++) {
+                    boolean on = (bits >> index & 1) != 0;
+                    setting(names[index]).set(on);
+                    if (on) where += " " + names[index];
+                }
+                boolean seamless = (bits & 1) != 0;
+                boolean manual = launch.trip() == Trip.MANUAL && (bits & 2) != 0;
+                boolean guided = seamless
+                        && (launch.trip() == Trip.PLANET && (bits & 4) != 0
+                                || launch.trip() == Trip.STATION && (bits & 8) != 0);
+                park(flight, launch.chip().copy());
+                rocket.structure.destination = launch.destination();
+                rocket.structure.stationId = 0;
+                boolean started = RocketLaunch.begin(rocket, launch.crewed() ? flight.crew.getFirst() : null);
+                helper.assertTrue(started == (launch.trip() != Trip.REFUSED), "Launch " + started + " for " + where);
+                helper.assertTrue(
+                        rocket.guidedFlight == guided && rocket.freeLaunch == (guided || manual),
+                        "Guided " + rocket.guidedFlight + " and free " + rocket.freeLaunch + " for " + where);
+                CompoundTag state = new CompoundTag();
+                state.putInt("destination", rocket.structure.destination);
+                state.putLong("station", rocket.structure.stationId);
+                state.putInt("flight", rocket.flight());
+                state.putInt("propellant", rocket.propellant);
+                state.putInt("cargo", rocket.missionCargo.size());
+                state.putInt("override", rocket.overridePlanet);
+                state.putDouble("override_x", rocket.overrideX);
+                state.putDouble("override_z", rocket.overrideZ);
+                if (started && !manual) state.putInt("height", rocket.transferHeight);
+                state.put("ship", rocket.structure.save(true));
+                if (manual) continue;
+                if (expected == null) expected = state;
+                helper.assertTrue(
+                        state.equals(expected), "The settings changed " + where + ": " + state + " was " + expected);
+            }
+        }
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 1200)
+    public static void everyKindOfLaunchGetsItsFlight(GameTestHelper helper) throws Exception {
+        List<ModConfigSpec.BooleanValue> settings = List.of(
+                setting("SEAMLESS_CREWED_LAUNCHES"),
+                setting("EXPERIMENTAL_SPACE_FLIGHT"),
+                setting("GUIDED_SEAMLESS_FLIGHTS"),
+                setting("STATION_SEAMLESS_FLIGHTS"),
+                setting("ROCKETS_REQUIRE_FUEL"),
+                setting("TRAVEL_WITHIN_STAR_SYSTEM"));
+        List<Boolean> old =
+                settings.stream().map(ModConfigSpec.BooleanValue::get).toList();
+        try (Flight flight = new Flight(helper, 47)) {
+            GalaxyData galaxy = GalaxyData.get(flight.server);
+            Station station = station(flight, 15130000, 0), other = station(flight, 15140000, 0);
+            Station warping = station(flight, 15150000, 0), attached = station(flight, 15160000, 0);
+            warping.warpEta = Long.MAX_VALUE;
+            attached.attachedTo = other.id;
+            Planet luna = luna(flight.server);
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+            Planet giant = new Planet(987654, "Launch table giant");
+            giant.star = luna.star;
+            giant.gasGiant = true;
+            galaxy.planets.put(giant.id, giant);
+            Satellite satellite = new Satellite();
+            satellite.deployed = true;
+            satellite.orbitPlanet = GalaxyData.EARTH_ID;
+            long satelliteId = galaxy.newSatellite(satellite);
+            ItemStack recovery = new ItemStack(OrbitalRegistry.SATELLITE_CHIP.get());
+            recovery.set(ModComponents.SATELLITE_LINK, new SatelliteLink(satelliteId));
+            ItemStack link = linker(moon, new BlockPos(1200, 80, 1300));
+            ItemStack stationLink = linker(flight.space, new BlockPos(station.x + 3, 130, station.z));
+            ItemStack none = ItemStack.EMPTY;
+            RocketEntity rocket = flight.rocket();
+            rocket.setPos(rocket.getX(), 200, rocket.getZ());
+            BlockPos pad = rocket.blockPosition().below();
+            try {
+                settings.get(4).set(false);
+                settings.get(5).set(true);
+                launchesAsListed(
+                        helper,
+                        flight,
+                        List.of(
+                                new Launch("a planet chip", planetChip(luna), 0, true, Trip.PLANET),
+                                new Launch("a planet linker", link, 0, true, Trip.PLANET),
+                                new Launch("a station chip", stationChip(station), 0, true, Trip.STATION),
+                                new Launch("a station linker", stationLink, 0, true, Trip.STATION),
+                                new Launch("no chip", none, luna.id, true, Trip.MANUAL),
+                                new Launch("a satellite chip", recovery, 0, true, Trip.OLD),
+                                new Launch("a gas giant", planetChip(giant), 0, true, Trip.REFUSED),
+                                new Launch("a warping station", stationChip(warping), 0, true, Trip.REFUSED),
+                                new Launch("an attached station", stationChip(attached), 0, true, Trip.REFUSED),
+                                new Launch("an automatic planet trip", planetChip(luna), 0, false, Trip.OLD),
+                                new Launch("an automatic station trip", stationChip(station), 0, false, Trip.OLD),
+                                new Launch("an automatic trip without a chip", none, luna.id, false, Trip.OLD)));
+                settings.get(4).set(true);
+                rocket.propellant = 0;
+                int consumption = rocket.structure.consumption;
+                rocket.structure.consumption = 5;
+                launchesAsListed(
+                        helper,
+                        flight,
+                        List.of(
+                                new Launch("a planet chip without fuel", planetChip(luna), 0, true, Trip.REFUSED),
+                                new Launch(
+                                        "a station chip without fuel", stationChip(station), 0, true, Trip.REFUSED)));
+                rocket.propellant = 700;
+                rocket.structure.consumption = consumption;
+                settings.get(4).set(false);
+                for (ItemStack payload : List.of(new ItemStack(OrbitalRegistry.STATION.get()))) {
+                    RocketStructure.Cell hatch = new RocketStructure.Cell(
+                            new BlockPos(0, 2, 0), OrbitalRegistry.HATCH.get().defaultBlockState(), new CompoundTag());
+                    rocket.structure.cells.add(hatch);
+                    OrbitalInventory.setHatchPayload(hatch, rocket.registryAccess(), payload);
+                    launchesAsListed(
+                            helper,
+                            flight,
+                            List.of(
+                                    new Launch("a payload to a planet", planetChip(luna), 0, true, Trip.OLD),
+                                    new Launch("a payload to a station", stationChip(station), 0, true, Trip.OLD)));
+                    rocket.structure.cells.remove(hatch);
+                }
+                rocket.structure.intakePower = 5;
+                launchesAsListed(
+                        helper, flight, List.of(new Launch("an intake", stationChip(station), 0, true, Trip.OLD)));
+                rocket.structure.intakePower = 0;
+                flight.earth.setBlock(pad, OrbitalRegistry.LANDING_PAD.get().defaultBlockState(), 3);
+                LandingPadBlockEntity linkedPad = (LandingPadBlockEntity) flight.earth.getBlockEntity(pad);
+                linkedPad.linker.setStackInSlot(0, link.copy());
+                launchesAsListed(
+                        helper,
+                        flight,
+                        List.of(
+                                new Launch("a pad linked to a planet", none, 0, true, Trip.PLANET),
+                                new Launch("an automatic trip from a pad", none, 0, false, Trip.OLD)));
+                linkedPad.linker.setStackInSlot(0, stationLink.copy());
+                launchesAsListed(
+                        helper, flight, List.of(new Launch("a pad linked to a station", none, 0, true, Trip.STATION)));
+                flight.earth.removeBlock(pad, false);
+                List<RocketStructure.Cell> computers = rocket.structure.cells.stream()
+                        .filter(cell -> cell == rocket.guidanceCell())
+                        .toList();
+                park(flight, none);
+                rocket.structure.cells.removeAll(computers);
+                for (int bits = 0; bits < 16; bits++) {
+                    for (int index = 0; index < 4; index++) settings.get(index).set((bits >> index & 1) != 0);
+                    rocket.sync(RocketEntity.FLIGHT, 0);
+                    rocket.freeLaunch = rocket.guidedFlight = false;
+                    rocket.structure.destination = luna.id;
+                    RocketLaunch.begin(rocket, flight.crew.getFirst());
+                    helper.assertTrue(
+                            !rocket.freeLaunch && !rocket.guidedFlight,
+                            "A ship without a guidance computer got a new flight");
+                }
+                rocket.structure.cells.addAll(0, computers);
+                for (int index = 0; index < 4; index++) settings.get(index).set(true);
+                settings.get(1).set(false);
+                park(flight, stationChip(station));
+                climb(helper, flight, flight.earth);
+                cruise(helper, flight, flight.space, 2000);
+                expect(helper, flight.check(flight.space, 2), "Docking");
+                flight.save();
+                descend(flight, flight.space);
+                launchesAsListed(
+                        helper,
+                        flight,
+                        List.of(
+                                new Launch("a station to a planet", planetChip(luna), 0, true, Trip.STATION),
+                                new Launch("a station to a station", stationChip(other), 0, true, Trip.STATION),
+                                new Launch("a station to its planet", stationChip(station), 0, true, Trip.STATION),
+                                new Launch("a station without a chip", none, luna.id, true, Trip.MANUAL),
+                                new Launch("a station to a gas giant", planetChip(giant), 0, true, Trip.REFUSED),
+                                new Launch("an automatic trip from a station", planetChip(luna), 0, false, Trip.OLD)));
+            } finally {
+                flight.earth.removeBlock(pad, false);
+                for (Station made : List.of(station, other, warping, attached)) galaxy.stations.remove(made.id);
+                galaxy.satellites.remove(satelliteId);
+                galaxy.planets.remove(giant.id);
+                galaxy.setDirty();
+            }
+        } finally {
+            for (int index = 0; index < settings.size(); index++)
+                settings.get(index).set(old.get(index));
+        }
+        helper.succeed();
+    }
+
+    private static float dive(Flight flight, Planet body, double speed) {
+        RocketEntity rocket = flight.rocket();
+        GalaxyData galaxy = GalaxyData.get(flight.server);
+        SpaceNavigation ship = rocket.navigation;
+        long now = flight.earth.getGameTime();
+        Planet center = body.parent < 0 ? body : galaxy.planets.get(body.parent);
+        ship.focus = center.id;
+        ship.reference = body.id;
+        ship.tick = now;
+        ship.strain = 0;
+        ship.assist = false;
+        ship.rcs = true;
+        ship.position =
+                OrbitalMotion.local(body, center, galaxy, now).add(0, SpaceNavigation.radius(body, false) * .95, 0);
+        ship.velocity = new Vec3(0, -speed, 0);
+        for (ServerPlayer player : flight.crew) {
+            player.setHealth(player.getMaxHealth());
+            player.invulnerableTime = 0;
+        }
+        for (int tick = 1; tick <= 100; tick++) {
+            boolean there = OrbitalMotion.tick(ship, galaxy, now, OrbitalMotion.Input.NONE, true) != null;
+            for (ServerPlayer player : flight.crew) player.invulnerableTime = 0;
+            ReentryHazard.tick(rocket, tick, there);
+            if (there) break;
+        }
+        return flight.crew.getFirst().getMaxHealth() - flight.crew.getFirst().getHealth();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void divingIntoAirCanBurnTheCrew(GameTestHelper helper) throws Exception {
+        var hazards = setting("REENTRY_HAZARDS");
+        boolean old = hazards.get();
+        helper.assertTrue(!hazards.getDefault(), "Reentry hazards are not off by default");
+        try (Flight flight = new Flight(helper, 48)) {
+            flight.rocket().enterSpaceFlight(flight.earth);
+            expect(helper, flight.check(flight.space, 3), "Reaching space");
+            flight.save();
+            Field joining = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            joining.setAccessible(true);
+            for (ServerPlayer player : flight.crew) {
+                player.setGameMode(GameType.SURVIVAL);
+                joining.setInt(player, 0);
+                player.hasChangedDimension();
+                helper.assertTrue(player.hurt(player.damageSources().onFire(), 1), "The test crew cannot be hurt");
+            }
+            Planet earth = GalaxyData.get(flight.server).planets.get(GalaxyData.EARTH_ID), luna = luna(flight.server);
+            hazards.set(false);
+            helper.assertTrue(dive(flight, earth, 100) == 0, "The crew burned while hazards were off");
+            hazards.set(true);
+            float fast = dive(flight, earth, 100), slower = dive(flight, earth, 60);
+            helper.assertTrue(
+                    fast > slower && slower > 0 && fast <= 10.01, "A dive cost " + fast + " and " + slower + " health");
+            helper.assertTrue(dive(flight, earth, 30) == 0, "A slow entry burned the crew");
+            helper.assertTrue(dive(flight, luna, 100) == 0, "A world without air burned the crew");
+            flight.rocket().navigation.route = new SpaceNavigation.Route(earth.id, luna.id);
+            flight.rocket().navigation.strain = 60;
+            ReentryHazard.tick(flight.rocket(), 0, true);
+            helper.assertTrue(
+                    flight.crew.getFirst().getHealth() == flight.crew.getFirst().getMaxHealth(),
+                    "The autopilot burned the crew");
+            flight.rocket().navigation.route = null;
+            for (ServerPlayer player : flight.crew) {
+                player.setHealth(3);
+                player.invulnerableTime = 0;
+            }
+            flight.rocket().navigation.strain = 60;
+            ReentryHazard.tick(flight.rocket(), 0, true);
+            for (ServerPlayer player : flight.crew)
+                helper.assertTrue(
+                        player.isAlive() && player.getHealth() == 1,
+                        "A weak passenger was left with " + player.getHealth());
+            expect(helper, flight.check(flight.space, 3), "The ship after the dives");
+        } finally {
+            hazards.set(old);
         }
         helper.succeed();
     }
