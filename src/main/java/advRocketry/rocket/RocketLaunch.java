@@ -192,7 +192,12 @@ final class RocketLaunch {
                 && pilot != null
                 && rocket.getFirstPassenger() == pilot
                 && (guidanceTarget != null || padTarget != null)
-                && Autopilot.takes(rocket, level, current, target);
+                && Autopilot.takes(
+                        rocket,
+                        level,
+                        effectiveCurrent,
+                        route == null ? null : route.body(),
+                        launchStation != null || target.id == GalaxyData.SPACE_ID);
         rocket.freeLaunch = free || rocket.guidedFlight;
         rocket.sync(RocketEntity.ASTEROID_RCS, false);
         rocket.asteroidVelocity = Vec3.ZERO;

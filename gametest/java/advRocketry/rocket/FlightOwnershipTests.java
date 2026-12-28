@@ -1,12 +1,14 @@
 package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.ModComponents;
 import advRocketry.orbit.LinkTarget;
 import advRocketry.orbit.LinkerItem;
 import advRocketry.orbit.OrbitalInventory;
 import advRocketry.orbit.OrbitalRegistry;
 import advRocketry.orbit.PlanetIdChipItem;
 import advRocketry.orbit.Station;
+import advRocketry.orbit.StationLink;
 import advRocketry.processing.ProcessingRegistry;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
@@ -1339,6 +1341,7 @@ public final class FlightOwnershipTests {
     @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
     public static void onlyCrewedPlanetRoutesUseTheAutopilot(GameTestHelper helper) throws Exception {
         var guided = setting("GUIDED_SEAMLESS_FLIGHTS");
+        helper.assertTrue(!setting("STATION_SEAMLESS_FLIGHTS").getDefault(), "Station trips are not off by default");
         var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
         var seamless = setting("SEAMLESS_CREWED_LAUNCHES");
         var fuel = setting("ROCKETS_REQUIRE_FUEL");
@@ -1523,6 +1526,202 @@ public final class FlightOwnershipTests {
                 }
         } finally {
             guided.set(oldGuided);
+            fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    private static Station station(Flight flight, int x, int... pads) {
+        Station station = new Station();
+        station.deployed = true;
+        station.orbitPlanet = GalaxyData.EARTH_ID;
+        station.x = x;
+        station.y = 130;
+        station.z = 15100000;
+        flight.space.getChunkAt(new BlockPos(x, 130, 15100000));
+        for (int pad : pads) {
+            BlockPos pos = new BlockPos(x + pad, 130, 15100000);
+            flight.space.getChunkAt(pos);
+            flight.space.setBlock(pos, OrbitalRegistry.LANDING_PAD.get().defaultBlockState(), 3);
+            station.landingPads.put(pos.asLong(), "Pad " + pad);
+        }
+        GalaxyData.get(flight.server).newStation(station);
+        return station;
+    }
+
+    private static ItemStack stationChip(Station station) {
+        ItemStack chip = new ItemStack(OrbitalRegistry.STATION_CHIP.get());
+        chip.set(ModComponents.STATION_LINK, new StationLink(station.id));
+        return chip;
+    }
+
+    private static void climb(GameTestHelper helper, Flight flight, ServerLevel from) throws Exception {
+        RocketEntity rocket = flight.rocket();
+        helper.assertTrue(
+                rocket.launch(flight.crew.getFirst()) && rocket.guidedFlight, "The station autopilot did not start");
+        rocket.setPos(rocket.getX(), rocket.transferHeight, rocket.getZ());
+        LegacyFlight.tick(rocket, from);
+        expect(helper, flight.check(flight.space, 3), "Leaving for the station");
+        flight.save();
+        helper.assertTrue(flight.rocket().navigation.route() != null, "The ship has no route");
+    }
+
+    private static int cruise(GameTestHelper helper, Flight flight, ServerLevel to, int limit) {
+        int ticks = 0;
+        while (flight.rocket().flight() == 3 && ticks++ < limit) {
+            LegacyFlight.tick(flight.rocket(), flight.space);
+            if (flight.index().approaches.active(flight.ship)
+                    && !flight.index().approaches.loaded(flight.ship))
+                helper.assertTrue(load(flight, to), "The place was not loaded");
+        }
+        return ticks;
+    }
+
+    private static void descend(Flight flight, ServerLevel level) {
+        RocketEntity rocket = flight.rocket();
+        rocket.setPos(rocket.getX(), rocket.landingY, rocket.getZ());
+        LegacyFlight.tick(rocket, level);
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 1200)
+    public static void autopilotVisitsStations(GameTestHelper helper) throws Exception {
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        var system = setting("TRAVEL_WITHIN_STAR_SYSTEM");
+        boolean oldDocking = docking.get(), oldFuel = fuel.get(), oldSystem = system.get();
+        try (Flight flight = new Flight(helper, 43)) {
+            GalaxyData galaxy = GalaxyData.get(flight.server);
+            Station station = station(flight, 15100000, 0, 40), other = station(flight, 15110000, 0);
+            fuel.set(false);
+            free.set(false);
+            try {
+                ServerPlayer pilot = flight.crew.getFirst();
+                park(flight, stationChip(station));
+                helper.assertTrue(
+                        flight.rocket().launch(pilot) && !flight.rocket().guidedFlight,
+                        "A station trip used the autopilot while it was off");
+                docking.set(true);
+                park(flight, planetChip(luna(flight.server)));
+                helper.assertTrue(
+                        flight.rocket().launch(pilot) && !flight.rocket().guidedFlight,
+                        "The station setting changed a trip to a planet");
+                park(flight, stationChip(station));
+                BlockPos chosen = new BlockPos(station.x + 40, 130, station.z);
+                helper.assertTrue(flight.rocket().selectLandingPad(chosen), "The pad could not be selected");
+                climb(helper, flight, flight.earth);
+                cruise(helper, flight, flight.space, 2000);
+                expect(helper, flight.check(flight.space, 2), "Docking");
+                RocketEntity rocket = flight.rocket();
+                helper.assertTrue(
+                        rocket.getX() == chosen.getX() + .5
+                                && rocket.getZ() == chosen.getZ() + .5
+                                && rocket.landingY == 131
+                                && rocket.structure.destination == GalaxyData.EARTH_ID
+                                && rocket.structure.stationId == station.id,
+                        "The ship did not dock on the selected pad: " + rocket.position());
+                flight.save();
+                descend(flight, flight.space);
+                helper.assertTrue(rocket.flight() == 0, "The ship did not land on the pad");
+                park(flight, stationChip(other));
+                system.set(false);
+                helper.assertTrue(!rocket.launch(pilot), "The autopilot allowed a trip that the settings refuse");
+                system.set(true);
+                climb(helper, flight, flight.space);
+                helper.assertTrue(
+                        flight.rocket().navigation.route().home() == station.id
+                                && flight.rocket().navigation.route().station() == other.id,
+                        "The ship does not know its stations");
+                cruise(helper, flight, flight.space, 2000);
+                expect(helper, flight.check(flight.space, 2), "Docking at the second station");
+                rocket = flight.rocket();
+                helper.assertTrue(
+                        rocket.getX() == other.x + .5 && rocket.structure.destination == GalaxyData.SPACE_ID,
+                        "The ship did not reach the second station: " + rocket.position());
+                flight.save();
+                descend(flight, flight.space);
+                park(flight, planetChip(galaxy.planets.get(GalaxyData.EARTH_ID)));
+                double x = flight.rocket().getX(), z = flight.rocket().getZ();
+                climb(helper, flight, flight.space);
+                cruise(helper, flight, flight.earth, 2000);
+                expect(helper, flight.check(flight.earth, 2), "Landing on Earth");
+                rocket = flight.rocket();
+                helper.assertTrue(
+                        rocket.getX() == x && rocket.getZ() == z && rocket.structure.destination == GalaxyData.SPACE_ID,
+                        "The ship landed at " + rocket.position());
+                flight.save();
+            } finally {
+                galaxy.stations.remove(station.id);
+                galaxy.stations.remove(other.id);
+                galaxy.setDirty();
+            }
+        } finally {
+            docking.set(oldDocking);
+            fuel.set(oldFuel);
+            system.set(oldSystem);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 1200)
+    public static void autopilotWaitsForAPadOrTurnsBack(GameTestHelper helper) throws Exception {
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldDocking = docking.get(), oldFuel = fuel.get();
+        try (Flight first = new Flight(helper, 44);
+                Flight second = new Flight(helper, 45);
+                Flight third = new Flight(helper, 46)) {
+            GalaxyData galaxy = GalaxyData.get(first.server);
+            Station station = station(first, 15120000, 0);
+            fuel.set(false);
+            free.set(false);
+            docking.set(true);
+            try {
+                for (Flight flight : List.of(first, second, third)) park(flight, stationChip(station));
+                climb(helper, first, first.earth);
+                climb(helper, second, second.earth);
+                cruise(helper, first, first.space, 2000);
+                expect(helper, first.check(first.space, 2), "The first ship");
+                first.save();
+                descend(first, first.space);
+                cruise(helper, second, second.space, 700);
+                expect(helper, second.check(second.space, 3), "The second ship");
+                SpaceNavigation waiting = second.rocket().navigation;
+                helper.assertTrue(
+                        waiting.waited > 0 && !waiting.route().returning() && waiting.velocity.length() < 1e-9,
+                        "The second ship is not waiting: " + waiting.waited);
+                waiting.waited = RocketTransfer.DOCK_WAIT - 1;
+                while (!waiting.route().returning() && waiting.waited < RocketTransfer.DOCK_WAIT)
+                    LegacyFlight.tick(second.rocket(), second.space);
+                helper.assertTrue(waiting.route().returning(), "The second ship did not turn back");
+                double x = second.rocket().launchX, z = second.rocket().launchZ;
+                cruise(helper, second, second.earth, 2000);
+                expect(helper, second.check(second.earth, 2), "The second ship at home");
+                RocketEntity home = second.rocket();
+                helper.assertTrue(
+                        home.getX() == x
+                                && home.getZ() == z
+                                && home.structure.destination == GalaxyData.SPACE_ID
+                                && home.structure.stationId == station.id,
+                        "The second ship came back to " + home.position() + " and wants " + home.structure.destination);
+                second.save();
+                climb(helper, third, third.earth);
+                cruise(helper, third, third.space, 30);
+                station.warpEta = Long.MAX_VALUE;
+                cruise(helper, third, third.earth, 2000);
+                expect(helper, third.check(third.earth, 2), "The third ship after the station left");
+                helper.assertTrue(
+                        third.rocket().getX() == third.rocket().launchX
+                                && third.rocket().structure.stationId == station.id,
+                        "The third ship came back to " + third.rocket().position());
+                third.save();
+            } finally {
+                galaxy.stations.remove(station.id);
+                galaxy.setDirty();
+            }
+        } finally {
+            docking.set(oldDocking);
             fuel.set(oldFuel);
         }
         helper.succeed();

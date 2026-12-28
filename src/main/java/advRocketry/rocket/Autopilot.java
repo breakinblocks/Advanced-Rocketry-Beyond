@@ -4,6 +4,8 @@ import advRocketry.AdvancedRocketryConfig;
 import advRocketry.orbit.OrbitalInventory;
 import advRocketry.orbit.OrbitalRegistry;
 import advRocketry.orbit.SatelliteItem;
+import advRocketry.orbit.Station;
+import advRocketry.orbit.StationLogic;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import net.minecraft.server.level.ServerLevel;
@@ -27,16 +29,23 @@ final class Autopilot {
 
     private Autopilot() {}
 
-    static boolean takes(RocketEntity rocket, ServerLevel level, Planet from, @Nullable Planet to) {
-        if (!AdvancedRocketryConfig.seamlessCrewedLaunches() || !AdvancedRocketryConfig.guidedSeamlessFlights())
-            return false;
+    static boolean takes(
+            RocketEntity rocket, ServerLevel level, @Nullable Planet from, @Nullable Planet to, boolean station) {
+        if (!AdvancedRocketryConfig.seamlessCrewedLaunches()
+                || !(station
+                        ? AdvancedRocketryConfig.stationSeamlessFlights()
+                        : AdvancedRocketryConfig.guidedSeamlessFlights())) return false;
         RocketStructure ship = rocket.structure;
-        if (to == null || rocket.deployable || ship.seats <= 0 || ship.intakePower > 0 || ship.drillingPower > 0)
-            return false;
+        if (from == null
+                || to == null
+                || rocket.deployable
+                || ship.seats <= 0
+                || ship.intakePower > 0
+                || ship.drillingPower > 0) return false;
         if (rocket.guidanceCell() == null || rocket.guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get()))
             return false;
         GalaxyData galaxy = GalaxyData.get(level.getServer());
-        if (from.id == GalaxyData.SPACE_ID || to.id == GalaxyData.SPACE_ID || !to.landable()) return false;
+        if (from.id == GalaxyData.SPACE_ID || to.id == GalaxyData.SPACE_ID) return false;
         if (from.star != to.star || center(from, galaxy) == null || center(to, galaxy) == null) return false;
         for (RocketStructure.Cell cell : ship.cells) {
             if (!cell.state().is(OrbitalRegistry.HATCH.get())) continue;
@@ -70,29 +79,59 @@ final class Autopilot {
 
     @Nullable
     private static Planet goal(SpaceNavigation ship, GalaxyData galaxy) {
-        if (!reachable(ship, ship.route.planet(), galaxy))
-            ship.route = new SpaceNavigation.Route(ship.route.origin(), ship.route.origin());
-        return reachable(ship, ship.route.planet(), galaxy) ? galaxy.planets.get(ship.route.planet()) : null;
+        for (int tries = 0; tries < 2 && !reachable(ship, galaxy); tries++) ship.route = ship.route.back();
+        if (reachable(ship, galaxy)) return galaxy.planets.get(ship.route.goal());
+        ship.route = null;
+        return null;
     }
 
-    private static boolean reachable(SpaceNavigation ship, int id, GalaxyData galaxy) {
-        Planet planet = galaxy.planets.get(id);
-        return planet != null && planet.landable() && planet.star == ship.star && center(planet, galaxy) != null;
+    static boolean reachable(SpaceNavigation ship, GalaxyData galaxy) {
+        Planet planet = galaxy.planets.get(ship.route.goal());
+        if (planet == null || planet.star != ship.star || center(planet, galaxy) == null) return false;
+        if (ship.route.dock() == 0) return planet.landable();
+        Station station = StationLogic.available(galaxy, ship.route.dock());
+        return station != null && station.orbitPlanet == planet.id;
+    }
+
+    @Nullable
+    static SpaceNavigation.Arrival arrival(
+            SpaceNavigation ship, @Nullable SpaceNavigation.Arrival found, GalaxyData galaxy, long ticks) {
+        SpaceNavigation.Route route = ship.route;
+        if (route.dock() == 0)
+            return found != null && found.station() == 0 && found.planet() == route.goal() ? found : null;
+        Planet goal = galaxy.planets.get(route.goal());
+        if (!reachable(ship, galaxy) || center(goal, galaxy).id != ship.focus) return null;
+        return place(ship, goal, galaxy, ticks).distanceTo(ship.position) <= OrbitalMotion.STATION_RANGE
+                ? new SpaceNavigation.Arrival(goal.id, route.dock())
+                : null;
+    }
+
+    private static Vec3 place(SpaceNavigation ship, Planet goal, GalaxyData galaxy, long ticks) {
+        Vec3 body = OrbitalMotion.local(goal, galaxy.planets.get(ship.focus), galaxy, ticks);
+        if (ship.route.dock() == 0) return body;
+        var stations = SpaceNavigation.stations(galaxy, goal.id);
+        for (int index = 0; index < stations.size(); index++)
+            if (stations.get(index).getKey() == ship.route.dock())
+                return SpaceNavigation.stationPosition(goal, body, index, stations.size());
+        return body;
     }
 
     private static void approach(SpaceNavigation ship, Planet goal, GalaxyData galaxy, long ticks) {
         Planet center = galaxy.planets.get(ship.focus);
-        Vec3 offset = OrbitalMotion.local(goal, center, galaxy, ticks).subtract(ship.position);
-        double gap = Math.max(0, offset.length() - OrbitalMotion.surface(goal));
+        long dock = ship.route.dock();
+        Vec3 offset = place(ship, goal, galaxy, ticks).subtract(ship.position);
+        double gap =
+                Math.max(0, offset.length() - (dock == 0 ? OrbitalMotion.surface(goal) : OrbitalMotion.STATION_RANGE));
         double limit = Math.clamp(Math.sqrt(2 * SLOWING * gap), OrbitalMotion.MIN_APPROACH, OrbitalMotion.MAX_SPEED);
         Vec3 carried = OrbitalMotion.velocity(goal.id, center, galaxy, ticks)
                 .subtract(OrbitalMotion.velocity(ship.reference, center, galaxy, ticks));
         double before = ship.velocity.subtract(carried).dot(offset.normalize());
-        steer(ship, goal.id, offset, limit, carried, galaxy, ticks);
+        if (gap <= 0) push(ship, carried);
+        else steer(ship, dock == 0 ? goal.id : -1, offset, limit, carried, galaxy, ticks);
         double closing = ship.velocity.subtract(carried).dot(offset.normalize());
         ship.aimed = true;
-        ship.target = new OrbitalMotion.Target(goal.id, 0, gap, closing, closing < before - LEAST_BURN);
-        if (gap < SpaceNavigation.radius(goal, false) * LEVEL_RADII && ship.reference == goal.id)
+        ship.target = new OrbitalMotion.Target(goal.id, dock, gap, closing, closing < before - LEAST_BURN);
+        if (dock == 0 && gap < SpaceNavigation.radius(goal, false) * LEVEL_RADII && ship.reference == goal.id)
             turn(
                     ship,
                     OrbitalMotion.upright(OrbitalMotion.outward(ship, galaxy, ticks))

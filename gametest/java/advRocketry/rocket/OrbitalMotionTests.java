@@ -6,7 +6,9 @@ import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.Star;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -847,12 +849,116 @@ public final class OrbitalMotionTests {
         galaxy.planets.get(MOON).gasGiant = true;
         helper.assertTrue(!galaxy.planets.get(MOON).landable(), "The moon can still be landed on");
         fly(helper, lost, galaxy, PLANET, PLANET);
-        helper.assertTrue(lost.route.planet() == PLANET, "The ship kept a route to a planet it cannot land on");
+        helper.assertTrue(
+                lost.route.returning() && lost.route.goal() == PLANET,
+                "The ship kept a route to a planet it cannot land on");
         galaxy.planets.remove(PLANET);
         for (int tick = 0; tick < 5; tick++)
             helper.assertTrue(
                     OrbitalMotion.tick(lost, galaxy, lost.tick + 1, OrbitalMotion.Input.NONE, true) == null,
                     "A ship without any planet arrived");
+        helper.succeed();
+    }
+
+    private static int dock(GameTestHelper helper, SpaceNavigation ship, GalaxyData galaxy, int planet, long station) {
+        for (int tick = 1; tick <= 4000; tick++) {
+            SpaceNavigation.Arrival arrival =
+                    OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true);
+            if (arrival != null) {
+                helper.assertTrue(
+                        arrival.planet() == planet && arrival.station() == station, "The ship docked at " + arrival);
+                helper.assertTrue(ship.velocity.length() < 25, "The ship docked at " + ship.velocity.length());
+                helper.assertTrue(
+                        ship.aimed && ship.target.station() == station && ship.target.gap() < 25,
+                        "The docking was not announced");
+                return tick;
+            }
+            if (ship.focus == -1) continue;
+            Planet center = galaxy.planets.get(ship.focus);
+            for (Planet body : galaxy.planets.values()) {
+                if (body.id != center.id && body.parent != center.id) continue;
+                double radii = ship.position.distanceTo(OrbitalMotion.local(body, center, galaxy, ship.tick))
+                        / SpaceNavigation.radius(body, false);
+                helper.assertTrue(radii > .88, "The ship flew through " + body.name + " at " + radii + " radii");
+            }
+        }
+        helper.fail("The ship did not reach station " + station + " from " + ship.position);
+        return 0;
+    }
+
+    @GameTest(template = "empty")
+    public static void autopilotDocksAtItsStation(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        Planet giant = new Planet(1225, "Gas giant");
+        giant.star = 29;
+        giant.orbitalDistance = 170;
+        giant.gasGiant = true;
+        giant.gravity = 1.5f;
+        galaxy.planets.put(giant.id, giant);
+        int[] bodies = {PLANET, MOON, giant.id};
+        List<Station> stations = new ArrayList<>();
+        for (int planet : bodies)
+            for (int copy = 0; copy < (planet == MOON ? 60 : 4); copy++) {
+                Station station = new Station();
+                station.deployed = true;
+                station.orbitPlanet = planet;
+                galaxy.newStation(station);
+                if (copy % 15 < 2) stations.add(station);
+            }
+        int longest = 0;
+        for (int origin : new int[] {PLANET, MOON})
+            for (Station goal : stations) {
+                SpaceNavigation ship = OrbitalMotion.launch(galaxy.planets.get(origin), galaxy, longest * 13L);
+                ship.route = new SpaceNavigation.Route(origin, 0, goal.orbitPlanet, goal.id, false);
+                helper.assertTrue(
+                        ship.route.equals(SpaceNavigation.load(ship.save()).route()), "A restart lost the station");
+                longest = Math.max(longest, dock(helper, ship, galaxy, goal.orbitPlanet, goal.id));
+                Vec3 held = null;
+                for (int tick = 0; tick < 200; tick++) {
+                    helper.assertTrue(
+                            OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true) != null,
+                            "A waiting ship drifted away from the station");
+                    if (tick == 10) held = OrbitalMotion.outward(ship, galaxy, ship.tick);
+                }
+                near(helper, OrbitalMotion.outward(ship, galaxy, ship.tick), held, 1, "A waiting ship moved");
+            }
+        for (Station home : stations)
+            for (Station goal : stations) {
+                if (home == goal) continue;
+                Planet origin = galaxy.planets.get(home.orbitPlanet);
+                SpaceNavigation ship = OrbitalMotion.launch(origin, galaxy, longest * 13L);
+                OrbitalMotion.startBeside(ship, galaxy, ship.tick, home.id);
+                ship.route = new SpaceNavigation.Route(origin.id, home.id, goal.orbitPlanet, goal.id, false);
+                longest = Math.max(longest, dock(helper, ship, galaxy, goal.orbitPlanet, goal.id));
+            }
+        helper.assertTrue(longest < 1200, "The longest trip to a station took " + longest + " ticks");
+        Station home = stations.getFirst(), goal = stations.getLast();
+        for (int kind = 0; kind < 4; kind++) {
+            SpaceNavigation ship = OrbitalMotion.launch(galaxy.planets.get(PLANET), galaxy, 0);
+            OrbitalMotion.startBeside(ship, galaxy, 0, home.id);
+            ship.route = new SpaceNavigation.Route(PLANET, home.id, goal.orbitPlanet, goal.id, false);
+            for (int tick = 0; tick < 50; tick++)
+                OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true);
+            if (kind == 0) goal.warpEta = 5000L;
+            if (kind == 1) goal.attachedTo = home.id;
+            if (kind == 2) goal.orbitPlanet = MOON;
+            if (kind == 3) galaxy.stations.remove(goal.id);
+            dock(helper, ship, galaxy, PLANET, home.id);
+            helper.assertTrue(
+                    ship.route.returning() && ship.route.station() == goal.id, "The ship forgot its destination");
+            goal.warpEta = null;
+            goal.attachedTo = null;
+            goal.orbitPlanet = giant.id;
+        }
+        SpaceNavigation ship = OrbitalMotion.launch(galaxy.planets.get(PLANET), galaxy, 0);
+        OrbitalMotion.startBeside(ship, galaxy, 0, home.id);
+        ship.route = new SpaceNavigation.Route(PLANET, home.id, goal.orbitPlanet, goal.id, false);
+        galaxy.stations.remove(home.id);
+        fly(helper, ship, galaxy, home.orbitPlanet, PLANET);
+        SpaceNavigation lost = OrbitalMotion.launch(giant, galaxy, 0);
+        lost.route = new SpaceNavigation.Route(giant.id, home.id, giant.id, goal.id, false);
+        OrbitalMotion.tick(lost, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(lost.route == null, "A ship with nowhere to go kept the controls from its pilot");
         helper.succeed();
     }
 }

@@ -22,7 +22,7 @@ public final class OrbitalMotion {
     private static final double FOLLOW_RADII = 6;
     private static final double RELEASE_RADII = 8;
     private static final double SURFACE_SHARE = Math.sqrt(.5);
-    private static final double STATION_RANGE = 100;
+    static final double STATION_RANGE = 100;
     private static final double DEPARTURE_GAP = 200;
     static final double MAX_SPEED = 100;
     private static final double MAIN_THRUST = 2;
@@ -115,9 +115,8 @@ public final class OrbitalMotion {
         }
         Planet center = galaxy.planets.get(ship.focus);
         SpaceNavigation.Arrival arrival = arrival(ship, start, center, galaxy, previous, ticks);
-        if (arrival != null
-                && (ship.route == null || arrival.station() == 0 && arrival.planet() == ship.route.planet()))
-            return arrival;
+        if (ship.route != null) arrival = Autopilot.arrival(ship, arrival, galaxy, ticks);
+        if (arrival != null) return arrival;
         if (ship.position.length() > edge(center, galaxy)) leavePlanet(ship, center, galaxy, ticks);
         else chooseReference(ship, center, galaxy, ticks);
         ship.orbit = ship.rcs ? null : orbit(ship, galaxy, ticks);

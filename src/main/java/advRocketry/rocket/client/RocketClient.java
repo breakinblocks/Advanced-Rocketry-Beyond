@@ -229,9 +229,16 @@ public final class RocketClient {
                     UiTheme.ACCENT));
         }
         if (navigation.route() != null) {
-            Planet goal = GalaxySync.clientPlanet(navigation.route().planet());
+            Planet goal = GalaxySync.clientPlanet(navigation.route().goal());
+            long dock = navigation.route().dock();
             lines.add(new Line(
-                    Texts.translate("gui.adv_rocketry.rocket_hud.autopilot", goal == null ? "?" : goal.name),
+                    Texts.translate(
+                            navigation.route().returning()
+                                    ? "gui.adv_rocketry.rocket_hud.autopilot_returning"
+                                    : "gui.adv_rocketry.rocket_hud.autopilot",
+                            dock != 0
+                                    ? Texts.translate("gui.adv_rocketry.rocket_hud.station", dock)
+                                    : Component.literal(goal == null ? "?" : goal.name)),
                     UiTheme.TEXT));
         }
         Component landing = navigation.route() == null ? landingLine(navigation) : null;

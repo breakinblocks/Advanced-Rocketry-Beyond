@@ -35,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 final class RocketTransfer {
     private static final int LANDING_RETRY_TICKS = 20;
     private static final int TRACKING_STEPS = 200;
+    static final int DOCK_WAIT = 1200;
     private static final Map<ServerPlayer, Shown> SENT_EARLY = new WeakHashMap<>();
 
     private RocketTransfer() {}
@@ -86,8 +87,7 @@ final class RocketTransfer {
             else if (station != null) OrbitalMotion.startBeside(rocket.navigation, galaxy, now, station.id);
             OrbitalMotion.faceAbove(rocket.navigation, rocket.getYRot(), galaxy, now);
         }
-        if (rocket.guidedFlight && move != null)
-            rocket.navigation.route = new SpaceNavigation.Route(origin.id, rocket.structure.destination);
+        if (rocket.guidedFlight && move != null) rocket.navigation.route = route(rocket, galaxy, origin, station);
         rocket.freeLaunch = rocket.guidedFlight = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
         rocket.sync(RocketEntity.FLIGHT, 3);
@@ -111,6 +111,63 @@ final class RocketTransfer {
             owner.sync(RocketEntity.NAVIGATION, new CompoundTag());
             abortTransfer(owner, level);
         }
+    }
+
+    private static SpaceNavigation.Route route(
+            RocketEntity rocket, GalaxyData galaxy, Planet origin, @Nullable Station home) {
+        boolean docks = rocket.structure.destination == GalaxyData.SPACE_ID;
+        Station station = docks ? galaxy.stations.get(rocket.structure.stationId) : null;
+        return new SpaceNavigation.Route(
+                origin.id,
+                home == null ? 0 : home.id,
+                station == null ? rocket.structure.destination : station.orbitPlanet,
+                docks ? rocket.structure.stationId : 0,
+                false);
+    }
+
+    static void autopilotTurned(RocketEntity rocket, SpaceNavigation.Route before) {
+        rocket.overridePlanet = Integer.MIN_VALUE;
+        rocket.navigation.waited = 0;
+        if (rocket.navigation.route == null) {
+            explainReturn(
+                    rocket,
+                    Component.translatable("message.adv_rocketry.rocket.autopilot_off"),
+                    Component.translatable("message.adv_rocketry.rocket.autopilot_has_nowhere_to_go"));
+            return;
+        }
+        if (before.returning()) return;
+        if (before.station() == 0)
+            explainReturn(
+                    rocket,
+                    Component.translatable("message.adv_rocketry.rocket.autopilot_turning_back"),
+                    Component.translatable("message.adv_rocketry.rocket.turned_back_planet_unavailable"));
+        else
+            explainReturn(
+                    rocket,
+                    Component.translatable("message.adv_rocketry.rocket.autopilot_turning_back"),
+                    Texts.translate("message.adv_rocketry.rocket.turned_back_station_unavailable", before.station()));
+    }
+
+    static void autopilotWaits(RocketEntity rocket, ServerLevel level) {
+        SpaceNavigation ship = rocket.navigation;
+        if (++ship.waited < DOCK_WAIT) return;
+        ship.waited = 0;
+        Station station = GalaxyData.get(level.getServer()).stations.get(ship.route.dock());
+        boolean linked = rocket.overridePlanet == rocket.structure.destination;
+        if (!ship.route.returning() && station != null)
+            explainReturn(
+                    rocket,
+                    station,
+                    linked
+                            ? "message.adv_rocketry.rocket.turned_back_linked_spot_taken"
+                            : "message.adv_rocketry.rocket.turned_back_waited_for_pad");
+        if (!ship.route.returning() && ship.route.dock() == 0)
+            explainReturn(
+                    rocket,
+                    Component.translatable("message.adv_rocketry.rocket.autopilot_turning_back"),
+                    Component.translatable("message.adv_rocketry.rocket.turned_back_could_not_land"));
+        rocket.overridePlanet = Integer.MIN_VALUE;
+        ship.route = ship.route.back();
     }
 
     static void transfer(RocketEntity rocket, ServerLevel level) {
@@ -205,9 +262,15 @@ final class RocketTransfer {
                 return;
             }
         }
-        rocket.structure.destination = rocket.navigation != null && rocket.navigation.route != null
-                ? rocket.navigation.route.origin()
-                : source;
+        long requested = rocket.structure.stationId;
+        rocket.structure.destination = source;
+        if (rocket.navigation != null && rocket.navigation.route != null) {
+            SpaceNavigation.Route route = rocket.navigation.route;
+            if (route.returning()) {
+                rocket.structure.destination = route.station() == 0 ? route.planet() : GalaxyData.SPACE_ID;
+                rocket.structure.stationId = route.station();
+            } else rocket.structure.destination = route.home() == 0 ? route.origin() : GalaxyData.SPACE_ID;
+        }
         rocket.overridePlanet = Integer.MIN_VALUE;
         rocket.landingY = top;
         rocket.verticalSpeed = -.1;
@@ -236,6 +299,7 @@ final class RocketTransfer {
         }
         if (transferred == null) {
             owner.structure.destination = target.id;
+            owner.structure.stationId = requested;
             if (previousNavigation == null) abortTransfer(owner, level);
             else {
                 owner.navigation = previousNavigation;
@@ -325,10 +389,14 @@ final class RocketTransfer {
     private static void explainReturn(RocketEntity rocket, Station station, String reason) {
         Component error = Texts.translate("message.adv_rocketry.rocket.no_room_to_land", station.id)
                 .withStyle(ChatFormatting.RED);
+        explainReturn(rocket, error, Texts.translate(reason, station.id));
+    }
+
+    private static void explainReturn(RocketEntity rocket, Component error, Component reason) {
         for (Entity passenger : rocket.getPassengers())
             if (passenger instanceof Player player) {
                 player.displayClientMessage(error, true);
-                player.displayClientMessage(Texts.translate(reason, station.id), false);
+                player.displayClientMessage(reason, false);
             }
     }
 

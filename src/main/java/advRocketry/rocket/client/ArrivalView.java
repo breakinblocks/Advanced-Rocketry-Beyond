@@ -24,6 +24,7 @@ import net.minecraft.client.renderer.chunk.SectionRenderDispatcher.CompiledSecti
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -39,6 +40,7 @@ public final class ArrivalView {
     private static final long SEAT_LIMIT = 1_500_000_000L;
     private static final long FADE = 250_000_000L;
     private static final long LONGEST_STEP = 100_000_000L;
+    private static final double JUMP = 128;
     private static final int STEADY_FRAMES = 2;
     private static final int GROUND_REACH = 24;
     private static final float LOOKING_DOWN = 35;
@@ -56,6 +58,8 @@ public final class ArrivalView {
     private static @Nullable Quaterniond turned;
     private static @Nullable Quaterniond upright;
     private static double cover;
+    private static @Nullable ClientLevel seenLevel;
+    private static @Nullable Vec3 seenAt;
 
     private ArrivalView() {}
 
@@ -73,8 +77,28 @@ public final class ArrivalView {
         if (!SectionGridReuse.aboard() || event.getLevel() != client.level) return;
         unreported = client.level;
         if (client.noRender) return;
+        begin(client, client.level);
+    }
+
+    public static void jump(RenderFrameEvent.Pre event) {
+        Minecraft client = Minecraft.getInstance();
+        RocketEntity rocket =
+                client.player != null && client.player.getRootVehicle() instanceof RocketEntity ship ? ship : null;
+        Vec3 at = rocket == null ? null : rocket.position();
+        if (at != null
+                && seenAt != null
+                && seenLevel == client.level
+                && at.distanceToSqr(seenAt) > JUMP * JUMP
+                && picture == null
+                && client.screen == null
+                && !client.noRender) begin(client, null);
+        seenLevel = client.level;
+        seenAt = at;
+    }
+
+    private static void begin(Minecraft client, @Nullable ClientLevel from) {
         copy(client);
-        left = client.level;
+        left = from;
         lastFrame = System.nanoTime();
         shownFor = 0;
         seatedAt = 0;

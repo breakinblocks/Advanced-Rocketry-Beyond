@@ -23,6 +23,7 @@ final class LegacyFlight {
             GalaxyData galaxy = GalaxyData.get(level.getServer());
             long now = level.getServer().overworld().getGameTime();
             SpaceNavigation.Arrival arrival;
+            SpaceNavigation.Route route = rocket.navigation.route;
             if (rocket.navigation.orbital)
                 arrival = OrbitalMotion.tick(
                         rocket.navigation,
@@ -34,6 +35,7 @@ final class LegacyFlight {
                 rocket.navigation.move(rocket.forwardInput, rocket.turnInput, rocket.verticalInput);
                 arrival = rocket.navigation.navigate(galaxy, now);
             }
+            if (route != null && !route.equals(rocket.navigation.route)) RocketTransfer.autopilotTurned(rocket, route);
             rocket.setYRot(rocket.navigation.yaw);
             rocket.navigation.fuel = FlightInstruments.fuel(rocket);
             rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
@@ -42,8 +44,12 @@ final class LegacyFlight {
                     && !FlightOwnership.of(level.getServer()).approaches.ready(rocket, level, arrival)) return;
             if (arrival != null) {
                 rocket.structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;
-                if (rocket.navigation.route == null) rocket.structure.stationId = arrival.station();
+                if (rocket.navigation.route == null || arrival.station() != 0)
+                    rocket.structure.stationId = arrival.station();
                 rocket.transfer(level);
+                if (rocket.level() == level && rocket.flight() == 3 && rocket.navigation != null) {
+                    if (rocket.navigation.route != null) RocketTransfer.autopilotWaits(rocket, level);
+                }
             }
             return;
         }

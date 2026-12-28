@@ -973,6 +973,23 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "message.adv_rocketry.rocket.landing_spot_linked",
                 "This rocket is linked to a landing spot on this planet");
+        add("message.adv_rocketry.rocket.autopilot_turning_back", "Destination not available. Turning back");
+        add(
+                "message.adv_rocketry.rocket.turned_back_station_unavailable",
+                "Station #%s has moved or is no longer there. The ship is flying back");
+        add("message.adv_rocketry.rocket.autopilot_off", "Autopilot off. You have the controls");
+        add(
+                "message.adv_rocketry.rocket.autopilot_has_nowhere_to_go",
+                "The ship can no longer land at its destination or where it came from. Fly it to another planet or station");
+        add(
+                "message.adv_rocketry.rocket.turned_back_could_not_land",
+                "The ship could not land for a minute and is flying back");
+        add(
+                "message.adv_rocketry.rocket.turned_back_waited_for_pad",
+                "Your rocket waited for a free place at station #%s and is flying back. Free a Landing Pad or add another one, then launch again");
+        add(
+                "message.adv_rocketry.rocket.turned_back_planet_unavailable",
+                "The planet can no longer be landed on. The ship is flying back");
         add("message.adv_rocketry.rocket.no_room_to_land", "No room to land at station #%s. Turning back");
         add(
                 "message.adv_rocketry.rocket.turned_back_no_landing_pad",
@@ -1334,6 +1351,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.landing_aim", "Looking at %s, %s | %s to land there");
         add("gui.adv_rocketry.rocket_hud.landing_marked", "Landing at %s, %s | %s to clear");
         add("gui.adv_rocketry.rocket_hud.autopilot", "Autopilot to %s");
+        add("gui.adv_rocketry.rocket_hud.autopilot_returning", "Autopilot returning to %s");
         add("gui.adv_rocketry.rocket_hud.heading", "Heading %s");
         add("gui.adv_rocketry.rocket_hud.heading_fuel", "Heading %s | Fuel %s%%");
         add("gui.adv_rocketry.rocket_hud.motion", "Speed %s | Height %s | Climb %s");

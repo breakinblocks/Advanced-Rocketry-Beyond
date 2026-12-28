@@ -94,7 +94,11 @@ final class LandingSites {
             level.getChunkAt(pad);
             if (level.getBlockEntity(pad) instanceof LandingPadBlockEntity) pads.add(pad);
         }
-        pads.sort(Comparator.comparingDouble(pad -> pad.distSqr(center)));
+        BlockPos chosen = rocket.navigation == null || rocket.navigation.route == null
+                ? null
+                : rocket.selectedLandingPad(station.id);
+        pads.sort(Comparator.comparing((BlockPos pad) -> !pad.equals(chosen))
+                .thenComparingDouble(pad -> pad.distSqr(center)));
         List<Site> free = new ArrayList<>();
         if (pads.isEmpty()) free.add(new Site(x, z, null));
         for (BlockPos pad : pads) free.add(new Site(pad.getX() + .5, pad.getZ() + .5, pad));

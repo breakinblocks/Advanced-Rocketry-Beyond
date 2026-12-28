@@ -144,7 +144,9 @@ public final class FlightOwnership {
 
     static boolean protects(RocketEntity rocket) {
         return AdvancedRocketryConfig.seamlessCrewedLaunches()
-                && (AdvancedRocketryConfig.experimentalSpaceFlight() || AdvancedRocketryConfig.guidedSeamlessFlights())
+                && (AdvancedRocketryConfig.experimentalSpaceFlight()
+                        || AdvancedRocketryConfig.guidedSeamlessFlights()
+                        || AdvancedRocketryConfig.stationSeamlessFlights())
                 && rocket.getFirstPassenger() instanceof Player;
     }
 

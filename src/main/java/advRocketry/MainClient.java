@@ -123,6 +123,7 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(ArrivalView::loggingOut);
         NeoForge.EVENT_BUS.addListener(ArrivalView::unload);
         NeoForge.EVENT_BUS.addListener(ArrivalView::frame);
+        NeoForge.EVENT_BUS.addListener(ArrivalView::jump);
         NeoForge.EVENT_BUS.addListener(ShaderReuse::unload);
         NeoForge.EVENT_BUS.addListener(ShaderReuse::tick);
         NeoForge.EVENT_BUS.addListener(SectionGridReuse::tick);

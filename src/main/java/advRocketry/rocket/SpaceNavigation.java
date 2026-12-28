@@ -42,6 +42,8 @@ public final class SpaceNavigation {
     @Nullable
     Route route;
 
+    int waited;
+
     int reference = -1;
     long tick;
     Vec3 spin = Vec3.ZERO;
@@ -99,7 +101,23 @@ public final class SpaceNavigation {
 
     public record Landing(int planet, double x, double z) {}
 
-    public record Route(int origin, int planet) {}
+    public record Route(int origin, long home, int planet, long station, boolean returning) {
+        Route(int origin, int planet) {
+            this(origin, 0, planet, 0, false);
+        }
+
+        public int goal() {
+            return returning ? origin : planet;
+        }
+
+        public long dock() {
+            return returning ? home : station;
+        }
+
+        Route back() {
+            return new Route(origin, returning ? 0 : home, planet, station, true);
+        }
+    }
 
     public static SpaceNavigation launch(Planet origin, GalaxyData galaxy) {
         while (origin.parent >= 0 && galaxy.planets.containsKey(origin.parent))
@@ -229,6 +247,9 @@ public final class SpaceNavigation {
                 CompoundTag course = new CompoundTag();
                 course.putInt("origin", route.origin());
                 course.putInt("planet", route.planet());
+                if (route.home() != 0) course.putLong("home", route.home());
+                if (route.station() != 0) course.putLong("station", route.station());
+                if (route.returning()) course.putBoolean("returning", true);
                 tag.put("route", course);
             }
             if (landing != null) {
@@ -280,7 +301,12 @@ public final class SpaceNavigation {
             result.site = FlightInstruments.Site.of(tag.getInt("site"));
             if (tag.contains("route")) {
                 CompoundTag course = tag.getCompound("route");
-                result.route = new Route(course.getInt("origin"), course.getInt("planet"));
+                result.route = new Route(
+                        course.getInt("origin"),
+                        course.getLong("home"),
+                        course.getInt("planet"),
+                        course.getLong("station"),
+                        course.getBoolean("returning"));
             }
             if (tag.contains("landing")) {
                 CompoundTag spot = tag.getCompound("landing");
