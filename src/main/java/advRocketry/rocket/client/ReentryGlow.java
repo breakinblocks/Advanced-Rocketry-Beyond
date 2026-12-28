@@ -51,6 +51,20 @@ public final class ReentryGlow {
         return AtmosphereVisuals.descentHeat(planet.atmosphere, rocket.getY() - ground);
     }
 
+    static float air(RocketEntity rocket) {
+        if (!rocket.protectedFlight()) return 1;
+        if (rocket.flight() == 3) {
+            OrbitFrame frame = frame(rocket, 0);
+            if (frame == null || !frame.body().landable()) return 0;
+            return AtmosphereVisuals.orbitDensity(
+                    frame.body().atmosphere, frame.distance() / SpaceNavigation.radius(frame.body(), false));
+        }
+        Planet planet = GalaxySync.clientPlanet(rocket.level().dimension().location());
+        if (planet == null) return 1;
+        if (planet.id == GalaxyData.SPACE_ID) return 0;
+        return AtmosphereVisuals.densityAtHeight(planet.atmosphere, rocket.flight() == 2 ? 0 : rocket.getY());
+    }
+
     @Nullable
     private static OrbitFrame frame(RocketEntity rocket, float partialTick) {
         return OrbitFrame.of(rocket, rocket.level().getGameTime() + (double) partialTick);

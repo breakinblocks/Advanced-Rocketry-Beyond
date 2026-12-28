@@ -201,4 +201,38 @@ public final class AtmosphereVisualTests {
                 "Denser air does not heat more");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void engineSoundFollowsTheAir(GameTestHelper helper) {
+        var outside = AtmosphereVisuals.engineSound(0, false);
+        var aboard = AtmosphereVisuals.engineSound(0, true);
+        helper.assertTrue(outside.volume() == 0, "The engine is heard through empty space");
+        helper.assertTrue(
+                aboard.volume() > .1 && aboard.volume() < .5 && aboard.pitch() < .8,
+                "Riders do not hear a low rumble: " + aboard);
+        for (boolean rider : new boolean[] {false, true}) {
+            for (float density : new float[] {1, 2, 16}) {
+                var full = AtmosphereVisuals.engineSound(density, rider);
+                helper.assertTrue(
+                        Math.abs(full.volume() - 1) < 1e-6 && Math.abs(full.pitch() - 1) < 1e-6,
+                        "Normal air changes the engine sound: " + full);
+            }
+            var before = AtmosphereVisuals.engineSound(0, rider);
+            for (float density = .05f; density <= 1; density += .05f) {
+                var now = AtmosphereVisuals.engineSound(density, rider);
+                helper.assertTrue(
+                        now.volume() > before.volume() && now.pitch() > before.pitch(),
+                        "Thicker air does not carry more sound at " + density);
+                before = now;
+            }
+        }
+        for (double radii = .7; radii < 1.2; radii += .01)
+            helper.assertTrue(AtmosphereVisuals.orbitDensity(0, radii) == 0, "A world without air has air in orbit");
+        helper.assertTrue(
+                AtmosphereVisuals.orbitDensity(150, Math.sqrt(.5)) == 1.5f
+                        && AtmosphereVisuals.orbitDensity(150, .9) == 0
+                        && AtmosphereVisuals.orbitDensity(150, .8) > AtmosphereVisuals.orbitDensity(150, .85),
+                "The air does not thin out with height");
+        helper.succeed();
+    }
 }

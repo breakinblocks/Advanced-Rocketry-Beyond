@@ -364,6 +364,7 @@ public final class OrbitalMotionTests {
     @GameTest(template = "empty")
     public static void approachAssistSlowsBeforeArrival(GameTestHelper helper) {
         GalaxyData galaxy = galaxy();
+        galaxy.planets.get(MOON).atmosphere = 0;
         double radius = SpaceNavigation.radius(galaxy.planets.get(MOON), false);
         double[] times = new double[2], speeds = new double[2];
         for (int run = 0; run < 2; run++) {
@@ -406,6 +407,100 @@ public final class OrbitalMotionTests {
         CompoundTag older = leaving.save();
         older.remove("assist");
         helper.assertTrue(SpaceNavigation.load(older).assist, "A flight from before the assist has it turned off");
+        helper.succeed();
+    }
+
+    private static double[] descend(GameTestHelper helper, int pressure, double speed, boolean rcs, boolean gas) {
+        GalaxyData galaxy = galaxy();
+        Planet moon = galaxy.planets.get(MOON);
+        moon.atmosphere = pressure;
+        moon.gasGiant = gas;
+        double radius = SpaceNavigation.radius(moon, false);
+        SpaceNavigation ship = still(galaxy);
+        ship.rcs = rcs;
+        ship.assist = false;
+        ship.position = moon(galaxy, 0).add(0, radius * 1.1, 0);
+        ship.velocity = new Vec3(0, -speed, 0);
+        double hardest = 0;
+        for (int ticks = 1; ticks <= 400; ticks++) {
+            double before = ship.velocity.length();
+            boolean high = height(ship, galaxy) - before > radius * .89;
+            SpaceNavigation.Arrival arrival =
+                    OrbitalMotion.tick(ship, galaxy, ship.tick + 1, rcs ? THRUST_DOWN : OrbitalMotion.Input.NONE, true);
+            double now = ship.velocity.length();
+            helper.assertTrue(!high || now >= before, "Something slowed the ship above the air");
+            helper.assertTrue(
+                    ship.velocity.y < 0 && Math.hypot(ship.velocity.x, ship.velocity.z) < 1e-6,
+                    "The air turned the ship");
+            hardest = Math.max(hardest, before - now);
+            if (arrival != null || gas && height(ship, galaxy) < radius * .5) return new double[] {now, ticks, hardest};
+        }
+        helper.fail("The ship never came down at pressure " + pressure + " from speed " + speed);
+        return null;
+    }
+
+    private static final OrbitalMotion.Input THRUST_DOWN = new OrbitalMotion.Input(0, 0, -1, 0, 0, 0);
+
+    @GameTest(template = "empty")
+    public static void airSlowsShipsThatComeInFast(GameTestHelper helper) {
+        for (boolean rcs : new boolean[] {false, true}) {
+            double airless = descend(helper, 0, 90, rcs, false)[0];
+            double thin = descend(helper, 20, 90, rcs, false)[0];
+            double normal = descend(helper, 100, 90, rcs, false)[0];
+            double dense = descend(helper, 400, 90, rcs, false)[0];
+            helper.assertTrue(airless >= 90, "A world without air slowed the ship to " + airless);
+            helper.assertTrue(
+                    airless > thin + 5 && thin > normal + 5 && normal > dense && normal < 40 && dense >= 8,
+                    "Speeds after the descent: " + airless + ", " + thin + ", " + normal + ", " + dense);
+            helper.assertTrue(
+                    descend(helper, 400, 90, rcs, true)[0] >= 90, "A gas giant without a surface slowed the ship");
+        }
+        double[] gentle = descend(helper, 1600, 5, false, false), free = descend(helper, 0, 5, false, false);
+        helper.assertTrue(
+                Math.abs(gentle[0] - free[0]) < .1 && Math.abs(gentle[1] - free[1]) <= 1,
+                "Dense air held up a slow ship: " + gentle[1] + " ticks instead of " + free[1]);
+        helper.assertTrue(descend(helper, 1600, 100, false, false)[1] < 40, "Dense air stopped the ship");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void airLetsShipsClimbOut(GameTestHelper helper) {
+        for (int pressure : new int[] {100, 1600}) {
+            GalaxyData galaxy = galaxy();
+            galaxy.planets.get(MOON).atmosphere = pressure;
+            double radius = SpaceNavigation.radius(galaxy.planets.get(MOON), false);
+            SpaceNavigation ship = still(galaxy);
+            ship.position = moon(galaxy, 0).add(0, radius * .72, 0);
+            ship.attitude = new Quaterniond().rotateX(-Math.PI / 2);
+            int ticks = 0;
+            while (height(ship, galaxy) < radius * 1.1 && ticks++ < 100)
+                helper.assertTrue(
+                        OrbitalMotion.tick(ship, galaxy, ship.tick + 1, THRUST, true) == null, "The ship fell back");
+            helper.assertTrue(ticks < 40, "Climbing out of pressure " + pressure + " took " + ticks + " ticks");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void burningFollowsTheEngines(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        SpaceNavigation ship = still(galaxy);
+        OrbitalMotion.tick(ship, galaxy, 1, OrbitalMotion.Input.NONE, true);
+        helper.assertTrue(!ship.burning(), "A drifting ship burns its engines");
+        OrbitalMotion.tick(ship, galaxy, 2, THRUST, true);
+        SpaceNavigation seen = SpaceNavigation.load(ship.save());
+        helper.assertTrue(ship.burning() && seen.burning(), "Thrust does not count as burning");
+        ship.velocity = new Vec3(0, 3, 0);
+        OrbitalMotion.tick(ship, galaxy, 3, STOP, true);
+        helper.assertTrue(ship.burning(), "Braking does not count as burning");
+        for (long tick = 4; tick < 8; tick++) OrbitalMotion.tick(ship, galaxy, tick, STOP, true);
+        helper.assertTrue(!ship.burning(), "A stopped ship still burns its engines");
+        ship.rcs = false;
+        OrbitalMotion.tick(ship, galaxy, 8, THRUST, true);
+        helper.assertTrue(!ship.burning(), "A coasting ship burns its engines");
+        CompoundTag older = ship.save();
+        older.remove("burning");
+        helper.assertTrue(!SpaceNavigation.load(older).burning(), "An older flight starts with its engines on");
         helper.succeed();
     }
 

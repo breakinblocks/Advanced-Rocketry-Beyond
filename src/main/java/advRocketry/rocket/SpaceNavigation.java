@@ -26,6 +26,7 @@ public final class SpaceNavigation {
     boolean assist = true;
     boolean circling;
     boolean aimed;
+    boolean burning;
 
     @Nullable
     OrbitalMotion.Target target;
@@ -52,6 +53,10 @@ public final class SpaceNavigation {
 
     public boolean circling() {
         return circling;
+    }
+
+    public boolean burning() {
+        return burning;
     }
 
     @Nullable
@@ -187,6 +192,7 @@ public final class SpaceNavigation {
             tag.putDouble("spin_roll", spin.z);
             tag.putBoolean("assist", assist);
             tag.putBoolean("circling", circling);
+            tag.putBoolean("burning", burning);
             if (orbit != null) {
                 CompoundTag path = new CompoundTag();
                 path.putInt("planet", orbit.planet());
@@ -224,6 +230,7 @@ public final class SpaceNavigation {
             result.spin = new Vec3(tag.getDouble("spin_pitch"), tag.getDouble("spin_yaw"), tag.getDouble("spin_roll"));
             result.assist = !tag.contains("assist") || tag.getBoolean("assist");
             result.circling = tag.getBoolean("circling");
+            result.burning = tag.getBoolean("burning");
             if (tag.contains("orbit")) {
                 CompoundTag path = tag.getCompound("orbit");
                 result.orbit =

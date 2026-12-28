@@ -312,6 +312,10 @@ public final class RocketEntity extends ServerDrivenEntity {
         return tilt() > 0 ? tilt() < RocketAttitude.FLAT : getY() < 300;
     }
 
+    public boolean protectedFlight() {
+        return FlightOwnership.protects(this);
+    }
+
     public float tilt() {
         return flight() == 3 || asteroidRcs() ? RocketAttitude.FLAT : entityData.get(TILT);
     }

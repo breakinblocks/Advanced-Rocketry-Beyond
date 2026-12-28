@@ -1,6 +1,7 @@
 package advRocketry.rocket;
 
 import advRocketry.orbit.Station;
+import advRocketry.space.AtmosphereVisuals;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.Star;
@@ -38,6 +39,9 @@ public final class OrbitalMotion {
     private static final double SURFACE_PULL = .2;
     private static final double MAX_ORBIT_SPEED = 60;
     private static final int MAX_STEPS = 16;
+    private static final double AIR_DRAG = 18;
+    private static final double AIR_STEP = .02;
+    private static final double LEAST_BURN = .01;
 
     public record Input(int thrust, int strafe, int vertical, int pitch, int yaw, int roll, boolean brake) {
         public static final Input NONE = new Input(0, 0, 0, 0, 0, 0);
@@ -47,7 +51,11 @@ public final class OrbitalMotion {
         }
 
         boolean moves() {
-            return thrust != 0 || strafe != 0 || vertical != 0 || brake;
+            return pushes() || brake;
+        }
+
+        boolean pushes() {
+            return thrust != 0 || strafe != 0 || vertical != 0;
         }
 
         boolean valid() {
@@ -85,6 +93,7 @@ public final class OrbitalMotion {
             SpaceNavigation ship, GalaxyData galaxy, long ticks, Input input, boolean piloted) {
         if (ship.focus != -1 && !galaxy.planets.containsKey(ship.focus)) {
             ship.velocity = ship.spin = Vec3.ZERO;
+            ship.burning = false;
             ship.target = null;
             ship.orbit = null;
             ship.circling = false;
@@ -111,6 +120,7 @@ public final class OrbitalMotion {
 
     private static void steer(SpaceNavigation ship, GalaxyData galaxy, long ticks, Input input, boolean piloted) {
         Vec3 before = ship.velocity;
+        ship.burning = false;
         if (!piloted) ship.rcs = true;
         if (!piloted || !ship.rcs || ship.focus == -1 || input.moves()) ship.circling = false;
         if (ship.rcs) {
@@ -118,12 +128,14 @@ public final class OrbitalMotion {
                     spin(ship.spin.x, input.pitch), spin(ship.spin.y, input.yaw), spin(ship.spin.z, input.roll));
             Vec3 thrust =
                     new Vec3(-input.strafe * SIDE_THRUST, input.vertical * SIDE_THRUST, input.thrust * MAIN_THRUST);
+            boolean corrects = input.brake || !piloted || ship.circling;
             if (input.brake || !piloted) brake(ship, galaxy, ticks);
             else if (ship.circling) circle(ship, galaxy, ticks);
             else
                 ship.velocity = thrust.equals(Vec3.ZERO)
                         ? ship.velocity.scale(DAMPING)
                         : ship.velocity.add(rotate(ship.attitude, thrust));
+            ship.burning = corrects ? ship.velocity.distanceTo(before) > LEAST_BURN : input.pushes();
         }
         if (!ship.spin.equals(Vec3.ZERO)) {
             ship.attitude
@@ -138,8 +150,28 @@ public final class OrbitalMotion {
         if (ship.velocity.length() > MAX_SPEED)
             ship.velocity = ship.velocity.normalize().scale(MAX_SPEED);
         approach(ship, before, galaxy, ticks, piloted);
-        if (ship.rcs || ship.focus == -1) ship.position = ship.position.add(ship.velocity);
+        ship.burning |= ship.target != null && ship.target.slowing;
+        if (ship.focus == -1 || ship.rcs && !entersAir(ship, galaxy, ticks))
+            ship.position = ship.position.add(ship.velocity);
         else coast(ship, galaxy, ticks);
+    }
+
+    private static boolean entersAir(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        Planet body = galaxy.planets.get(ship.reference);
+        Vec3 origin = local(body, galaxy.planets.get(ship.focus), galaxy, ticks);
+        return drag(body, distance(ship.position, ship.position.add(ship.velocity), origin)) > 0;
+    }
+
+    private static double drag(Planet body, double distance) {
+        if (!body.landable()) return 0;
+        double radius = SpaceNavigation.radius(body, false);
+        return AIR_DRAG * AtmosphereVisuals.orbitDensity(body.atmosphere, distance / radius) / radius;
+    }
+
+    private static Vec3 slow(Vec3 velocity, double drag, double step) {
+        double speed = velocity.length(), excess = speed - MIN_APPROACH;
+        if (drag <= 0 || excess <= 0) return velocity;
+        return velocity.scale((MIN_APPROACH + excess / (1 + drag * excess * step)) / speed);
     }
 
     private static double strength(Planet body) {
@@ -157,15 +189,19 @@ public final class OrbitalMotion {
     private static void coast(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
         Planet body = galaxy.planets.get(ship.reference);
         Vec3 origin = local(body, galaxy.planets.get(ship.focus), galaxy, ticks);
-        double strength = strength(body), least = SpaceNavigation.radius(body, false) * SURFACE_SHARE;
+        double radius = SpaceNavigation.radius(body, false), least = radius * SURFACE_SHARE;
+        double strength = ship.rcs ? 0 : strength(body);
         Vec3 offset = ship.position.subtract(origin), velocity = ship.velocity;
         int steps = Math.clamp(
                 (long) Math.ceil(velocity.length() * MAX_STEPS / Math.max(offset.length(), least)), 1, MAX_STEPS);
+        if (entersAir(ship, galaxy, ticks))
+            steps = Math.clamp((long) Math.ceil(velocity.length() / (radius * AIR_STEP)), steps, MAX_STEPS);
         double step = 1d / steps;
         for (int count = 0; count < steps; count++) {
             velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
             offset = offset.add(velocity.scale(step));
             velocity = velocity.add(pull(offset, strength, least).scale(step / 2));
+            velocity = slow(velocity, drag(body, offset.length()), step);
         }
         ship.position = origin.add(offset);
         ship.velocity = velocity.length() > MAX_SPEED ? velocity.normalize().scale(MAX_SPEED) : velocity;
