@@ -55,6 +55,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.BooleanValue ROCKETS_REQUIRE_FUEL;
     private static final ModConfigSpec.BooleanValue EXPERIMENTAL_SPACE_FLIGHT;
     private static final ModConfigSpec.BooleanValue SEAMLESS_CREWED_LAUNCHES;
+    private static final ModConfigSpec.BooleanValue GUIDED_SEAMLESS_FLIGHTS;
     private static final ModConfigSpec.BooleanValue TRAVEL_WITHIN_STAR_SYSTEM;
     private static final ModConfigSpec.IntValue MAX_SEAMLESS_FLIGHTS;
     private static final ModConfigSpec.DoubleValue ROCKET_THRUST_MULTIPLIER;
@@ -221,6 +222,9 @@ public final class AdvancedRocketryConfig {
         SEAMLESS_CREWED_LAUNCHES = builder.comment(
                         "In development. With experimentalSpaceFlight, crewed free flights tip over on the way up, fall flat on arrival and flip upright to land. Travel rules are unchanged")
                 .define("seamlessCrewedLaunches", false);
+        GUIDED_SEAMLESS_FLIGHTS = builder.comment(
+                        "In development. With seamlessCrewedLaunches, an autopilot flies crewed rockets with a chip, linker or linked pad to other planets through space instead of moving them there at once. Fuel use, travel rules and landing places are unchanged")
+                .define("guidedSeamlessFlights", false);
         TRAVEL_WITHIN_STAR_SYSTEM = builder.comment("Let rockets fly to any planet or station in their own star system")
                 .define("travelWithinStarSystem", false);
         MAX_SEAMLESS_FLIGHTS = builder.comment(
@@ -541,6 +545,10 @@ public final class AdvancedRocketryConfig {
 
     public static boolean seamlessCrewedLaunches() {
         return get(SEAMLESS_CREWED_LAUNCHES);
+    }
+
+    public static boolean guidedSeamlessFlights() {
+        return get(GUIDED_SEAMLESS_FLIGHTS);
     }
 
     public static boolean travelWithinStarSystem() {

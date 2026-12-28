@@ -1,8 +1,13 @@
 package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
+import advRocketry.orbit.LinkTarget;
+import advRocketry.orbit.LinkerItem;
+import advRocketry.orbit.OrbitalInventory;
 import advRocketry.orbit.OrbitalRegistry;
+import advRocketry.orbit.PlanetIdChipItem;
 import advRocketry.orbit.Station;
+import advRocketry.processing.ProcessingRegistry;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
@@ -16,10 +21,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -1304,6 +1311,219 @@ public final class FlightOwnershipTests {
                 galaxy.stations.remove(id);
                 galaxy.setDirty();
             }
+        }
+        helper.succeed();
+    }
+
+    private static void park(Flight flight, ItemStack chip) {
+        RocketEntity rocket = flight.rocket();
+        rocket.freeLaunch = rocket.guidedFlight = false;
+        rocket.sync(RocketEntity.FLIGHT, 0);
+        if (!rocket.setGuidanceChip(chip)) throw new IllegalStateException("chip refused");
+    }
+
+    private static ItemStack planetChip(Planet planet) {
+        ItemStack chip = new ItemStack(OrbitalRegistry.PLANET_CHIP.get());
+        PlanetIdChipItem.program(chip, planet);
+        return chip;
+    }
+
+    private static ItemStack linker(ServerLevel level, BlockPos pos) {
+        ItemStack linker =
+                new ItemStack(ProcessingRegistry.PART_ITEMS.get("linker").get());
+        LinkerItem.setTarget(
+                linker, new LinkTarget(Optional.of(GlobalPos.of(level.dimension(), pos)), Optional.empty()));
+        return linker;
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void onlyCrewedPlanetRoutesUseTheAutopilot(GameTestHelper helper) throws Exception {
+        var guided = setting("GUIDED_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var seamless = setting("SEAMLESS_CREWED_LAUNCHES");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldGuided = guided.get(), oldFuel = fuel.get();
+        helper.assertTrue(!guided.getDefault(), "The autopilot is not off by default");
+        try (Flight flight = new Flight(helper, 38)) {
+            Planet luna = luna(flight.server);
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+            ServerPlayer pilot = flight.crew.getFirst();
+            RocketEntity rocket = flight.rocket();
+            fuel.set(false);
+            for (boolean s : new boolean[] {false, true})
+                for (boolean f : new boolean[] {false, true})
+                    for (boolean g : new boolean[] {false, true}) {
+                        seamless.set(s);
+                        free.set(f);
+                        guided.set(g);
+                        String switches = "seamless=" + s + " free=" + f + " guided=" + g;
+                        for (ItemStack chip : List.of(planetChip(luna), linker(moon, new BlockPos(1200, 80, 1300)))) {
+                            park(flight, chip);
+                            helper.assertTrue(rocket.launch(pilot), "A guided launch was refused with " + switches);
+                            helper.assertTrue(
+                                    rocket.guidedFlight == (s && g)
+                                            && rocket.freeLaunch == rocket.guidedFlight
+                                            && rocket.structure.destination == luna.id,
+                                    "Wrong flight for " + chip + " with " + switches);
+                        }
+                        park(flight, planetChip(luna));
+                        helper.assertTrue(
+                                RocketLaunch.begin(rocket, null) && !rocket.guidedFlight && !rocket.freeLaunch,
+                                "An automatic launch changed with " + switches);
+                        park(flight, ItemStack.EMPTY);
+                        rocket.structure.destination = luna.id;
+                        helper.assertTrue(
+                                rocket.launch(pilot) && !rocket.guidedFlight && rocket.freeLaunch == f,
+                                "A launch without a chip changed with " + switches);
+                    }
+            park(flight, planetChip(luna));
+            rocket.launch(pilot);
+            int height = rocket.transferHeight;
+            guided.set(false);
+            park(flight, planetChip(luna));
+            rocket.launch(pilot);
+            helper.assertTrue(rocket.transferHeight == height, "The autopilot changed the burn");
+            guided.set(true);
+            for (int kind = 0; kind < 4; kind++) {
+                RocketStructure ship = rocket.structure;
+                RocketStructure.Cell hatch = new RocketStructure.Cell(
+                        new BlockPos(0, 2, 0), OrbitalRegistry.HATCH.get().defaultBlockState(), new CompoundTag());
+                if (kind == 0) ship.intakePower = 5;
+                if (kind == 1) ship.drillingPower = 5;
+                if (kind == 2) {
+                    ship.cells.add(hatch);
+                    OrbitalInventory.setHatchPayload(
+                            hatch, rocket.registryAccess(), new ItemStack(OrbitalRegistry.STATION.get()));
+                }
+                if (kind == 3) {
+                    ship.cells.add(hatch);
+                    OrbitalInventory.setHatchPayload(hatch, rocket.registryAccess(), new ItemStack(Items.DIAMOND));
+                }
+                park(flight, planetChip(luna));
+                helper.assertTrue(
+                        rocket.launch(pilot) && rocket.guidedFlight == (kind == 3),
+                        "A ship with special equipment " + kind + " got the wrong flight");
+                ship.intakePower = 0;
+                ship.drillingPower = 0;
+                ship.cells.remove(hatch);
+            }
+        } finally {
+            guided.set(oldGuided);
+            fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 1200)
+    public static void autopilotLandsWhereTheRouteSays(GameTestHelper helper) throws Exception {
+        var guided = setting("GUIDED_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldGuided = guided.get(), oldFuel = fuel.get();
+        try {
+            for (boolean linked : new boolean[] {false, true})
+                try (Flight flight = new Flight(helper, linked ? 40 : 39)) {
+                    guided.set(true);
+                    fuel.set(false);
+                    free.set(false);
+                    Planet luna = luna(flight.server);
+                    ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+                    ServerPlayer pilot = flight.crew.getFirst();
+                    BlockPos site = new BlockPos(1200, 80, 1300);
+                    park(flight, linked ? linker(moon, site) : planetChip(luna));
+                    RocketEntity rocket = flight.rocket();
+                    helper.assertTrue(rocket.launch(pilot) && rocket.guidedFlight, "The autopilot did not start");
+                    CompoundTag saved = rocket.saveWithoutId(new CompoundTag());
+                    helper.assertTrue(saved.getBoolean("guided_flight"), "A restart during the climb loses the route");
+                    double x = linked ? site.getX() + .5 : rocket.launchX,
+                            z = linked ? site.getZ() + .5 : rocket.launchZ;
+                    rocket.setPos(rocket.getX(), rocket.transferHeight, rocket.getZ());
+                    LegacyFlight.tick(rocket, flight.earth);
+                    expect(helper, flight.check(flight.space, 3), "Reaching space");
+                    flight.save();
+                    rocket = flight.rocket();
+                    helper.assertTrue(
+                            new SpaceNavigation.Route(GalaxyData.EARTH_ID, luna.id).equals(rocket.navigation.route()),
+                            "The ship has no route");
+                    rocket.orbitalControls(
+                            pilot,
+                            new OrbitalFlightControl(
+                                    rocket.getId(), 1, new OrbitalMotion.Input(1, 0, 0, 0, 0, 0), true, true, true));
+                    helper.assertTrue(
+                            rocket.navigation.rcs
+                                    && rocket.navigation.assist
+                                    && rocket.orbitalInput.equals(OrbitalMotion.Input.NONE),
+                            "The pilot steered against the autopilot");
+                    int ticks = 0;
+                    while (flight.rocket().level() == flight.space && ticks++ < 2000) {
+                        rocket = flight.rocket();
+                        if (rocket.navigation.target() != null
+                                && rocket.navigation.target().gap() < 20
+                                && ticks % 50 == 0) {
+                            mark(rocket, pilot, luna.id, true, x + 300, z);
+                            helper.assertTrue(rocket.navigation.landing == null, "The route could be changed");
+                        }
+                        LegacyFlight.tick(rocket, flight.space);
+                        if (flight.index().approaches.active(flight.ship)
+                                && !flight.index().approaches.loaded(flight.ship))
+                            helper.assertTrue(load(flight, moon), "The ground was not loaded");
+                    }
+                    expect(helper, flight.check(moon, 2), "Arriving after " + ticks + " ticks");
+                    rocket = flight.rocket();
+                    helper.assertTrue(
+                            rocket.getX() == x && rocket.getZ() == z,
+                            "The ship arrived at " + rocket.position() + " instead of " + x + ", " + z);
+                    helper.assertTrue(
+                            rocket.structure.destination == GalaxyData.EARTH_ID
+                                    && rocket.navigation == null
+                                    && !rocket.guidedFlight,
+                            "The ship did not keep its way back");
+                    flight.save();
+                }
+        } finally {
+            guided.set(oldGuided);
+            fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void climbingShipsWithoutAutopilotUseTheOldTransfer(GameTestHelper helper) throws Exception {
+        var guided = setting("GUIDED_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldGuided = guided.get(), oldFuel = fuel.get();
+        try {
+            for (boolean left : new boolean[] {false, true})
+                try (Flight flight = new Flight(helper, left ? 42 : 41)) {
+                    guided.set(true);
+                    fuel.set(false);
+                    free.set(false);
+                    Planet luna = luna(flight.server);
+                    ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+                    park(flight, planetChip(luna));
+                    RocketEntity rocket = flight.rocket();
+                    double x = rocket.getX(), z = rocket.getZ();
+                    helper.assertTrue(
+                            rocket.launch(flight.crew.getFirst()) && rocket.guidedFlight,
+                            "The autopilot did not start");
+                    if (left) for (ServerPlayer player : flight.crew) player.stopRiding();
+                    else guided.set(false);
+                    rocket.setPos(x, rocket.transferHeight, z);
+                    LegacyFlight.tick(rocket, flight.earth);
+                    rocket = flight.rocket();
+                    helper.assertTrue(
+                            rocket.level() == moon
+                                    && rocket.flight() == 2
+                                    && rocket.navigation == null
+                                    && rocket.getX() == x
+                                    && rocket.getZ() == z,
+                            "The ship did not use the old transfer, left=" + left + ": "
+                                    + rocket.level().dimension() + " flight " + rocket.flight());
+                }
+        } finally {
+            guided.set(oldGuided);
+            fuel.set(oldFuel);
         }
         helper.succeed();
     }

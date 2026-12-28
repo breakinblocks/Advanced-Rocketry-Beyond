@@ -726,4 +726,133 @@ public final class OrbitalMotionTests {
                 "The client does not see the fuel or the landing site");
         helper.succeed();
     }
+
+    private static int fly(GameTestHelper helper, SpaceNavigation ship, GalaxyData galaxy, int origin, int goal) {
+        Planet target = galaxy.planets.get(goal);
+        for (int tick = 1; tick <= 4000; tick++) {
+            Quaterniond attitude = new Quaterniond(ship.attitude);
+            int focus = ship.focus;
+            Vec3 velocity = ship.velocity;
+            int reference = ship.reference;
+            SpaceNavigation.Arrival arrival =
+                    OrbitalMotion.tick(ship, galaxy, ship.tick + 1, OrbitalMotion.Input.NONE, true);
+            double turned = 2 * Math.acos(Math.min(1, Math.abs(attitude.dot(ship.attitude))));
+            helper.assertTrue(turned < Math.toRadians(3) + 1e-6, "The autopilot turned " + turned + " in one tick");
+            if (focus == ship.focus && reference == ship.reference) {
+                helper.assertTrue(
+                        ship.velocity.distanceTo(velocity) < 4 + 1e-6, "The autopilot changed speed too suddenly");
+                helper.assertTrue(
+                        ship.velocity.length() <= Math.max(100, velocity.length()) + 1e-6,
+                        "The autopilot sped up from " + velocity.length() + " to " + ship.velocity.length());
+            }
+            helper.assertTrue(ship.velocity.length() < 125, "The ship reached a speed of " + ship.velocity.length());
+            if (arrival != null) {
+                helper.assertTrue(
+                        arrival.planet() == goal && arrival.station() == 0, "The autopilot arrived at " + arrival);
+                helper.assertTrue(
+                        ship.velocity.length() < 25, "The autopilot arrived at speed " + ship.velocity.length());
+                Vec3 up = OrbitalMotion.outward(ship, galaxy, ship.tick).normalize();
+                helper.assertTrue(
+                        OrbitalMotion.rotate(ship.attitude, new Vec3(0, 1, 0)).dot(up) > .98,
+                        "The ship was not level when it arrived");
+                helper.assertTrue(
+                        ship.target != null && ship.target.planet() == goal && ship.aimed,
+                        "The landing was not announced");
+                return tick;
+            }
+            if (ship.focus == -1) continue;
+            Planet center = galaxy.planets.get(ship.focus);
+            for (Planet body : galaxy.planets.values()) {
+                if (body.id == goal || body.id != center.id && body.parent != center.id) continue;
+                double radii = ship.position.distanceTo(OrbitalMotion.local(body, center, galaxy, ship.tick))
+                        / SpaceNavigation.radius(body, false);
+                helper.assertTrue(radii > .88, "The autopilot flew through " + body.name + " at " + radii + " radii");
+            }
+        }
+        helper.fail("The autopilot did not get from " + origin + " to " + target.name + ", focus " + ship.focus + " at "
+                + ship.position);
+        return 0;
+    }
+
+    @GameTest(template = "empty")
+    public static void autopilotReachesItsPlanet(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        Planet second = new Planet(1222, "Second moon");
+        second.star = 29;
+        second.parent = PLANET;
+        second.gravity = .5f;
+        second.orbitalDistance = 150;
+        galaxy.planets.put(second.id, second);
+        Planet far = new Planet(1223, "Far planet");
+        far.star = 29;
+        far.orbitalDistance = 180;
+        far.gravity = 1.4f;
+        galaxy.planets.put(far.id, far);
+        Planet farMoon = new Planet(1224, "Far moon");
+        farMoon.star = 29;
+        farMoon.parent = far.id;
+        farMoon.gravity = .3f;
+        galaxy.planets.put(farMoon.id, farMoon);
+        int[] bodies = {PLANET, MOON, second.id, far.id, farMoon.id};
+        for (int planet : bodies)
+            for (int copy = 0; copy < 3; copy++) {
+                Station station = new Station();
+                station.deployed = true;
+                station.orbitPlanet = planet;
+                galaxy.newStation(station);
+            }
+        int longest = 0;
+        Vec3[] sides = {
+            new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1), new Vec3(-.6, -.2, -.7)
+        };
+        for (int origin : bodies)
+            for (int goal : bodies)
+                for (Vec3 side : sides) {
+                    SpaceNavigation ship =
+                            OrbitalMotion.launch(galaxy.planets.get(origin), galaxy, 1000 + longest * 7L);
+                    Planet center = galaxy.planets.get(ship.focus), body = galaxy.planets.get(origin);
+                    ship.position = OrbitalMotion.local(body, center, galaxy, ship.tick)
+                            .add(side.normalize().scale(1.1 * SpaceNavigation.radius(body, false)));
+                    OrbitalMotion.faceAbove(ship, 70, galaxy, ship.tick);
+                    ship.route = new SpaceNavigation.Route(origin, goal);
+                    longest = Math.max(longest, fly(helper, ship, galaxy, origin, goal));
+                }
+        helper.assertTrue(longest < 1200, "The longest flight took " + longest + " ticks");
+        System.out.println("AUTOPILOT longest flight " + longest + " ticks");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void autopilotKeepsItsRoute(GameTestHelper helper) {
+        GalaxyData galaxy = galaxy();
+        SpaceNavigation ship = OrbitalMotion.launch(galaxy.planets.get(PLANET), galaxy, 0);
+        ship.route = new SpaceNavigation.Route(PLANET, MOON);
+        for (int tick = 0; tick < 20; tick++) {
+            OrbitalMotion.tick(ship, galaxy, ship.tick + 1, THRUST, true);
+            helper.assertTrue(ship.rcs && ship.orbit == null, "The autopilot switched RCS off");
+        }
+        SpaceNavigation loaded = SpaceNavigation.load(ship.save());
+        helper.assertTrue(ship.route.equals(loaded.route()), "A restart lost the route");
+        near(helper, loaded.velocity, ship.velocity, 0, "A restart changed the speed");
+        for (int tick = 0; tick < 60; tick++) OrbitalMotion.tick(ship, galaxy, ship.tick + 1, THRUST, false);
+        helper.assertTrue(
+                ship.velocity.length() < 1e-9 && ship.target == null && ship.route != null,
+                "The ship did not wait for its pilot");
+        fly(helper, ship, galaxy, PLANET, MOON);
+        fly(helper, loaded, galaxy, PLANET, MOON);
+        SpaceNavigation lost = OrbitalMotion.launch(galaxy.planets.get(PLANET), galaxy, 0);
+        lost.route = new SpaceNavigation.Route(PLANET, MOON);
+        for (int tick = 0; tick < 40; tick++)
+            OrbitalMotion.tick(lost, galaxy, lost.tick + 1, OrbitalMotion.Input.NONE, true);
+        galaxy.planets.get(MOON).gasGiant = true;
+        helper.assertTrue(!galaxy.planets.get(MOON).landable(), "The moon can still be landed on");
+        fly(helper, lost, galaxy, PLANET, PLANET);
+        helper.assertTrue(lost.route.planet() == PLANET, "The ship kept a route to a planet it cannot land on");
+        galaxy.planets.remove(PLANET);
+        for (int tick = 0; tick < 5; tick++)
+            helper.assertTrue(
+                    OrbitalMotion.tick(lost, galaxy, lost.tick + 1, OrbitalMotion.Input.NONE, true) == null,
+                    "A ship without any planet arrived");
+        helper.succeed();
+    }
 }

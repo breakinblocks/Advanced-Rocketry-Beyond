@@ -155,6 +155,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
     Vec3 asteroidVelocity = Vec3.ZERO;
     boolean freeLaunch;
+    boolean guidedFlight;
     SeamlessFlight seamless = SeamlessFlight.ABSENT;
     int forwardInput, turnInput, verticalInput, inputAge;
     OrbitalMotion.Input orbitalInput = OrbitalMotion.Input.NONE;
@@ -240,7 +241,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     void orbitalControls(Player pilot, OrbitalFlightControl control) {
         if (level().isClientSide || getFirstPassenger() != pilot || suspended()) return;
         if (control.ship() != getId() || flight() != 3 || navigation == null || !navigation.orbital) return;
-        if (!control.input().valid()) return;
+        if (!control.input().valid() || navigation.route != null) return;
         if (controlTick != tickCount) controlCount = 0;
         controlTick = tickCount;
         if (++controlCount > OrbitalFlightControl.MAX_PER_TICK) return;
@@ -1211,6 +1212,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         tag.putInt("flight", flight());
         if (entityData.get(TILT) > 0) tag.putFloat("tilt", entityData.get(TILT));
         tag.putBoolean("free_launch", freeLaunch);
+        if (guidedFlight) tag.putBoolean("guided_flight", true);
         tag.putBoolean("asteroid_rcs", asteroidRcs());
         tag.putDouble("rcs_vx", asteroidVelocity.x);
         tag.putDouble("rcs_vy", asteroidVelocity.y);
@@ -1247,6 +1249,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         entityData.set(FLIGHT, tag.getInt("flight"));
         entityData.set(TILT, Math.clamp(tag.getFloat("tilt"), 0, RocketAttitude.FLAT));
         freeLaunch = tag.getBoolean("free_launch");
+        guidedFlight = tag.getBoolean("guided_flight");
         entityData.set(ASTEROID_RCS, tag.getBoolean("asteroid_rcs"));
         asteroidVelocity = new Vec3(tag.getDouble("rcs_vx"), tag.getDouble("rcs_vy"), tag.getDouble("rcs_vz"));
         navigation =

@@ -62,6 +62,10 @@ public record LandingMark(int ship, int planet, boolean set, int x, int z) imple
         if (distance > SpaceNavigation.radius(body, false) * SIGHT_RADII) return;
         if (rocket.landingMarked != 0 && rocket.tickCount - rocket.landingMarked < REST) return;
         rocket.landingMarked = rocket.tickCount;
+        if (navigation.route != null) {
+            tell(pilot, "message.adv_rocketry.rocket.landing_spot_autopilot");
+            return;
+        }
         if (rocket.overridePlanet == planet) {
             tell(pilot, "message.adv_rocketry.rocket.landing_spot_linked");
             return;

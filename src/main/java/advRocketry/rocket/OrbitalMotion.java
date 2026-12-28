@@ -18,13 +18,13 @@ public final class OrbitalMotion {
     static final double SOLAR_SCALE = 10;
     private static final double LAUNCH_RADII = 1.1;
     private static final double EDGE_RADII = 16;
-    private static final double ENTRY_SHARE = .75;
+    static final double ENTRY_SHARE = .75;
     private static final double FOLLOW_RADII = 6;
     private static final double RELEASE_RADII = 8;
     private static final double SURFACE_SHARE = Math.sqrt(.5);
     private static final double STATION_RANGE = 100;
     private static final double DEPARTURE_GAP = 200;
-    private static final double MAX_SPEED = 100;
+    static final double MAX_SPEED = 100;
     private static final double MAIN_THRUST = 2;
     private static final double SIDE_THRUST = .5;
     private static final double DAMPING = .98;
@@ -103,7 +103,11 @@ public final class OrbitalMotion {
         long previous = ship.tick;
         follow(ship, galaxy, ticks);
         Vec3 start = ship.position;
-        steer(ship, galaxy, ticks, input, piloted);
+        if (ship.route == null) steer(ship, galaxy, ticks, input, piloted);
+        else {
+            Autopilot.fly(ship, galaxy, ticks, piloted);
+            heading(ship, galaxy, ticks);
+        }
         if (ship.focus == -1) {
             ship.orbit = null;
             enterPlanet(ship, galaxy, ticks);
@@ -111,7 +115,9 @@ public final class OrbitalMotion {
         }
         Planet center = galaxy.planets.get(ship.focus);
         SpaceNavigation.Arrival arrival = arrival(ship, start, center, galaxy, previous, ticks);
-        if (arrival != null) return arrival;
+        if (arrival != null
+                && (ship.route == null || arrival.station() == 0 && arrival.planet() == ship.route.planet()))
+            return arrival;
         if (ship.position.length() > edge(center, galaxy)) leavePlanet(ship, center, galaxy, ticks);
         else chooseReference(ship, center, galaxy, ticks);
         ship.orbit = ship.rcs ? null : orbit(ship, galaxy, ticks);
@@ -144,13 +150,21 @@ public final class OrbitalMotion {
                     .rotateZ(Math.toRadians(ship.spin.z))
                     .normalize();
         }
-        Quaterniond level = upright(outward(ship, galaxy, ticks)).conjugate();
-        Vec3 nose = rotate(level.mul(ship.attitude), new Vec3(0, 0, 1));
-        if (nose.horizontalDistanceSqr() > 1e-4) ship.yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
+        heading(ship, galaxy, ticks);
         if (ship.velocity.length() > MAX_SPEED)
             ship.velocity = ship.velocity.normalize().scale(MAX_SPEED);
         approach(ship, before, galaxy, ticks, piloted);
         ship.burning |= ship.target != null && ship.target.slowing;
+        move(ship, galaxy, ticks);
+    }
+
+    private static void heading(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+        Quaterniond level = upright(outward(ship, galaxy, ticks)).conjugate();
+        Vec3 nose = rotate(level.mul(ship.attitude), new Vec3(0, 0, 1));
+        if (nose.horizontalDistanceSqr() > 1e-4) ship.yaw = (float) Math.toDegrees(Math.atan2(-nose.x, nose.z));
+    }
+
+    static void move(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
         if (ship.focus == -1 || ship.rcs && !entersAir(ship, galaxy, ticks))
             ship.position = ship.position.add(ship.velocity);
         else coast(ship, galaxy, ticks);
@@ -253,7 +267,7 @@ public final class OrbitalMotion {
         return new Orbit(body.id, Math.max(0, low - ground), energy < 0 ? high - ground : -1);
     }
 
-    private static void brake(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
+    static void brake(SpaceNavigation ship, GalaxyData galaxy, long ticks) {
         Vec3 rest = Vec3.ZERO;
         if (ship.focus == -1) {
             double nearest = MATCH_SHARE;

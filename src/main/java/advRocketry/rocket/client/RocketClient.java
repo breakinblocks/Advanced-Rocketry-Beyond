@@ -152,7 +152,7 @@ public final class RocketClient {
         Component rcs = Component.translatable(
                 navigation.rcs ? "gui.adv_rocketry.rocket_hud.on" : "gui.adv_rocketry.rocket_hud.off");
         lines.add(new Line(
-                navigation.orbital()
+                navigation.orbital() && navigation.route() == null
                         ? Texts.translate(
                                 "gui.adv_rocketry.rocket_hud.orbital_region",
                                 region,
@@ -162,7 +162,7 @@ public final class RocketClient {
                 UiTheme.TEXT));
         if (navigation.orbital()) instruments(lines, rocket, navigation);
         else lines.add(new Line(placeLine(navigation), UiTheme.ACCENT));
-        if (navigation.orbital() && !showKeys) return lines;
+        if (navigation.orbital() && (!showKeys || navigation.route() != null)) return lines;
         lines.add(new Line(
                 Texts.translate(
                         "gui.adv_rocketry.rocket_hud.controls",
@@ -228,7 +228,13 @@ public final class RocketClient {
                             : Texts.translate("gui.adv_rocketry.rocket_hud.heading_fuel", heading, navigation.fuel()),
                     UiTheme.ACCENT));
         }
-        Component landing = landingLine(navigation);
+        if (navigation.route() != null) {
+            Planet goal = GalaxySync.clientPlanet(navigation.route().planet());
+            lines.add(new Line(
+                    Texts.translate("gui.adv_rocketry.rocket_hud.autopilot", goal == null ? "?" : goal.name),
+                    UiTheme.TEXT));
+        }
+        Component landing = navigation.route() == null ? landingLine(navigation) : null;
         if (landing != null) lines.add(new Line(landing, UiTheme.MUTED));
         if (navigation.circling())
             lines.add(new Line(Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"), UiTheme.MUTED));
@@ -245,7 +251,7 @@ public final class RocketClient {
                 lines.add(new Line(Component.translatable("gui.adv_rocketry.rocket_hud.site_ready"), UiTheme.POSITIVE));
             case NONE -> {}
         }
-        if (FlightInstruments.tooFast(navigation.target()))
+        if (navigation.route() == null && FlightInstruments.tooFast(navigation.target()))
             lines.add(new Line(
                     Texts.translate("gui.adv_rocketry.rocket_hud.too_fast", BRAKE.getTranslatedKeyMessage()),
                     UiTheme.NEGATIVE));

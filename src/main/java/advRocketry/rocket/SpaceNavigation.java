@@ -39,6 +39,9 @@ public final class SpaceNavigation {
     @Nullable
     Landing landing;
 
+    @Nullable
+    Route route;
+
     int reference = -1;
     long tick;
     Vec3 spin = Vec3.ZERO;
@@ -87,9 +90,16 @@ public final class SpaceNavigation {
         return landing;
     }
 
+    @Nullable
+    public Route route() {
+        return route;
+    }
+
     public record Arrival(int planet, long station) {}
 
     public record Landing(int planet, double x, double z) {}
+
+    public record Route(int origin, int planet) {}
 
     public static SpaceNavigation launch(Planet origin, GalaxyData galaxy) {
         while (origin.parent >= 0 && galaxy.planets.containsKey(origin.parent))
@@ -215,6 +225,12 @@ public final class SpaceNavigation {
             tag.putBoolean("burning", burning);
             if (fuel >= 0) tag.putInt("fuel", fuel);
             if (site != FlightInstruments.Site.NONE) tag.putInt("site", site.ordinal());
+            if (route != null) {
+                CompoundTag course = new CompoundTag();
+                course.putInt("origin", route.origin());
+                course.putInt("planet", route.planet());
+                tag.put("route", course);
+            }
             if (landing != null) {
                 CompoundTag spot = new CompoundTag();
                 spot.putInt("planet", landing.planet());
@@ -262,6 +278,10 @@ public final class SpaceNavigation {
             result.burning = tag.getBoolean("burning");
             result.fuel = tag.contains("fuel") ? tag.getInt("fuel") : -1;
             result.site = FlightInstruments.Site.of(tag.getInt("site"));
+            if (tag.contains("route")) {
+                CompoundTag course = tag.getCompound("route");
+                result.route = new Route(course.getInt("origin"), course.getInt("planet"));
+            }
             if (tag.contains("landing")) {
                 CompoundTag spot = tag.getCompound("landing");
                 result.landing = new Landing(spot.getInt("planet"), spot.getDouble("x"), spot.getDouble("z"));

@@ -42,7 +42,7 @@ final class LegacyFlight {
                     && !FlightOwnership.of(level.getServer()).approaches.ready(rocket, level, arrival)) return;
             if (arrival != null) {
                 rocket.structure.destination = arrival.station() == 0 ? arrival.planet() : GalaxyData.SPACE_ID;
-                rocket.structure.stationId = arrival.station();
+                if (rocket.navigation.route == null) rocket.structure.stationId = arrival.station();
                 rocket.transfer(level);
             }
             return;
@@ -98,6 +98,8 @@ final class LegacyFlight {
                     rocket.abortTransfer(level);
                     return;
                 }
+                if (rocket.guidedFlight && !FlightOwnership.protects(rocket))
+                    rocket.freeLaunch = rocket.guidedFlight = false;
                 if (rocket.freeLaunch) {
                     rocket.enterSpaceFlight(level);
                     return;

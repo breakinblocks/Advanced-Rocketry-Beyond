@@ -86,7 +86,9 @@ final class RocketTransfer {
             else if (station != null) OrbitalMotion.startBeside(rocket.navigation, galaxy, now, station.id);
             OrbitalMotion.faceAbove(rocket.navigation, rocket.getYRot(), galaxy, now);
         }
-        rocket.freeLaunch = false;
+        if (rocket.guidedFlight && move != null)
+            rocket.navigation.route = new SpaceNavigation.Route(origin.id, rocket.structure.destination);
+        rocket.freeLaunch = rocket.guidedFlight = false;
         rocket.sync(RocketEntity.NAVIGATION, rocket.navigation.save());
         rocket.sync(RocketEntity.FLIGHT, 3);
         destination.getChunkAt(BlockPos.containing(location));
@@ -203,7 +205,9 @@ final class RocketTransfer {
                 return;
             }
         }
-        rocket.structure.destination = source;
+        rocket.structure.destination = rocket.navigation != null && rocket.navigation.route != null
+                ? rocket.navigation.route.origin()
+                : source;
         rocket.overridePlanet = Integer.MIN_VALUE;
         rocket.landingY = top;
         rocket.verticalSpeed = -.1;

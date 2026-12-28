@@ -188,7 +188,12 @@ final class RocketLaunch {
             rocket.structure.stationId = selectedStation;
         }
         rocket.verticalSpeed = 0;
-        rocket.freeLaunch = free;
+        rocket.guidedFlight = guided
+                && pilot != null
+                && rocket.getFirstPassenger() == pilot
+                && (guidanceTarget != null || padTarget != null)
+                && Autopilot.takes(rocket, level, current, target);
+        rocket.freeLaunch = free || rocket.guidedFlight;
         rocket.sync(RocketEntity.ASTEROID_RCS, false);
         rocket.asteroidVelocity = Vec3.ZERO;
         if (padTarget != null) {

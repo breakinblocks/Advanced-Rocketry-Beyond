@@ -966,6 +966,9 @@ final class ModLanguage extends LanguageProvider {
                 "message.adv_rocketry.rocket.landing_spot_cleared",
                 "Landing spot cleared. Landing at the usual place, %s, %s");
         add("message.adv_rocketry.rocket.landing_spot_too_far", "Too far away. Pick a spot within %s blocks of %s, %s");
+        add(
+                "message.adv_rocketry.rocket.landing_spot_autopilot",
+                "The autopilot lands at the place this rocket was sent to");
         add("message.adv_rocketry.rocket.landing_spot_outside_border", "You cannot land outside the world border");
         add(
                 "message.adv_rocketry.rocket.landing_spot_linked",
@@ -1330,6 +1333,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.controls", "Steer with movement keys | %s/%s up/down | %s RCS");
         add("gui.adv_rocketry.rocket_hud.landing_aim", "Looking at %s, %s | %s to land there");
         add("gui.adv_rocketry.rocket_hud.landing_marked", "Landing at %s, %s | %s to clear");
+        add("gui.adv_rocketry.rocket_hud.autopilot", "Autopilot to %s");
         add("gui.adv_rocketry.rocket_hud.heading", "Heading %s");
         add("gui.adv_rocketry.rocket_hud.heading_fuel", "Heading %s | Fuel %s%%");
         add("gui.adv_rocketry.rocket_hud.motion", "Speed %s | Height %s | Climb %s");
