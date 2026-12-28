@@ -75,6 +75,8 @@ public final class StationComparatorTests {
         station.altitude = 7.99f;
         station.targetAltitude = 9;
         galaxy.stations.put(id, station);
+        ChunkPos chunk = new ChunkPos(pos);
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) space.getChunk(chunk.x + x, chunk.z + z);
         space.getChunkSource().updateChunkForced(new ChunkPos(pos), true);
         helper.runAfterDelay(10, () -> {
             // Explicit controller ticks also cover a station outside normal player ticking range.
