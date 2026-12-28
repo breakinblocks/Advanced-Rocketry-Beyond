@@ -17,6 +17,7 @@ import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
 import advRocketry.space.PlanetRuntime;
 import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -38,6 +39,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.Connection;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -2359,6 +2361,54 @@ public final class FlightOwnershipTests {
                             gap > NearbyShips.BERTH * .85 && gap < NearbyShips.BERTH * 5,
                             "Ships " + one + " and " + two + " start " + gap + " apart");
                 }
+        } finally {
+            for (Flight flight : flights.reversed()) flight.close();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightLoad", timeoutTicks = 1200)
+    public static void fourShipsStaySmallAndFast(GameTestHelper helper) throws Exception {
+        List<Flight> flights = new ArrayList<>();
+        try {
+            for (int site = 67; site < 71; site++) flights.add(new Flight(helper, site));
+            for (Flight flight : flights) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                flight.save();
+            }
+            alone(flights);
+            MinecraftServer server = flights.getFirst().server;
+            List<Long> times = new ArrayList<>();
+            for (int tick = 0; tick < 400; tick++) {
+                for (Flight flight : flights)
+                    flight.rocket().navigation.velocity = new Vec3(0, 0, tick % 2 == 0 ? 1 : -1);
+                long start = System.nanoTime();
+                for (Flight flight : flights) LegacyFlight.tick(flight.rocket(), flight.space);
+                if (tick % NearbyShips.INTERVAL == 0) NearbyShips.tick(server);
+                if (tick >= 100) times.add(System.nanoTime() - start);
+            }
+            times.sort(null);
+            RocketEntity ship = flights.getFirst().rocket();
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
+            try {
+                buffer.writeNbt(ship.navigation.save());
+                int own = buffer.readableBytes();
+                buffer.clear();
+                var ships = flights.stream().map(Flight::rocket).toList();
+                NearbyShips.Payload.CODEC.encode(
+                        buffer,
+                        new NearbyShips.Payload(
+                                NearbyShips.around(flights.getFirst().rocket(), ships)));
+                int others = buffer.readableBytes();
+                int rate = own * 20 + others * 20 / NearbyShips.INTERVAL;
+                System.out.println("FLIGHT_LOAD ships=4 medianMicros=" + times.get(times.size() / 2) / 1000
+                        + " p95Micros=" + times.get(times.size() * 95 / 100) / 1000 + " navigationBytes=" + own
+                        + " sightBytes=" + others + " bytesPerSecond=" + rate);
+                helper.assertTrue(rate < 32 * 1024, "A rider receives " + rate + " bytes each second");
+            } finally {
+                buffer.release();
+            }
         } finally {
             for (Flight flight : flights.reversed()) flight.close();
         }

@@ -100,6 +100,10 @@ public final class NearbyShipsView {
         return HULLS.containsKey(ship) && offset.length() < NearbyShips.HULL_RANGE;
     }
 
+    private static int breadth(RocketStructure structure) {
+        return Math.max(structure.width, structure.depth);
+    }
+
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES
                 || SHIPS.isEmpty()
@@ -117,6 +121,7 @@ public final class NearbyShipsView {
             Vec3 offset = entry.getValue().offset();
             if (!drawsHull(entry.getKey(), offset)) continue;
             Hull hull = HULLS.get(entry.getKey());
+            if (offset.length() < (breadth(hull.structure()) + breadth(rocket.structure())) / 2d) continue;
             Vec3 place = origin.add(offset);
             pose.pushPose();
             pose.translate(place.x, place.y, place.z);
