@@ -1149,4 +1149,103 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    private static void mark(RocketEntity rocket, ServerPlayer pilot, int planet, boolean set, double x, double z) {
+        rocket.tickCount += LandingMark.REST;
+        new LandingMark(rocket.getId(), planet, set, (int) Math.floor(x), (int) Math.floor(z)).apply(rocket, pilot);
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void landingMarksAreChecked(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 34)) {
+            Planet luna = luna(flight.server);
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            RocketEntity rocket = flight.rocket();
+            ServerPlayer pilot = flight.crew.getFirst();
+            double x = rocket.launchX + 500, z = rocket.launchZ - 300;
+            head(flight, luna, 1000, 10);
+            mark(rocket, pilot, luna.id, true, x, z);
+            helper.assertTrue(rocket.navigation.landing == null, "A spot was marked from too far away");
+            head(flight, luna, 50, 10);
+            mark(rocket, flight.crew.get(1), luna.id, true, x, z);
+            mark(rocket, pilot, GalaxyData.EARTH_ID, true, x, z);
+            mark(rocket, pilot, luna.id, true, rocket.launchX + LandingMark.REACH + 2, rocket.launchZ);
+            mark(rocket, pilot, luna.id, true, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            rocket.tickCount += LandingMark.REST;
+            new LandingMark(rocket.getId() + 1, luna.id, true, (int) x, (int) z).apply(rocket, pilot);
+            helper.assertTrue(
+                    rocket.navigation.landing == null,
+                    "A passenger, another planet, another ship or a spot out of reach was accepted");
+            rocket.overridePlanet = luna.id;
+            mark(rocket, pilot, luna.id, true, x, z);
+            helper.assertTrue(rocket.navigation.landing == null, "A mark replaced the linked landing spot");
+            rocket.overridePlanet = Integer.MIN_VALUE;
+            mark(rocket, pilot, luna.id, true, x, z);
+            SpaceNavigation.Landing first = rocket.navigation.landing;
+            helper.assertTrue(
+                    first != null && first.x() == Math.floor(x) + .5 && first.z() == Math.floor(z) + .5,
+                    "The spot was not marked");
+            new LandingMark(rocket.getId(), luna.id, true, (int) x + 50, (int) z).apply(rocket, pilot);
+            helper.assertTrue(rocket.navigation.landing == first, "Marks can be sent without a pause");
+            SpaceNavigation loaded = SpaceNavigation.load(rocket.navigation.save());
+            helper.assertTrue(
+                    first.equals(loaded.landing)
+                            && loaded.save().equals(rocket.navigation.save())
+                            && first.equals(rocket.navigation().landing()),
+                    "A restart lost the marked spot");
+            helper.assertTrue(
+                    RocketTransfer.anchor(rocket, null, luna.id).equals(new Vec3(first.x(), 0, first.z()))
+                            && RocketTransfer.anchor(rocket, null, GalaxyData.EARTH_ID)
+                                    .equals(new Vec3(rocket.launchX, 0, rocket.launchZ)),
+                    "The spot is used on another planet");
+            mark(rocket, pilot, luna.id, false, 0, 0);
+            helper.assertTrue(
+                    rocket.navigation.landing == null
+                            && !rocket.navigation.save().contains("landing"),
+                    "The mark was not cleared");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    public static void shipsLandAtTheMarkedSpot(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 35)) {
+            Planet luna = luna(flight.server);
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna);
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            RocketEntity rocket = flight.rocket();
+            FlightApproach approaches = flight.index().approaches;
+            LandingSites landings = flight.index().landings;
+            SpaceNavigation.Arrival arrival = new SpaceNavigation.Arrival(luna.id, 0);
+            int now = flight.server.getTickCount();
+            head(flight, luna, 50, 10);
+            approaches.ready(rocket, flight.space, null, now);
+            helper.assertTrue(load(flight, moon), "The usual ground was not loaded");
+            approaches.ready(rocket, flight.space, null, now + 1);
+            helper.assertTrue(landings.reserved(flight.ship), "The usual site was not reserved");
+            double x = rocket.launchX + 1000, z = rocket.launchZ + 700;
+            mark(rocket, flight.crew.getFirst(), luna.id, true, x, z);
+            SpaceNavigation.Landing spot = rocket.navigation.landing;
+            helper.assertTrue(spot != null, "The spot was not marked");
+            helper.assertTrue(
+                    !approaches.ready(rocket, flight.space, arrival, now + 2) && !landings.reserved(flight.ship),
+                    "The ship kept the old site or did not wait for the new ground");
+            helper.assertTrue(load(flight, moon), "The marked ground was not loaded");
+            ChunkPos ground = new ChunkPos(BlockPos.containing(spot.x(), 0, spot.z()));
+            helper.assertTrue(moon.getChunkSource().getChunkNow(ground.x, ground.z) != null, "Other ground was loaded");
+            helper.assertTrue(
+                    approaches.ready(rocket, flight.space, arrival, now + 3), "The marked spot was not ready");
+            rocket.structure.destination = luna.id;
+            rocket.transfer(flight.space);
+            expect(helper, flight.check(moon, 2), "Arrival at a marked spot");
+            rocket = flight.rocket();
+            helper.assertTrue(
+                    rocket.getX() == spot.x() && rocket.getZ() == spot.z(),
+                    "The ship arrived at " + rocket.position() + " instead of " + spot);
+            flight.save();
+        }
+        helper.succeed();
+    }
 }

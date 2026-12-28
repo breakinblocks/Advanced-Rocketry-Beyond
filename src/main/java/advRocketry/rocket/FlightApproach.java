@@ -60,7 +60,7 @@ final class FlightApproach {
             this.goal = goal;
             this.level = level;
             this.station = station;
-            anchor = RocketTransfer.anchor(rocket, station);
+            anchor = RocketTransfer.anchor(rocket, station, goal.planet());
             coverSites(area, rocket, station, anchor);
         }
 
@@ -74,6 +74,10 @@ final class FlightApproach {
 
         boolean loaded() {
             return FlightApproach.loaded(level, area);
+        }
+
+        boolean moved(RocketEntity rocket) {
+            return station == null && !anchor.equals(RocketTransfer.anchor(rocket, null, goal.planet()));
         }
     }
 
@@ -111,7 +115,10 @@ final class FlightApproach {
             return true;
         }
         Approach approach = approaches.get(ship);
-        if (approach != null && (goal != null && !goal.equals(approach.goal) || now - approach.renewed > LAPSE)) {
+        if (approach != null
+                && (goal != null && !goal.equals(approach.goal)
+                        || approach.moved(rocket)
+                        || now - approach.renewed > LAPSE)) {
             release(ship);
             approach = null;
         }
@@ -167,7 +174,7 @@ final class FlightApproach {
                     from,
                     galaxy.planets.get(destination(near)),
                     station,
-                    RocketTransfer.anchor(rocket, station));
+                    RocketTransfer.anchor(rocket, station, near.planet()));
         } else if (rocket.freeLaunch) {
             ServerLevel space = PlanetRuntime.create(from.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
             Set<ChunkPos> area = new HashSet<>();
@@ -195,7 +202,7 @@ final class FlightApproach {
                     from,
                     target,
                     station,
-                    station == null ? rocket.position() : RocketTransfer.anchor(rocket, station));
+                    station == null ? rocket.position() : RocketTransfer.anchor(rocket, station, target.id));
         }
     }
 

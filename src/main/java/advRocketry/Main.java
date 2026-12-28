@@ -33,6 +33,7 @@ import advRocketry.rocket.BreakDebug;
 import advRocketry.rocket.FlightOwnership;
 import advRocketry.rocket.HovercraftControl;
 import advRocketry.rocket.HovercraftRegistry;
+import advRocketry.rocket.LandingMark;
 import advRocketry.rocket.OrbitalFlightControl;
 import advRocketry.rocket.RocketControl;
 import advRocketry.rocket.RocketEntity;
@@ -149,6 +150,7 @@ public final class Main {
         bus.addListener(SpaceFlightControl::register);
         bus.addListener(OrbitalFlightControl::register);
         bus.addListener(ArrivalSeen::register);
+        bus.addListener(LandingMark::register);
         bus.addListener(ProjectorSelection::register);
         bus.addListener(HovercraftControl::register);
         bus.addListener(GalaxySync::register);

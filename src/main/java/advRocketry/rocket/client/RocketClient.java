@@ -5,6 +5,7 @@ package advRocketry.rocket.client;
 
 import advRocketry.Main;
 import advRocketry.client.ui.UiTheme;
+import advRocketry.rocket.LandingMark;
 import advRocketry.rocket.OrbitalFlightControl;
 import advRocketry.rocket.OrbitalMotion;
 import advRocketry.rocket.RocketControl;
@@ -14,6 +15,7 @@ import advRocketry.rocket.SpaceFlightControl;
 import advRocketry.rocket.SpaceNavigation;
 import advRocketry.space.GalaxySync;
 import advRocketry.space.Planet;
+import advRocketry.space.client.DistantTerrainView;
 import advRocketry.util.Texts;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -59,6 +62,8 @@ public final class RocketClient {
     private static final KeyMapping BRAKE = key("brake", GLFW.GLFW_KEY_B);
     private static final KeyMapping ASSIST = key("approach_assist", GLFW.GLFW_KEY_G);
     private static final KeyMapping ORBIT = key("enter_orbit", GLFW.GLFW_KEY_O);
+    private static final KeyMapping LANDING = key("mark_landing", GLFW.GLFW_KEY_V);
+    private static final int MARK_SIZE = 7;
     private static int sequence;
     private static final Map<RocketEntity, RocketEngineSound> ENGINE_SOUNDS = new IdentityHashMap<>();
     private static final Map<RocketEntity, ReentrySound> REENTRY_SOUNDS = new IdentityHashMap<>();
@@ -92,8 +97,8 @@ public final class RocketClient {
     public static void keys(RegisterKeyMappingsEvent event) {
         event.register(RCS);
         event.register(DOWN);
-        for (KeyMapping key :
-                List.of(STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT, BRAKE, ASSIST, ORBIT))
+        for (KeyMapping key : List.of(
+                STRAFE_LEFT, STRAFE_RIGHT, PITCH_UP, PITCH_DOWN, ROLL_LEFT, ROLL_RIGHT, BRAKE, ASSIST, ORBIT, LANDING))
             event.register(key);
     }
 
@@ -166,8 +171,47 @@ public final class RocketClient {
             if (navigation.circling())
                 lines.add(2, Component.translatable("gui.adv_rocketry.rocket_hud.entering_orbit"));
             else if (navigation.orbit() != null) lines.add(2, orbitLine(navigation.orbit()));
+            Component landing = landingLine(navigation);
+            if (landing != null) lines.add(2, landing);
         }
         return lines;
+    }
+
+    @Nullable
+    private static Component landingLine(SpaceNavigation navigation) {
+        var spot = DistantTerrainView.aimed();
+        var landing = navigation.landing();
+        if (spot != null)
+            return Texts.translate(
+                    "gui.adv_rocketry.rocket_hud.landing_aim", spot.x(), spot.z(), LANDING.getTranslatedKeyMessage());
+        if (landing == null || landing.planet() != navigation.reference()) return null;
+        return Texts.translate(
+                "gui.adv_rocketry.rocket_hud.landing_marked",
+                Mth.floor(landing.x()),
+                Mth.floor(landing.z()),
+                LANDING.getTranslatedKeyMessage());
+    }
+
+    private static void landingMark(GuiGraphics graphics, DistantTerrainView.Mark mark) {
+        int x = Math.round(mark.x() * graphics.guiWidth()), y = Math.round(mark.y() * graphics.guiHeight());
+        int wide = Math.max(MARK_SIZE, Math.round(mark.width() * graphics.guiWidth() / 2) + 2);
+        int high = Math.max(MARK_SIZE, Math.round(mark.height() * graphics.guiHeight() / 2) + 2);
+        if (x < 0 || y < 0 || x > graphics.guiWidth() || y > graphics.guiHeight()) return;
+        for (int side = -1; side <= 1; side += 2)
+            for (int end = -1; end <= 1; end += 2) {
+                graphics.hLine(x + side * wide, x + side * (wide - 3), y + end * high, UiTheme.ACCENT);
+                graphics.vLine(x + side * wide, y + end * high, y + end * (high - 3), UiTheme.ACCENT);
+            }
+        graphics.fill(x, y, x + 1, y + 1, UiTheme.ACCENT);
+    }
+
+    private static void markLanding(RocketEntity rocket, SpaceNavigation navigation) {
+        var spot = DistantTerrainView.aimed();
+        if (spot == null && navigation.landing() == null) return;
+        PacketDistributor.sendToServer(
+                spot == null
+                        ? new LandingMark(rocket.getId(), navigation.reference(), false, 0, 0)
+                        : new LandingMark(rocket.getId(), spot.planet(), true, spot.x(), spot.z()));
     }
 
     private static Component orbitLine(OrbitalMotion.Orbit orbit) {
@@ -200,6 +244,8 @@ public final class RocketClient {
         Minecraft client = Minecraft.getInstance();
         List<Component> lines = hudLines(client);
         if (lines == null) return;
+        var mark = DistantTerrainView.mark();
+        if (mark != null) landingMark(graphics, mark);
         int width = 0;
         for (Component line : lines) width = Math.max(width, client.font.width(line));
         width = Math.min(width, graphics.guiWidth() - 28);
@@ -232,6 +278,7 @@ public final class RocketClient {
         boolean toggle = RCS.consumeClick();
         boolean toggleAssist = ASSIST.consumeClick();
         boolean toggleOrbit = ORBIT.consumeClick();
+        boolean mark = LANDING.consumeClick();
         if (event.getEntity().getVehicle() instanceof RocketEntity rocket
                 && (rocket.flight() == 3 || rocket.asteroidRcs() || rocket.flight() == 0 && toggle)) {
             boolean active = Minecraft.getInstance().screen == null;
@@ -254,6 +301,7 @@ public final class RocketClient {
                         active && toggle,
                         active && toggleAssist,
                         active && toggleOrbit));
+                if (active && mark) markLanding(rocket, navigation);
                 jumping = jump;
                 return;
             }

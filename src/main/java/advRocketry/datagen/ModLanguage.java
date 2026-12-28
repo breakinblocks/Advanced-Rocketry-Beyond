@@ -473,6 +473,7 @@ final class ModLanguage extends LanguageProvider {
         add("key.adv_rocketry.brake", "Rocket Brake");
         add("key.adv_rocketry.approach_assist", "Rocket Approach Assist");
         add("key.adv_rocketry.enter_orbit", "Rocket Enter Orbit");
+        add("key.adv_rocketry.mark_landing", "Rocket Mark Landing Spot");
         add("key.adv_rocketry.hovercraft_up", "Ascend in Hovercraft");
         add("key.adv_rocketry.hovercraft_down", "Descend in Hovercraft");
     }
@@ -959,6 +960,15 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "message.adv_rocketry.rocket.preparing_the_landing_site",
                 "The landing site is still loading. Holding until it is ready");
+        add("message.adv_rocketry.rocket.landing_spot_marked", "Landing at %s, %s");
+        add(
+                "message.adv_rocketry.rocket.landing_spot_cleared",
+                "Landing spot cleared. Landing at the usual place, %s, %s");
+        add("message.adv_rocketry.rocket.landing_spot_too_far", "Too far away. Pick a spot within %s blocks of %s, %s");
+        add("message.adv_rocketry.rocket.landing_spot_outside_border", "You cannot land outside the world border");
+        add(
+                "message.adv_rocketry.rocket.landing_spot_linked",
+                "This rocket is linked to a landing spot on this planet");
         add("message.adv_rocketry.rocket.no_room_to_land", "No room to land at station #%s. Turning back");
         add(
                 "message.adv_rocketry.rocket.turned_back_no_landing_pad",
@@ -1317,6 +1327,8 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.rocket_hud.asteroid_controls", "%s to disable | %s/%s up/down");
         add("gui.adv_rocketry.rocket_hud.asteroid_rcs", "Asteroid RCS");
         add("gui.adv_rocketry.rocket_hud.controls", "Steer with movement keys | %s/%s up/down | %s RCS");
+        add("gui.adv_rocketry.rocket_hud.landing_aim", "Looking at %s, %s | %s to land there");
+        add("gui.adv_rocketry.rocket_hud.landing_marked", "Landing at %s, %s | %s to clear");
         add("gui.adv_rocketry.rocket_hud.off", "off");
         add("gui.adv_rocketry.rocket_hud.on", "on");
         add("gui.adv_rocketry.rocket_hud.orbit", "Orbit: %s");

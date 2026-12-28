@@ -147,7 +147,7 @@ final class RocketTransfer {
             }
         }
         if (station != null || rocket.navigation != null) {
-            Vec3 anchor = anchor(rocket, station);
+            Vec3 anchor = anchor(rocket, station, target.id);
             x = anchor.x;
             z = anchor.z;
         }
@@ -300,7 +300,9 @@ final class RocketTransfer {
 
     private record Shown(ResourceKey<Level> level, ChunkPos chunk) {}
 
-    static Vec3 anchor(RocketEntity rocket, @Nullable Station station) {
+    static Vec3 anchor(RocketEntity rocket, @Nullable Station station, int planet) {
+        SpaceNavigation.Landing marked = rocket.navigation == null ? null : rocket.navigation.landing;
+        if (station == null && marked != null && marked.planet() == planet) return new Vec3(marked.x(), 0, marked.z());
         return station == null
                 ? new Vec3(rocket.launchX, 0, rocket.launchZ)
                 : new Vec3(station.x + rocket.structure.width / 2d, 0, station.z + rocket.structure.depth / 2d);

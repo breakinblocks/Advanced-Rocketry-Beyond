@@ -34,6 +34,9 @@ public final class SpaceNavigation {
     @Nullable
     OrbitalMotion.Orbit orbit;
 
+    @Nullable
+    Landing landing;
+
     int reference = -1;
     long tick;
     Vec3 spin = Vec3.ZERO;
@@ -69,7 +72,14 @@ public final class SpaceNavigation {
         return target;
     }
 
+    @Nullable
+    public Landing landing() {
+        return landing;
+    }
+
     public record Arrival(int planet, long station) {}
+
+    public record Landing(int planet, double x, double z) {}
 
     public static SpaceNavigation launch(Planet origin, GalaxyData galaxy) {
         while (origin.parent >= 0 && galaxy.planets.containsKey(origin.parent))
@@ -193,6 +203,13 @@ public final class SpaceNavigation {
             tag.putBoolean("assist", assist);
             tag.putBoolean("circling", circling);
             tag.putBoolean("burning", burning);
+            if (landing != null) {
+                CompoundTag spot = new CompoundTag();
+                spot.putInt("planet", landing.planet());
+                spot.putDouble("x", landing.x());
+                spot.putDouble("z", landing.z());
+                tag.put("landing", spot);
+            }
             if (orbit != null) {
                 CompoundTag path = new CompoundTag();
                 path.putInt("planet", orbit.planet());
@@ -231,6 +248,10 @@ public final class SpaceNavigation {
             result.assist = !tag.contains("assist") || tag.getBoolean("assist");
             result.circling = tag.getBoolean("circling");
             result.burning = tag.getBoolean("burning");
+            if (tag.contains("landing")) {
+                CompoundTag spot = tag.getCompound("landing");
+                result.landing = new Landing(spot.getInt("planet"), spot.getDouble("x"), spot.getDouble("z"));
+            }
             if (tag.contains("orbit")) {
                 CompoundTag path = tag.getCompound("orbit");
                 result.orbit =

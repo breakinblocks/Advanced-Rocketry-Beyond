@@ -9,6 +9,7 @@ import advRocketry.rocket.client.ArrivalView;
 import advRocketry.space.DistantTerrainRing;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.GalaxySync;
+import advRocketry.space.GroundSight;
 import advRocketry.space.Planet;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -46,6 +47,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.opengl.GL11;
 
 public final class DistantTerrainView {
@@ -71,6 +73,7 @@ public final class DistantTerrainView {
     private static final double ARRIVAL_HEIGHT = 200;
     private static final double MESH_REACH = 15500;
     private static final double FOLLOW_RATE = 8;
+    private static final double SLIDE_RATE = 2.5;
     private static final int WATER_DEPTH = 0xB4B4B4;
     private static final int LEAF_GAPS = 0xA8A8A8;
 
@@ -123,6 +126,14 @@ public final class DistantTerrainView {
             return rings[0].heights()[DistantTerrainRing.COUNT / 2];
         }
 
+        double height(double blockX, double blockZ) {
+            for (DistantTerrainRing ring : rings) {
+                double height = ring.height(blockX, blockZ);
+                if (Double.isFinite(height)) return height;
+            }
+            return Double.NaN;
+        }
+
         void close() {
             for (VertexBuffer mesh : meshes) if (mesh != null) mesh.close();
         }
@@ -133,7 +144,18 @@ public final class DistantTerrainView {
 
     private record Departure(ResourceLocation level, double x, double height, double z, float[] light, float[] haze) {}
 
+    public record Spot(int planet, int x, int z) {}
+
+    public record Mark(float x, float y, float width, float height) {}
+
     private static @Nullable Departure departure;
+    private static @Nullable Spot aimed;
+    private static @Nullable Mark mark;
+    private static int below = Integer.MIN_VALUE;
+    private static double belowX;
+    private static double belowZ;
+    private static double driftX;
+    private static double driftZ;
     private static double leaving;
     private static double nearness;
     private static double aboard;
@@ -146,16 +168,24 @@ public final class DistantTerrainView {
         if (AdvancedRocketryConfig.distantTerrain() == TerrainDetail.OFF) return;
         Area shown = SHOWN.get(ring.level());
         boolean current = shown != null && shown.x == ring.x() && shown.z == ring.z();
-        Area area = current ? shown : INCOMING.get(ring.level());
-        if (area == null || area.x != ring.x() || area.z != ring.z()) {
+        Area next = INCOMING.get(ring.level());
+        if (next != null && (next.x != ring.x() || next.z != ring.z())) {
+            INCOMING.remove(ring.level()).close();
+            next = null;
+        }
+        Area area = current ? shown : next;
+        if (area == null) {
             area = new Area(ring.x(), ring.z());
             INCOMING.put(ring.level(), area);
         }
         area.rings[ring.ring()] = ring;
         area.changed[ring.ring()] = true;
-        if (current || !area.received()) return;
-        INCOMING.remove(ring.level());
-        SHOWN.put(ring.level(), area);
+        if (!current && shown == null && area.received()) show(ring.level(), area);
+    }
+
+    private static void show(ResourceLocation level, Area area) {
+        INCOMING.remove(level);
+        Area shown = SHOWN.put(level, area);
         if (shown != null) shown.close();
         if (SHOWN.size() > KEPT_LEVELS) {
             Iterator<Area> oldest = SHOWN.values().iterator();
@@ -164,8 +194,16 @@ public final class DistantTerrainView {
         }
     }
 
+    private static @Nullable Area latest(Minecraft client, @Nullable ResourceLocation level) {
+        if (level == null) return null;
+        Area next = INCOMING.get(level);
+        if (next != null && next.received() && next.build(client)) show(level, next);
+        return SHOWN.get(level);
+    }
+
     static void clear() {
         for (Area area : SHOWN.values()) area.close();
+        for (Area area : INCOMING.values()) area.close();
         SHOWN.clear();
         INCOMING.clear();
         aboard = 0;
@@ -173,6 +211,14 @@ public final class DistantTerrainView {
         departure = null;
         leaving = 0;
         nearness = 0;
+    }
+
+    public static @Nullable Spot aimed() {
+        return aimed;
+    }
+
+    public static @Nullable Mark mark() {
+        return mark;
     }
 
     static float fog(Planet planet, float distance) {
@@ -197,6 +243,8 @@ public final class DistantTerrainView {
         double step = seconds / FADE_SECONDS;
         lastFrame = now;
         strength = 0;
+        aimed = null;
+        mark = null;
         if (client.level == null
                 || client.player == null
                 || AdvancedRocketryConfig.distantTerrain() == TerrainDetail.OFF) return;
@@ -208,7 +256,7 @@ public final class DistantTerrainView {
             return;
         }
         nearness = 0;
-        Area area = SHOWN.get(level);
+        Area area = latest(client, level);
         var shader = SkyLayerShader.terrain;
         boolean ready = area != null && planet != null && shader != null && area.build(client);
         boolean flying = client.player.getRootVehicle() instanceof RocketEntity rocket && rocket.flight() != 0;
@@ -244,7 +292,7 @@ public final class DistantTerrainView {
                 client.level.getGameTime() + (double) event.getPartialTick().getGameTimeDeltaPartialTick(false);
         OrbitFrame frame =
                 client.player.getRootVehicle() instanceof RocketEntity rocket ? OrbitFrame.of(rocket, ticks) : null;
-        Area area = frame == null ? null : area(frame.body());
+        Area area = frame == null ? null : latest(client, level(frame.body()));
         if (area == null || shader == null || !area.build(client)) {
             nearness = 0;
             return;
@@ -256,6 +304,15 @@ public final class DistantTerrainView {
                 ? wanted
                 : nearness + (wanted - nearness) * (1 - Math.exp(-seconds * FOLLOW_RATE));
         if (nearness < .001 || hidden(event)) return;
+        var landing =
+                ((RocketEntity) client.player.getRootVehicle()).navigation().landing();
+        if (landing != null && landing.planet() != frame.body().id) landing = null;
+        if (!left)
+            slide(
+                    frame.body(),
+                    landing == null ? area.x : landing.x(),
+                    landing == null ? area.z : landing.z(),
+                    seconds);
         double height = left ? Math.max(1, departure.height()) : ARRIVAL_HEIGHT;
         double angle = Mth.lerp(
                 Math.clamp((nearness - GLOBE_SOLID) / (1 - GLOBE_SOLID), 0, 1),
@@ -268,30 +325,76 @@ public final class DistantTerrainView {
         Quaternionf upright = new Quaternionf(frame.upright());
         Vector3f sun =
                 new Quaternionf(upright).conjugate().transform(frame.sun().toVector3f());
-        shader.safeGetUniform("Offset")
-                .set(
-                        (float) (left ? (area.x - departure.x()) * nearness : 0),
-                        (float) -(area.ground() + altitude),
-                        (float) (left ? (area.z - departure.z()) * nearness : 0));
+        double east = (area.x - (left ? departure.x() : belowX)) * nearness;
+        double south = (area.z - (left ? departure.z() : belowZ)) * nearness;
+        double drop = area.ground() + altitude;
+        shader.safeGetUniform("Offset").set((float) east, (float) -drop, (float) south);
         shader.safeGetUniform("Radius").set((float) radius);
         shader.safeGetUniform("Sun").set(sun.x, sun.y, sun.z, (float) (1 - nearness));
         shader.safeGetUniform("Light").set(light[0], light[1], light[2]);
         shader.safeGetUniform("HazeColor").set(haze[0], haze[1], haze[2]);
         shader.safeGetUniform("Haze").set((float) (density(frame.body()) * HAZE * nearness));
         shader.safeGetUniform("HazeStart").set(client.gameRenderer.getRenderDistance());
-        draw(
-                event,
-                area,
-                shader,
-                new Matrix4f(event.getModelViewMatrix()).rotate(upright),
-                smooth(0, GLOBE_SOLID, nearness));
+        Matrix4f view = new Matrix4f(event.getModelViewMatrix()).rotate(upright);
+        draw(event, area, shader, view, smooth(0, GLOBE_SOLID, nearness));
+        if (left || nearness < GLOBE_SOLID) return;
+        double fromX = area.x - east, fromZ = area.z - south;
+        Vec3 look = new Vec3(new Quaternionf(upright)
+                .conjugate()
+                .transform(new Vector3f(event.getCamera().getLookVector())));
+        Vec3 hit = GroundSight.ground(look, radius, (x, z) -> area.height(fromX + x, fromZ + z) - drop);
+        if (hit != null) aimed = new Spot(frame.body().id, Mth.floor(fromX + hit.x), Mth.floor(fromZ + hit.z));
+        if (landing == null) return;
+        double ground = area.height(landing.x(), landing.z()) - drop;
+        if (!Double.isFinite(ground)) return;
+        var hull = ((RocketEntity) client.player.getRootVehicle()).structure();
+        Matrix4f screen = new Matrix4f(distant(event.getProjectionMatrix())).mul(view);
+        mark = outline(
+                screen,
+                landing.x() - fromX,
+                ground,
+                landing.z() - fromZ,
+                radius,
+                Math.max(hull.width, hull.depth) / 2d);
     }
 
-    @Nullable
-    private static Area area(Planet body) {
-        for (var entry : SHOWN.entrySet()) {
-            Planet planet = GalaxySync.clientPlanet(entry.getKey());
-            if (planet != null && planet.id == body.id) return entry.getValue();
+    private static void slide(Planet body, double x, double z, double seconds) {
+        if (below != body.id || nearness < GLOBE_SOLID || AdvancedRocketryConfig.reducedMotion()) {
+            below = body.id;
+            belowX = x;
+            belowZ = z;
+            driftX = driftZ = 0;
+            return;
+        }
+        driftX += ((x - belowX) * SLIDE_RATE - 2 * driftX) * SLIDE_RATE * seconds;
+        driftZ += ((z - belowZ) * SLIDE_RATE - 2 * driftZ) * SLIDE_RATE * seconds;
+        belowX += driftX * seconds;
+        belowZ += driftZ * seconds;
+    }
+
+    private static @Nullable Mark outline(
+            Matrix4f screen, double east, double height, double south, double radius, double half) {
+        float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = Float.MAX_VALUE, top = -Float.MAX_VALUE;
+        for (int corner = 0; corner < 4; corner++) {
+            Vec3 point = GroundSight.place(
+                    east + ((corner & 1) == 0 ? -half : half),
+                    height,
+                    south + ((corner & 2) == 0 ? -half : half),
+                    radius);
+            Vector4f seen = screen.transform(new Vector4f((float) point.x, (float) point.y, (float) point.z, 1));
+            if (seen.w <= 0) return null;
+            left = Math.min(left, seen.x / seen.w);
+            right = Math.max(right, seen.x / seen.w);
+            bottom = Math.min(bottom, seen.y / seen.w);
+            top = Math.max(top, seen.y / seen.w);
+        }
+        return new Mark((left + right + 2) / 4, (2 - bottom - top) / 4, (right - left) / 2, (top - bottom) / 2);
+    }
+
+    private static @Nullable ResourceLocation level(Planet body) {
+        for (ResourceLocation level : SHOWN.keySet()) {
+            Planet planet = GalaxySync.clientPlanet(level);
+            if (planet != null && planet.id == body.id) return level;
         }
         return null;
     }

@@ -158,6 +158,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     SeamlessFlight seamless = SeamlessFlight.ABSENT;
     int forwardInput, turnInput, verticalInput, inputAge;
     OrbitalMotion.Input orbitalInput = OrbitalMotion.Input.NONE;
+    int landingMarked;
 
     @Nullable
     private Player controller;

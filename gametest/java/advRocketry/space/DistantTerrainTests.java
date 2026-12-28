@@ -5,6 +5,7 @@ import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleBinaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
@@ -210,6 +212,67 @@ public final class DistantTerrainTests {
         helper.assertTrue(
                 largest * DistantTerrainRing.RINGS * 2 <= 256 * 1024,
                 "Leaving one world for another sends " + largest * DistantTerrainRing.RINGS * 2 + " bytes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aimingFindsTheGroundThatIsDrawn(GameTestHelper helper) {
+        for (double radius : new double[] {9000, 64000})
+            for (double height : new double[] {-200, -3000})
+                for (double[] spot : new double[][] {{0, 0}, {5, -7}, {900, 400}, {-1500, 20}, {60, 2500}}) {
+                    if (Math.hypot(spot[0], spot[1]) > Math.sqrt(-2 * radius * height) * .8) continue;
+                    Vec3 seen = GroundSight.place(spot[0], height, spot[1], radius);
+                    Vec3 found = GroundSight.ground(seen, radius, (x, z) -> height);
+                    helper.assertTrue(
+                            found != null && Math.hypot(found.x - spot[0], found.z - spot[1]) < .01,
+                            "Aimed at " + spot[0] + ", " + spot[1] + " but found " + found);
+                    DoubleBinaryOperator hills = (x, z) -> height + 40 * Math.sin(x / 200) * Math.cos(z / 300);
+                    seen = GroundSight.place(spot[0], hills.applyAsDouble(spot[0], spot[1]), spot[1], radius);
+                    found = GroundSight.ground(seen, radius, hills);
+                    helper.assertTrue(found != null, "No ground was found on hills");
+                    Vec3 shown = GroundSight.place(found.x, found.y, found.z, radius);
+                    helper.assertTrue(
+                            shown.normalize().distanceTo(seen.normalize()) < 1e-5
+                                    && Math.abs(found.y - hills.applyAsDouble(found.x, found.z)) < 1e-6
+                                    && shown.length() < seen.length() + .5,
+                            "On hills aimed at " + spot[0] + ", " + spot[1] + " but found " + found);
+                    for (double part = .01; part < .99; part += .01) {
+                        double length = shown.length() * part;
+                        Vec3 point = seen.normalize().scale(length);
+                        double scale = Math.asin(point.horizontalDistance() / radius)
+                                * radius
+                                / Math.max(1e-9, point.horizontalDistance());
+                        double x = point.x * scale, z = point.z * scale;
+                        helper.assertTrue(
+                                point.y > GroundSight.place(x, hills.applyAsDouble(x, z), z, radius).y - 1,
+                                "A nearer hill hides the spot that was found");
+                    }
+                }
+        helper.assertTrue(
+                GroundSight.ground(new Vec3(0, 1, 0), 64000, (x, z) -> -200) == null
+                        && GroundSight.ground(new Vec3(1, 0, 0), 64000, (x, z) -> -200) == null
+                        && GroundSight.ground(new Vec3(0, -1, 0), 64000, (x, z) -> 5) == null
+                        && GroundSight.ground(new Vec3(1, -.5, 0), 64000, (x, z) -> x > 100 ? Double.NaN : -200)
+                                == null,
+                "The sky or missing ground was taken for a landing spot");
+        short[] heights = new short[DistantTerrainRing.COUNT];
+        for (int point = 0; point < heights.length; point++)
+            heights[point] = (short) (point % DistantTerrainRing.POINTS * 8);
+        var ring = new DistantTerrainRing(
+                helper.getLevel().dimension().location(),
+                1600,
+                -320,
+                0,
+                heights,
+                new byte[DistantTerrainRing.COUNT],
+                List.of());
+        helper.assertTrue(
+                ring.height(1600, -320) == 256
+                        && Math.abs(ring.height(1603, -300) - 259) < 1e-9
+                        && ring.height(1600 + 256, -320 + 256) == 512
+                        && Double.isNaN(ring.height(1600 + 257, -320))
+                        && Double.isNaN(ring.height(Double.NaN, 0)),
+                "The height of a spot is wrong");
         helper.succeed();
     }
 }
