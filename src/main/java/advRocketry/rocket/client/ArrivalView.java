@@ -82,9 +82,7 @@ public final class ArrivalView {
 
     public static void jump(RenderFrameEvent.Pre event) {
         Minecraft client = Minecraft.getInstance();
-        RocketEntity rocket =
-                client.player != null && client.player.getRootVehicle() instanceof RocketEntity ship ? ship : null;
-        Vec3 at = rocket == null ? null : rocket.position();
+        Vec3 at = client.player != null && SectionGridReuse.aboard() ? client.player.position() : null;
         if (at != null
                 && seenAt != null
                 && seenLevel == client.level
