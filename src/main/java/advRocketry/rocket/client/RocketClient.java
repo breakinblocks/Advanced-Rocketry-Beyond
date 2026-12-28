@@ -25,8 +25,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -36,6 +38,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniondc;
 import org.joml.Vector3d;
 import org.lwjgl.glfw.GLFW;
@@ -268,10 +271,15 @@ public final class RocketClient {
         jumping = jump;
     }
 
+    private static boolean finished(
+            Map.Entry<RocketEntity, ? extends TickableSoundInstance> entry, @Nullable Level level) {
+        return entry.getValue().isStopped() || entry.getKey().level() != level;
+    }
+
     public static void tick(ClientTickEvent.Post event) {
-        ENGINE_SOUNDS.entrySet().removeIf(entry -> entry.getValue().isStopped());
-        REENTRY_SOUNDS.entrySet().removeIf(entry -> entry.getValue().isStopped());
         Minecraft minecraft = Minecraft.getInstance();
+        ENGINE_SOUNDS.entrySet().removeIf(entry -> finished(entry, minecraft.level));
+        REENTRY_SOUNDS.entrySet().removeIf(entry -> finished(entry, minecraft.level));
         if (minecraft.level == null) return;
         for (var entity : minecraft.level.entitiesForRendering()) {
             if (!(entity instanceof RocketEntity rocket)) continue;
