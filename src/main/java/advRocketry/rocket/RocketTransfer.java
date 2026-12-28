@@ -85,6 +85,7 @@ final class RocketTransfer {
             if (galaxy.planet(level).id == origin.id)
                 OrbitalMotion.startOver(rocket.navigation, galaxy, now, level.getTimeOfDay(1));
             else if (station != null) OrbitalMotion.startBeside(rocket.navigation, galaxy, now, station.id);
+            NearbyShips.keepApart(rocket, level.getServer(), OrbitalMotion.outward(rocket.navigation, galaxy, now));
             OrbitalMotion.faceAbove(rocket.navigation, rocket.getYRot(), galaxy, now);
         }
         if (rocket.guidedFlight && move != null) rocket.navigation.route = route(rocket, galaxy, origin, station);

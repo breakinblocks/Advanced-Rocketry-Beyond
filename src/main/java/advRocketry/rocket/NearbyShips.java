@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 
 public final class NearbyShips {
@@ -26,6 +27,9 @@ public final class NearbyShips {
     public static final double HULL_RANGE = 200;
     static final double SIGHT_RANGE = 4000;
     static final int MOST_SHIPS = 16;
+    static final double BERTH = 32;
+    private static final int BERTHS_PER_RING = 6;
+    private static final int BERTH_RINGS = 6;
     private static final double HULL_SENT_RANGE = 300;
     private static final Map<ServerPlayer, Set<Integer>> HULLS = new WeakHashMap<>();
     private static Consumer<Payload> shown = payload -> {};
@@ -104,6 +108,26 @@ public final class NearbyShips {
                         new Quaternionf(ship.navigation.attitude),
                         ship.navigation.burning))
                 .toList();
+    }
+
+    static void keepApart(RocketEntity rocket, MinecraftServer server, Vec3 outward) {
+        SpaceNavigation own = rocket.navigation;
+        List<SpaceNavigation> others = RocketEntity.loaded(server)
+                .filter(ship -> ship != rocket && flies(ship))
+                .map(ship -> ship.navigation)
+                .filter(ship -> ship.star == own.star && ship.focus == own.focus)
+                .toList();
+        Quaterniond upright = OrbitalMotion.upright(outward);
+        Vec3 start = own.position;
+        for (int place = 0; place <= BERTHS_PER_RING * BERTH_RINGS; place++) {
+            int ring = (place + BERTHS_PER_RING - 1) / BERTHS_PER_RING;
+            double angle = Math.PI * 2 * place / BERTHS_PER_RING;
+            Vec3 berth = start.add(OrbitalMotion.rotate(
+                    upright, new Vec3(Math.cos(angle) * ring * BERTH, 0, Math.sin(angle) * ring * BERTH)));
+            if (others.stream().anyMatch(ship -> ship.position.distanceToSqr(berth) < BERTH * BERTH * .8)) continue;
+            own.position = berth;
+            return;
+        }
     }
 
     static int inSight(RocketEntity rocket) {

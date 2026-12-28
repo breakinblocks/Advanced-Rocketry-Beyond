@@ -2037,7 +2037,7 @@ public final class FlightOwnershipTests {
         return payloads.stream().filter(NearbyShips.Hull.class::isInstance).count();
     }
 
-    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 600)
+    @GameTest(template = "empty", batch = "flightSight", timeoutTicks = 600)
     public static void crewsInSpaceSeeEachOther(GameTestHelper helper) throws Exception {
         try (Flight first = new Flight(helper, 49);
                 Flight second = new Flight(helper, 50)) {
@@ -2048,6 +2048,7 @@ public final class FlightOwnershipTests {
             }
             RocketEntity one = first.rocket(), two = second.rocket();
             List<RocketEntity> both = List.of(one, two);
+            alone(List.of(first, second));
             two.navigation.position = one.navigation.position.add(150, 20, -10);
             two.navigation.burning = true;
             two.structure.destination = 4321;
@@ -2134,6 +2135,14 @@ public final class FlightOwnershipTests {
         helper.succeed();
     }
 
+    private static void alone(List<Flight> flights) {
+        List<UUID> own = flights.stream().map(flight -> flight.ship).toList();
+        RocketEntity.loaded(flights.getFirst().server)
+                .filter(ship -> NearbyShips.flies(ship) && !own.contains(ship.getUUID()))
+                .toList()
+                .forEach(RocketEntity::discard);
+    }
+
     private static void together(GameTestHelper helper, List<Flight> flights, ServerLevel to, int ticks)
             throws Exception {
         for (int tick = 0; tick < ticks; tick++)
@@ -2146,7 +2155,7 @@ public final class FlightOwnershipTests {
             }
     }
 
-    @GameTest(template = "empty", batch = "flightApproach", timeoutTicks = 2400)
+    @GameTest(template = "empty", batch = "flightConvoy", timeoutTicks = 2400)
     public static void convoySharesTheStationPads(GameTestHelper helper) throws Exception {
         var docking = setting("STATION_SEAMLESS_FLIGHTS");
         var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
@@ -2164,6 +2173,7 @@ public final class FlightOwnershipTests {
             try {
                 for (Flight flight : convoy) park(flight, stationChip(station));
                 for (Flight flight : convoy) climb(helper, flight, flight.earth);
+                alone(convoy);
                 helper.assertTrue(
                         convoy.stream()
                                         .map(flight -> flight.rocket().blockPosition())
@@ -2325,6 +2335,32 @@ public final class FlightOwnershipTests {
                     second.rocket().getX() == x && second.rocket().getZ() == z,
                     "The second ship is at " + second.rocket().position());
             second.save();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightApart", timeoutTicks = 600)
+    public static void shipsLaunchedTogetherStartApart(GameTestHelper helper) throws Exception {
+        List<Flight> flights = new ArrayList<>();
+        try {
+            for (int site = 59; site < 67; site++) flights.add(new Flight(helper, site));
+            for (Flight flight : flights) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                flight.save();
+            }
+            List<Vec3> places = flights.stream()
+                    .map(flight -> flight.rocket().navigation.position)
+                    .toList();
+            for (int one = 0; one < places.size(); one++)
+                for (int two = 0; two < one; two++) {
+                    double gap = places.get(one).distanceTo(places.get(two));
+                    helper.assertTrue(
+                            gap > NearbyShips.BERTH * .85 && gap < NearbyShips.BERTH * 5,
+                            "Ships " + one + " and " + two + " start " + gap + " apart");
+                }
+        } finally {
+            for (Flight flight : flights.reversed()) flight.close();
         }
         helper.succeed();
     }
