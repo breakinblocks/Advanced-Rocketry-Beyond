@@ -121,6 +121,8 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     static final int CREW_WAIT_TICKS = 12000;
     private static final int RECONNECT_TICKS = 200;
+    private static final String LEFT_ROCKET = "adv_rocketry_left_rocket";
+    private static final Set<UUID> RETURNING = new HashSet<>();
     final List<UUID> awaitingCrew = new ArrayList<>();
     private final Map<UUID, ResourceKey<Level>> leftBehind = new HashMap<>();
     int crewWait;
@@ -471,14 +473,49 @@ public final class RocketEntity extends ServerDrivenEntity {
     private void seat(ServerPlayer member, ServerLevel level, @Nullable ResourceKey<Level> left) {
         if (member.isPassenger()) return;
         boolean parked = flight() == 0;
-        if (member.level() != level
-                && member.level().dimension().equals(left)
-                && (!parked || member.tickCount < RECONNECT_TICKS))
-            member.teleportTo(level, getX(), getY(), getZ(), member.getYRot(), member.getXRot());
-        else if (parked) return;
-        if (member.level() != level || !canAddPassenger(member)) return;
+        boolean elsewhere = member.level() != level;
+        if (elsewhere
+                ? !member.level().dimension().equals(left) || parked && member.tickCount >= RECONNECT_TICKS
+                : parked) return;
+        if (!parked && !canAddPassenger(member)) {
+            setDown(member);
+            return;
+        }
+        if (elsewhere) member.teleportTo(level, getX(), getY(), getZ(), member.getYRot(), member.getXRot());
+        if (member.level() != level) {
+            setDown(member);
+            return;
+        }
+        if (!canAddPassenger(member)) return;
         member.teleportTo(getX(), getY(), getZ());
         member.startRiding(this, true);
+    }
+
+    private static void setDown(ServerPlayer player) {
+        if (player.tickCount >= RECONNECT_TICKS || !(player.level() instanceof ServerLevel level)) return;
+        BlockPos position = player.blockPosition();
+        if (LandingFloatLogic.isVoid(level, position.getX(), position.getZ())) return;
+        int ground = LandingFloatLogic.groundHeight(level, position.getX(), position.getZ(), 2);
+        if (ground < player.getY()) player.teleportTo(player.getX(), ground, player.getZ());
+        player.resetFallDistance();
+    }
+
+    public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity().getPersistentData().contains(LEFT_ROCKET))
+            RETURNING.add(event.getEntity().getUUID());
+    }
+
+    private static void settleReturningRiders(MinecraftServer server) {
+        for (UUID id : RETURNING) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player == null) continue;
+            UUID ship = player.getPersistentData().getUUID(LEFT_ROCKET);
+            player.getPersistentData().remove(LEFT_ROCKET);
+            if (player.isPassenger() || !player.isAlive()) continue;
+            RocketEntity rocket = loaded(server, ship);
+            if (rocket == null || !rocket.awaitingCrew.contains(id)) setDown(player);
+        }
+        RETURNING.clear();
     }
 
     @Override
@@ -490,10 +527,13 @@ public final class RocketEntity extends ServerDrivenEntity {
     public static void serverStopped(ServerStoppedEvent event) {
         TRANSIT.clear();
         TransferSaves.clear();
+        RETURNING.clear();
     }
 
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
+        if (event.getEntity().getVehicle() instanceof RocketEntity ship && ship.flight() != 0)
+            event.getEntity().getPersistentData().putUUID(LEFT_ROCKET, ship.getUUID());
         if (event.getEntity().getVehicle() instanceof RocketEntity rocket
                 && rocket.flight() != 0
                 && !rocket.awaitingCrew.contains(id)) rocket.awaitingCrew.add(id);
@@ -823,8 +863,9 @@ public final class RocketEntity extends ServerDrivenEntity {
                         return;
                     }
                 }
-                SatelliteLogic.deployCargo(serverLevel, structure, blockPosition());
-                StationLogic.deployCargo(serverLevel, structure, blockPosition());
+                if (SatelliteLogic.deployCargo(serverLevel, structure, blockPosition())
+                                + StationLogic.deployCargo(serverLevel, structure, blockPosition())
+                        > 0) TransferSaves.cargoDeployed(this);
                 transfer(serverLevel);
             }
         } else if (flight() == 2) {
@@ -900,6 +941,7 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     public static void tickUnscheduled(MinecraftServer server) {
         TRANSIT.tickUnscheduled(server);
+        settleReturningRiders(server);
     }
 
     boolean enoughFuel(int fuelPoints) {
@@ -1091,7 +1133,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         CompoundTag left = new CompoundTag();
         leftBehind.forEach((id, dimension) ->
                 left.putString(id.toString(), dimension.location().toString()));
-        tag.put("crew_left", left);
+        if (!left.isEmpty()) tag.put("crew_left", left);
         tag.putInt("crew_wait", crewed ? 0 : crewWait);
     }
 
