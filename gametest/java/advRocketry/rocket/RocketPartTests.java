@@ -2,6 +2,7 @@ package advRocketry.rocket;
 
 import advRocketry.AdvancedRocketryConfig;
 import advRocketry.DataMaps;
+import advRocketry.orbit.Station;
 import advRocketry.processing.ProcessingFluids;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.Planet;
@@ -362,6 +363,37 @@ public final class RocketPartTests {
                 rocket.launchFromMonitor() && rocket.flight() == 1,
                 "Moon-only guidance could not launch toward the moon");
         rocket.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void guidanceSetWithAStationChipSurvivesAssembly(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var galaxy = GalaxyData.get(level.getServer());
+        var station = new Station();
+        station.deployed = true;
+        station.orbitPlanet = galaxy.planet(level).id;
+        long id = galaxy.newStation(station);
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlock(
+                origin, TestRocketParts.block(TestRocketParts.SCRAP_MOTOR).defaultBlockState(), 2);
+        level.setBlock(
+                origin.above(),
+                TestRocketParts.block(TestRocketParts.SCRAP_TANK).defaultBlockState(),
+                2);
+        level.setBlock(
+                origin.above(2),
+                RocketRegistry.PARTS.get("guidance_computer").get().defaultBlockState(),
+                2);
+        var computer = (RocketBlockEntity) level.getBlockEntity(origin.above(2));
+        computer.destination = GalaxyData.SPACE_ID;
+        computer.stationId = id;
+        var ship = capture(helper, origin);
+        galaxy.stations.remove(id);
+        galaxy.setDirty();
+        helper.assertTrue(
+                ship.destination == GalaxyData.SPACE_ID && ship.stationId == id,
+                "Assembly replaced the station with planet " + ship.destination);
         helper.succeed();
     }
 }
