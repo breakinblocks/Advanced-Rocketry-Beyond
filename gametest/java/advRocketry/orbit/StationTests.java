@@ -652,7 +652,7 @@ public final class StationTests {
         TransferSaves.flush(level.getServer());
         String site = level.getChunkSource()
                 .chunkMap
-                .read(new ChunkPos(origin))
+                .read(new ChunkPos(builder.getBlockPos()))
                 .join()
                 .orElseThrow()
                 .toString();

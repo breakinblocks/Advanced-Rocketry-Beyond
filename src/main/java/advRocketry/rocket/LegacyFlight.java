@@ -8,10 +8,12 @@ import advRocketry.orbit.SatelliteLogic;
 import advRocketry.orbit.StationLogic;
 import advRocketry.space.GalaxyData;
 import advRocketry.space.TerrainType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 final class LegacyFlight {
@@ -71,7 +73,9 @@ final class LegacyFlight {
                             Math.cos(angle) * rocket.forwardInput * .02)
                     .scale(.9);
             rocket.noPhysics = false;
+            BlockPos earlier = rocket.blockPosition();
             rocket.move(MoverType.SELF, rocket.asteroidVelocity);
+            if (!rocket.chunkPosition().equals(new ChunkPos(earlier))) rocket.asteroidPath.add(earlier);
             rocket.noPhysics = true;
             if (rocket.horizontalCollision) rocket.asteroidVelocity = new Vec3(0, rocket.asteroidVelocity.y, 0);
             if (rocket.verticalCollision)
