@@ -122,6 +122,7 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     static final int CREW_WAIT_TICKS = 12000;
     private static final int RECONNECT_TICKS = 200;
+    private static final int SPACE_WAIT_TICKS = 100;
     private static final String LEFT_ROCKET = "adv_rocketry_left_rocket";
     private static final String GAVE_UP = "adv_rocketry_gave_up_rocket";
     private static final Set<UUID> RETURNING = new HashSet<>();
@@ -479,7 +480,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (elsewhere
                 ? !member.level().dimension().equals(left) || parked && member.tickCount >= RECONNECT_TICKS
                 : parked) return;
-        if (!parked && !canAddPassenger(member)) {
+        if (!canAddPassenger(member)) {
             setDown(member);
             return;
         }
@@ -488,14 +489,16 @@ public final class RocketEntity extends ServerDrivenEntity {
             setDown(member);
             return;
         }
-        if (!canAddPassenger(member)) return;
         member.teleportTo(getX(), getY(), getZ());
         member.startRiding(this, true);
     }
 
     boolean gaveUp(Player member) {
         CompoundTag data = member.getPersistentData();
-        return data.contains(GAVE_UP) && getUUID().equals(data.getUUID(GAVE_UP));
+        return data.contains(GAVE_UP) && getUUID().equals(data.getUUID(GAVE_UP))
+                || member.tickCount >= RECONNECT_TICKS
+                        && data.contains(LEFT_ROCKET)
+                        && getUUID().equals(data.getUUID(LEFT_ROCKET));
     }
 
     private static void setDown(ServerPlayer player) {
@@ -505,7 +508,12 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (LandingFloatLogic.isVoid(level, x, z)) {
             GalaxyData galaxy = GalaxyData.get(level.getServer());
             Station station = StationLogic.at(galaxy, level, position);
-            if (station == null && StationLogic.inSpace(galaxy, level)) return;
+            if (station == null && StationLogic.inSpace(galaxy, level)) {
+                player.changeDimension(
+                        player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING));
+                player.resetFallDistance();
+                return;
+            }
             ground = station == null ? LandingFloatLogic.voidLandingHeight(level) : station.y + 1;
             LandingFloatLogic.placeIfNeeded(level, x + .5, z + .5, ground, 1, 1);
         } else ground = LandingFloatLogic.groundHeight(level, x, z, 2);
@@ -518,18 +526,27 @@ public final class RocketEntity extends ServerDrivenEntity {
             RETURNING.add(event.getEntity().getUUID());
     }
 
+    private static boolean inOpenSpace(ServerPlayer player) {
+        GalaxyData galaxy = GalaxyData.get(player.level().getServer());
+        return StationLogic.inSpace(galaxy, player.level())
+                && StationLogic.at(galaxy, player.level(), player.blockPosition()) == null;
+    }
+
     private static void settleReturningRiders(MinecraftServer server) {
-        for (UUID id : RETURNING) {
+        for (UUID id : List.copyOf(RETURNING)) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player == null) continue;
-            UUID ship = player.getPersistentData().getUUID(LEFT_ROCKET);
-            if (player.isPassenger() || !player.isAlive()) continue;
-            RocketEntity rocket = loaded(server, ship);
+            CompoundTag data = player == null ? new CompoundTag() : player.getPersistentData();
+            if (player == null || !data.contains(LEFT_ROCKET) || player.isPassenger() || !player.isAlive()) {
+                RETURNING.remove(id);
+                continue;
+            }
+            RocketEntity rocket = loaded(server, data.getUUID(LEFT_ROCKET));
+            if (rocket == null && player.tickCount < SPACE_WAIT_TICKS && inOpenSpace(player)) continue;
+            RETURNING.remove(id);
             if (rocket != null && rocket.level() instanceof ServerLevel level && rocket.awaitingCrew.remove(id))
                 rocket.seat(player, level, rocket.leftBehind.remove(id));
             if (!player.isPassenger()) setDown(player);
         }
-        RETURNING.clear();
     }
 
     @Override
@@ -549,7 +566,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         CompoundTag data = event.getEntity().getPersistentData();
         if (event.getEntity().getVehicle() instanceof RocketEntity ship && ship.flight() != 0) {
             data.putUUID(LEFT_ROCKET, ship.getUUID());
-            data.remove(GAVE_UP);
+            if (ship.gaveUp(event.getEntity())) data.remove(GAVE_UP);
         } else if (data.contains(LEFT_ROCKET)) {
             data.putUUID(GAVE_UP, data.getUUID(LEFT_ROCKET));
             data.remove(LEFT_ROCKET);
