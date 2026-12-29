@@ -200,10 +200,20 @@ final class RocketTransfer {
         double x = rocket.getX(), z = rocket.getZ();
         Station station = null;
         if (target.id == GalaxyData.SPACE_ID) {
-            station = rocket.navigation != null
-                    ? galaxy.stations.get(rocket.structure.stationId)
-                    : StationLogic.target(galaxy, source, rocket.structure.stationId, withinStarSystem);
-            if (station == null) {
+            station = galaxy.stations.get(rocket.structure.stationId);
+            Component error = rocket.navigation != null
+                    ? null
+                    : RocketLaunch.route(
+                                    galaxy,
+                                    galaxy.planet(level),
+                                    StationLogic.at(galaxy, level, rocket.blockPosition()),
+                                    target,
+                                    rocket.structure.stationId,
+                                    rocket.structure.guidance,
+                                    withinStarSystem)
+                            .error();
+            if (station == null || error != null) {
+                if (error != null) explainReturn(rocket, error.copy().withStyle(ChatFormatting.RED), error);
                 abortTransfer(rocket, level);
                 return;
             }
