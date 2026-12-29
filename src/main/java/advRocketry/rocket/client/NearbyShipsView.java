@@ -1,5 +1,7 @@
 package advRocketry.rocket.client;
 
+import advRocketry.client.effects.EffectGeometry;
+import advRocketry.client.effects.EffectProfiles;
 import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.rocket.NearbyShips;
 import advRocketry.rocket.RocketAttitude;
@@ -117,6 +119,7 @@ public final class NearbyShipsView {
         int light = client.getEntityRenderDispatcher().getPackedLightCoords(rocket, partialTick);
         var buffers = client.renderBuffers().bufferSource();
         var pose = event.getPoseStack();
+        var profile = EffectProfiles.get("rocket");
         for (Map.Entry<Integer, Ship> entry : SHIPS.entrySet()) {
             Vec3 offset = entry.getValue().offset();
             if (!drawsHull(entry.getKey(), offset)) continue;
@@ -129,6 +132,12 @@ public final class NearbyShipsView {
             pose.mulPose(Axis.XP.rotationDegrees(RocketAttitude.FLAT));
             pose.translate(-hull.structure().width / 2d, 0, -hull.structure().depth / 2d);
             RocketRenderer.drawHull(client.getBlockRenderer(), hull.structure(), hull.data(), pose, buffers, light);
+            if (entry.getValue().to().burning()
+                    && EffectGeometry.visible(
+                            client.gameRenderer.getMainCamera().getPosition().add(place), profile)
+                    && EffectGeometry.reserve())
+                RocketExhaust.flames(
+                        hull.structure(), EffectGeometry.time(rocket.level(), partialTick, profile), pose, buffers);
             pose.popPose();
         }
         buffers.endBatch();

@@ -8,6 +8,7 @@ import advRocketry.client.effects.SceneDistortion;
 import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketPartBlock;
+import advRocketry.rocket.RocketStructure;
 import advRocketry.space.GalaxySync;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -28,12 +29,7 @@ public final class RocketExhaust {
         if (ShaderCompatibility.shadowPass()) return;
         if (!rocket.enginesActive() || !EffectGeometry.visible(rocket.position(), profile)) return;
         if (!EffectGeometry.reserve()) return;
-        boolean compatible = RocketEffectShader.needsCompatibilityGeometry();
-        var vertices = buffers.getBuffer(compatible ? EffectRenderTypes.EMISSIVE : RocketEffectShader.PLUME);
-        double time = EffectGeometry.time(rocket.level(), partialTick, profile);
-        int color = ((int) (profile.opacity() * 255) << 24)
-                | ((int) ((Math.sin(time * .2) * .5 + .5) * 255) << 16)
-                | 0xffff;
+        flames(rocket.structure(), EffectGeometry.time(rocket.level(), partialTick, profile), pose, buffers);
         int engines = 0;
         for (var cell : rocket.structure().cells) {
             if (!(cell.state().getBlock() instanceof RocketPartBlock part) || part.kind != RocketPartBlock.Kind.ENGINE)
@@ -44,6 +40,21 @@ public final class RocketExhaust {
                             cell.position().getX() + .5 - rocket.structure().width / 2d,
                             cell.position().getY(),
                             cell.position().getZ() + .5 - rocket.structure().depth / 2d))));
+        }
+    }
+
+    static void flames(RocketStructure structure, double time, PoseStack pose, MultiBufferSource buffers) {
+        var profile = EffectProfiles.get("rocket");
+        boolean compatible = RocketEffectShader.needsCompatibilityGeometry();
+        var vertices = buffers.getBuffer(compatible ? EffectRenderTypes.EMISSIVE : RocketEffectShader.PLUME);
+        int color = ((int) (profile.opacity() * 255) << 24)
+                | ((int) ((Math.sin(time * .2) * .5 + .5) * 255) << 16)
+                | 0xffff;
+        int engines = 0;
+        for (var cell : structure.cells) {
+            if (!(cell.state().getBlock() instanceof RocketPartBlock part) || part.kind != RocketPartBlock.Kind.ENGINE)
+                continue;
+            if (++engines > 32) break;
             pose.pushPose();
             pose.translate(
                     cell.position().getX() + .5,
