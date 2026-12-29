@@ -37,18 +37,16 @@ public final class LandingPadLogic {
     public static boolean available(ServerLevel level, BlockPos pos, RocketEntity requester) {
         level.getChunkAt(pos);
         if (!(level.getBlockEntity(pos) instanceof LandingPadBlockEntity)) return false;
-        double halfWidth = 1.5, halfDepth = 1.5;
-        if (requester != null) {
-            halfWidth = Math.max(halfWidth, requester.structure().width / 2d);
-            halfDepth = Math.max(halfDepth, requester.structure().depth / 2d);
-        }
+        AABB hull = new AABB(-1.5, 0, -1.5, 1.5, 1, 1.5);
+        if (requester != null) hull = hull.minmax(requester.cellBounds());
+        double x = pos.getX() + .5, z = pos.getZ() + .5;
         var column = new AABB(
-                pos.getX() + .5 - halfWidth,
+                x + hull.minX,
                 level.getMinBuildHeight(),
-                pos.getZ() + .5 - halfDepth,
-                pos.getX() + .5 + halfWidth,
+                z + hull.minZ,
+                x + hull.maxX,
                 level.getMaxBuildHeight() + 2048,
-                pos.getZ() + .5 + halfDepth);
+                z + hull.maxZ);
         return free(level, column, requester);
     }
 
