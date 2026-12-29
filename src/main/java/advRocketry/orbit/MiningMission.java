@@ -93,6 +93,7 @@ public final class MiningMission {
                     && !(mission.kind == Mission.Kind.GAS
                             ? GasMission.finish(destination, mission)
                             : finish(destination, mission))) continue;
+            if (TransferSaves.savesReturnOf(mission.sourceRocket())) continue;
             galaxy.miningMissions.remove(entry.getKey());
             galaxy.setDirty();
         }
