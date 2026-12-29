@@ -25,7 +25,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ForcedChunksSavedData;
@@ -82,7 +81,7 @@ public final class TransferSaves {
         BLOCKS.computeIfAbsent(level, ignored -> new LinkedHashSet<>()).add(new ChunkPos(position));
     }
 
-    static void inventoryChanged(ServerPlayer player) {
+    public static void inventoryChanged(ServerPlayer player) {
         PLAYERS.add(player);
     }
 
@@ -106,16 +105,35 @@ public final class TransferSaves {
                 .filter(Objects::nonNull);
     }
 
-    private static void requireLoaded(RocketEntity rocket) {
-        var entities = ((ServerLevel) rocket.level()).entityManager;
-        long chunk = rocket.chunkPosition().toLong();
-        for (int attempt = 0; attempt < LOAD_ATTEMPTS && !entities.areEntitiesLoaded(chunk); attempt++) {
-            entities.storeChunkSections(chunk, entity -> {});
+    private static void requireLoaded(ServerLevel level, ChunkPos chunk) {
+        var entities = level.entityManager;
+        long position = chunk.toLong();
+        for (int attempt = 0; attempt < LOAD_ATTEMPTS; attempt++) {
+            if (entities.areEntitiesLoaded(position) || entities.storeChunkSections(position, entity -> {})) return;
             entities.permanentStorage.flush(false);
             entities.processPendingLoads();
         }
-        if (!entities.areEntitiesLoaded(chunk))
-            throw new IllegalStateException("Rocket " + rocket.getUUID() + " is in a chunk that is not loaded");
+        if (!entities.areEntitiesLoaded(position))
+            throw new IllegalStateException("Entities in chunk " + chunk + " are not loaded");
+    }
+
+    private static void requireLoaded() {
+        waiting()
+                .filter(rocket -> !rocket.isRemoved())
+                .forEach(rocket -> requireLoaded((ServerLevel) rocket.level(), rocket.chunkPosition()));
+        BLOCKS.forEach((level, chunks) -> chunks.forEach(chunk -> requireLoaded(level, chunk)));
+        for (Assembly assembly : ASSEMBLIES)
+            if (!assembly.undone()) assembly.site.forEach(chunk -> requireLoaded(assembly.level, chunk));
+    }
+
+    private static void savePlayers(MinecraftServer server, Stream<ServerPlayer> players) {
+        players.forEach(server.getPlayerList()::save);
+        if (!server.isDedicatedServer())
+            server.storageSource.saveDataTag(
+                    server.registryAccess(),
+                    server.getWorldData(),
+                    server.getPlayerList().getSingleplayerData());
+        syncFolder(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
     }
 
     public static boolean savesReturnOf(@Nullable UUID source) {
@@ -193,7 +211,7 @@ public final class TransferSaves {
         List<MissionDeparture> missions = List.copyOf(MISSIONS);
         List<RocketEntity> returns = List.copyOf(RETURNS);
         try {
-            waiting().filter(rocket -> !rocket.isRemoved()).forEach(TransferSaves::requireLoaded);
+            requireLoaded();
             BLOCKS.forEach(TransferSaves::saveBlocks);
             if (!transfers.isEmpty() || !missions.isEmpty() || !returns.isEmpty())
                 save(server, transfers, missions, returns);
@@ -201,8 +219,7 @@ public final class TransferSaves {
             saveCarriers(CARRIERS);
             saveAssemblies(ASSEMBLIES);
             saveEntities(BLOCKS);
-            for (ServerPlayer player : PLAYERS)
-                if (!player.hasDisconnected()) server.getPlayerList().save(player);
+            if (!PLAYERS.isEmpty()) savePlayers(server, PLAYERS.stream().filter(player -> !player.hasDisconnected()));
         } catch (RuntimeException error) {
             retryAt = server.getTickCount() + RETRY_TICKS;
             GalaxyData.get(server).setDirty();
@@ -244,16 +261,13 @@ public final class TransferSaves {
                 .toList();
         for (Transfer transfer : saved) requireArrival(transfer.rocket, written);
         sync(written);
-        for (Transfer transfer : transfers)
-            for (Entity passenger : transfer.rocket.getPassengers())
-                if (passenger instanceof ServerPlayer player)
-                    server.getPlayerList().save(player);
-        if (!server.isDedicatedServer())
-            server.storageSource.saveDataTag(
-                    server.registryAccess(),
-                    server.getWorldData(),
-                    server.getPlayerList().getSingleplayerData());
-        if (!transfers.isEmpty()) syncFolder(server.getWorldPath(LevelResource.PLAYER_DATA_DIR));
+        if (!transfers.isEmpty())
+            savePlayers(
+                    server,
+                    transfers.stream()
+                            .flatMap(transfer -> transfer.rocket.getPassengers().stream())
+                            .filter(ServerPlayer.class::isInstance)
+                            .map(ServerPlayer.class::cast));
         for (Transfer transfer : transfers) saveEntities(transfer.source, transfer.departure, written);
         for (MissionDeparture mission : missions) saveEntities(mission.source, mission.chunk, written);
         sync(written);
