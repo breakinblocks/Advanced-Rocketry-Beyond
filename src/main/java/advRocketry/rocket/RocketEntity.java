@@ -120,6 +120,8 @@ public final class RocketEntity extends ServerDrivenEntity {
     Direction forwardDirection = Direction.NORTH;
     static final EntityDataAccessor<Boolean> COASTING =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
+    static final int ADRIFT_TICKS = 200;
+    int launchPlanet = Integer.MIN_VALUE;
     double launchX;
     double launchY;
     double launchZ;
@@ -650,11 +652,24 @@ public final class RocketEntity extends ServerDrivenEntity {
         passengers = ImmutableList.copyOf(seated);
     }
 
+    private boolean adrift() {
+        return flight() == 3
+                && navigation != null
+                && navigation.orbital
+                && getPassengers().stream().noneMatch(Player.class::isInstance);
+    }
+
     boolean holdForCrew(ServerLevel level) {
         if (awaitingCrew.isEmpty() || flight() == 0) {
-            crewWait = 0;
             seatParkedCrew(level);
-            return false;
+            if (!adrift()) {
+                crewWait = 0;
+                return false;
+            }
+            if (++crewWait < ADRIFT_TICKS) return false;
+            crewWait = 0;
+            RocketTransfer.sendHome(this, level);
+            return true;
         }
         for (UUID id : List.copyOf(awaitingCrew)) {
             ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
@@ -1215,6 +1230,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         tag.putInt("selected_gas", selectedGas);
         tag.putBoolean("deployable", deployable);
         tag.putString("forward_direction", forwardDirection.getName());
+        if (launchPlanet != Integer.MIN_VALUE) tag.putInt("launch_planet", launchPlanet);
         tag.putDouble("launch_x", launchX);
         tag.putDouble("launch_y", launchY);
         tag.putDouble("launch_z", launchZ);
@@ -1234,6 +1250,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         deployable = tag.getBoolean("deployable");
         Direction direction = Direction.byName(tag.getString("forward_direction"));
         forwardDirection = direction != null && direction.getAxis().isHorizontal() ? direction : Direction.NORTH;
+        launchPlanet = tag.contains("launch_planet") ? tag.getInt("launch_planet") : Integer.MIN_VALUE;
         launchX = tag.getDouble("launch_x");
         launchY = tag.contains("launch_y") ? tag.getDouble("launch_y") : getY();
         launchZ = tag.getDouble("launch_z");

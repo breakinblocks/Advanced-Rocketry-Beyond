@@ -60,7 +60,7 @@ public final class DockingPortLogic {
                     for (Rotation rotation : Rotation.values()) {
                         if (rotation.rotate(sourceFacing) != destinationFacing.getOpposite()) continue;
                         BlockPos origin = destination.relative(destinationFacing);
-                        if (!clear(space, module, source.position(), origin, rotation, station)) continue;
+                        if (!clear(space, module, source, origin, rotation, station)) continue;
                         for (RocketStructure.Cell cell : module.cells)
                             StationLogic.place(
                                     space,
@@ -87,18 +87,18 @@ public final class DockingPortLogic {
     private static boolean clear(
             ServerLevel space,
             RocketStructure module,
-            BlockPos source,
+            RocketStructure.Cell source,
             BlockPos origin,
             Rotation rotation,
             Station station) {
         int radius = station.radius;
-        for (RocketStructure.Cell cell : module.cells)
-            if (!StationLogic.canPlace(
-                    space,
-                    origin.offset(cell.position().subtract(source).rotate(rotation)),
-                    station.x,
-                    station.z,
-                    radius)) return false;
+        boolean resumed = StationLogic.alreadyPlaced(space, origin, source);
+        for (RocketStructure.Cell cell : module.cells) {
+            BlockPos position =
+                    origin.offset(cell.position().subtract(source.position()).rotate(rotation));
+            if (!StationLogic.canPlace(space, position, station.x, station.z, radius)
+                    && !(resumed && StationLogic.alreadyPlaced(space, position, cell))) return false;
+        }
         return true;
     }
 }

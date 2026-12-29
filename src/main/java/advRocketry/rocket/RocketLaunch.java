@@ -207,6 +207,8 @@ final class RocketLaunch {
             rocket.overrideZ = padTarget.z();
         }
         rocket.transferHeight = transferHeight;
+        rocket.launchPlanet =
+                rocket.freeLaunch ? GalaxyData.get(level.getServer()).planet(level).id : Integer.MIN_VALUE;
         rocket.launchX = rocket.getX();
         rocket.launchY = rocket.getY();
         rocket.launchZ = rocket.getZ();

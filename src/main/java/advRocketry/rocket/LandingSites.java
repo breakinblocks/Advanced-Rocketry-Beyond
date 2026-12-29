@@ -86,6 +86,9 @@ final class LandingSites {
                         && own.level == level.dimension()
                         && own.station == station
                         && (!linked || own.site.x == x && own.site.z == z)
+                        && (own.site.pad == null
+                                || level.getChunkAt(own.site.pad).getBlockEntity(own.site.pad)
+                                        instanceof LandingPadBlockEntity)
                         && clear(rocket, level, own.site.x, own.site.z)
                 ? own.site
                 : linked
@@ -174,10 +177,12 @@ final class LandingSites {
             for (int chunkZ = SectionPos.blockToSectionCoord(z - reach);
                     chunkZ <= SectionPos.blockToSectionCoord(z + reach);
                     chunkZ++)
-                for (var ship : TransferSaves.savedShips(level, new ChunkPos(chunkX, chunkZ)))
-                    if (!ship.id().equals(rocket.getUUID())
-                            && ship.flight() != 3
-                            && overlaps(ship.x(), ship.z(), half(ship.structure()), x, z, half)) return false;
+                if (TransferSaves.savedShip(
+                        level,
+                        new ChunkPos(chunkX, chunkZ),
+                        ship -> !ship.id().equals(rocket.getUUID())
+                                && ship.flight() != 3
+                                && overlaps(ship.x(), ship.z(), half(ship.structure()), x, z, half))) return false;
         return true;
     }
 

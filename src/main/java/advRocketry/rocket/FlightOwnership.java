@@ -150,6 +150,12 @@ public final class FlightOwnership {
                 && rocket.getFirstPassenger() instanceof Player;
     }
 
+    static boolean tracks(RocketEntity rocket) {
+        return protects(rocket)
+                || rocket.level() instanceof ServerLevel level
+                        && of(level.getServer()).records.containsKey(rocket.getUUID());
+    }
+
     static boolean holds(RocketEntity rocket) {
         return current != null && current.settling.containsKey(rocket.getUUID());
     }
@@ -449,11 +455,11 @@ public final class FlightOwnership {
         clearDeployed(ship);
         level.getChunkAt(ship.blockPosition());
         if (!ship.enter(level)) throw new IllegalStateException("The restored rocket was not accepted");
-        for (Entity passenger : ship.getPassengers()) level.addFreshEntity(passenger);
         records.put(
                 record.ship(),
                 FlightRecord.of(ship, FlightRecord.State.COMMITTED, record.snapshot(), record.deployment()));
         settling.put(record.ship(), new Settlement(level, ship.chunkPosition()));
+        for (Entity passenger : ship.getPassengers()) level.addFreshEntity(passenger);
         TransferSaves.request(level, ship.chunkPosition(), ship);
         LOGGER.warn(
                 "Restored rocket {} in {} after an interrupted {} transfer",
@@ -560,7 +566,11 @@ public final class FlightOwnership {
                     || destroyed.contains(record.ship())
                     || RocketEntity.loaded(server, record.ship()) != null) continue;
             ServerLevel level = level(record.dimension());
-            if (level != null) TransferSaves.loadShips(level, new ChunkPos(record.berth()));
+            ChunkPos berth = new ChunkPos(record.berth());
+            if (level != null
+                    && TransferSaves.savedShip(
+                            level, berth, ship -> ship.id().equals(record.ship()) && ship.flight() != 0))
+                TransferSaves.loadShips(level, berth);
         }
     }
 

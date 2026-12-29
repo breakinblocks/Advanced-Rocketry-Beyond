@@ -53,6 +53,26 @@ final class RocketTransfer {
             abortTransfer(rocket, level);
             return;
         }
+        if (rocket.guidedFlight) {
+            Planet target = galaxy.planets.get(rocket.structure.destination);
+            Component error = target == null
+                    ? null
+                    : RocketLaunch.route(
+                                    galaxy,
+                                    galaxy.planet(level),
+                                    station,
+                                    target,
+                                    rocket.structure.stationId,
+                                    rocket.structure.guidance,
+                                    AdvancedRocketryConfig.travelWithinStarSystem())
+                            .error();
+            if (target == null || error != null) {
+                if (error != null) explainReturn(rocket, error.copy().withStyle(ChatFormatting.RED), error);
+                rocket.freeLaunch = rocket.guidedFlight = false;
+                abortTransfer(rocket, level);
+                return;
+            }
+        }
         FlightOwnership.Move move = null;
         ServerLevel destination = PlanetRuntime.create(level.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
         // Physical ships stay above the station construction space; navigation has its own coordinates.
@@ -186,7 +206,7 @@ final class RocketTransfer {
             abortTransfer(rocket, level);
             return;
         }
-        boolean guarded = rocket.navigation != null && FlightOwnership.protects(rocket);
+        boolean guarded = rocket.navigation != null && FlightOwnership.tracks(rocket);
         LandingSites landings = guarded ? FlightOwnership.of(level.getServer()).landings : null;
         int now = level.getServer().getTickCount();
         if (guarded && landings.waiting(rocket, now)) {
@@ -269,7 +289,7 @@ final class RocketTransfer {
         if (arrivalPad != null) top = Math.max(top, arrivalPad.getY() + 1);
         destination.getChunkAt(BlockPos.containing(x, top, z));
         FlightOwnership.Move move = null;
-        if (rocket.navigation != null && FlightOwnership.protects(rocket)) {
+        if (guarded) {
             move = FlightOwnership.begin(rocket, level);
             if (move == null) {
                 hold(rocket);
@@ -285,6 +305,7 @@ final class RocketTransfer {
                 rocket.structure.stationId = route.station();
             } else rocket.structure.destination = route.home() == 0 ? route.origin() : GalaxyData.SPACE_ID;
         }
+        int linkedPlanet = rocket.overridePlanet;
         rocket.overridePlanet = Integer.MIN_VALUE;
         rocket.landingY = top;
         rocket.verticalSpeed = -.1;
@@ -316,6 +337,7 @@ final class RocketTransfer {
             owner.structure.stationId = requested;
             if (previousNavigation == null) abortTransfer(owner, level);
             else {
+                owner.overridePlanet = linkedPlanet;
                 owner.navigation = previousNavigation;
                 owner.navigation.velocity = Vec3.ZERO;
                 owner.sync(RocketEntity.NAVIGATION, owner.navigation.save());
@@ -417,7 +439,8 @@ final class RocketTransfer {
     static void sendHome(RocketEntity rocket, ServerLevel level) {
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Planet home = galaxy.planets.get(
-                rocket.navigation.route == null ? rocket.navigation.reference : rocket.navigation.route.origin());
+                rocket.navigation.route == null ? rocket.launchPlanet : rocket.navigation.route.origin());
+        if (home == null || !home.landable()) home = galaxy.planets.get(rocket.navigation.reference);
         if (home == null || !home.landable()) home = galaxy.planets.get(GalaxyData.EARTH_ID);
         rocket.navigation.route = null;
         rocket.navigation.landing = null;

@@ -49,10 +49,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -2551,6 +2553,7 @@ public final class FlightOwnershipTests {
                 expect(helper, steered.check(moon, 2), "The ship flown by hand");
                 descend(steered, moon);
                 expect(helper, steered.check(moon, 0), "The ship landed by hand");
+                lands.save();
                 RocketEntity again = lands.rocket();
                 again.setGuidanceChip(planetChip(galaxy.planets.get(GalaxyData.EARTH_ID)));
                 helper.assertTrue(
@@ -2575,6 +2578,119 @@ public final class FlightOwnershipTests {
             guided.set(oldGuided);
             docking.set(oldDocking);
             fuel.set(oldFuel);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "review_adrift")
+    public static void abandonedShipsFlyHomeToTheirLaunchPlanet(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 80)) {
+            ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
+            flight.rocket().launchPlanet = luna(flight.server).id;
+            flight.rocket().enterSpaceFlight(flight.earth);
+            flight.save();
+            expect(helper, flight.check(flight.space, 3), "Reaching space");
+            RocketEntity rocket = flight.rocket();
+            rocket.ejectPassengers();
+            rocket.awaitingCrew.clear();
+            for (int tick = 1; tick < RocketEntity.ADRIFT_TICKS; tick++) rocket.holdForCrew(flight.space);
+            helper.assertTrue(flight.rocket() == rocket && rocket.flight() == 3, "The ship left at once");
+            rocket.holdForCrew(flight.space);
+            RocketEntity home = flight.rocket();
+            helper.assertTrue(
+                    flight.copies() == 1 && home.level() == moon && home.flight() == 2,
+                    "The abandoned ship is in " + home.level().dimension().location() + " with flight "
+                            + home.flight());
+            flight.save();
+            helper.assertTrue(
+                    flight.disk().dimension().equals(moon.dimension().location()),
+                    "The record of the landed ship still names " + flight.disk().dimension());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "review_station_moved")
+    public static void stationMovedDuringAscentIsCheckedAgain(GameTestHelper helper) throws Exception {
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        boolean oldDocking = docking.get();
+        try (Flight flight = new Flight(helper, 81)) {
+            Station station = station(flight, 15240000, 0);
+            docking.set(true);
+            try {
+                park(flight, stationChip(station));
+                RocketEntity rocket = flight.rocket();
+                helper.assertTrue(
+                        rocket.launch(flight.crew.getFirst()) && rocket.guidedFlight, "The autopilot did not start");
+                station.orbitPlanet = Integer.MAX_VALUE;
+                rocket.setPos(rocket.getX(), rocket.transferHeight, rocket.getZ());
+                LegacyFlight.tick(rocket, flight.earth);
+                helper.assertTrue(
+                        flight.copies() == 1
+                                && flight.rocket().level() == flight.earth
+                                && flight.rocket().navigation == null,
+                        "The ship left for a station it cannot reach");
+            } finally {
+                GalaxyData.get(flight.server).stations.remove(station.id);
+                GalaxyData.get(flight.server).setDirty();
+            }
+        } finally {
+            docking.set(oldDocking);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "review_pad_removed")
+    public static void reservedPadThatWasRemovedIsGivenUp(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 82)) {
+            Station station = station(flight, 15270000, 0, 20);
+            try {
+                LandingSites sites = new LandingSites();
+                LandingSites.Site first =
+                        sites.reserve(flight.rocket(), flight.space, station, station.x + .5, station.z + .5, 1);
+                helper.assertTrue(first != null && first.pad() != null, "No pad was reserved");
+                flight.space.setBlock(first.pad(), Blocks.AIR.defaultBlockState(), 2);
+                LandingSites.Site second =
+                        sites.reserve(flight.rocket(), flight.space, station, station.x + .5, station.z + .5, 2);
+                helper.assertTrue(
+                        second != null && second.pad() != null && !second.pad().equals(first.pad()),
+                        "The ship still heads for the removed pad");
+                for (int pad : new int[] {0, 20})
+                    flight.space.setBlock(
+                            new BlockPos(station.x + pad, 130, station.z), Blocks.AIR.defaultBlockState(), 2);
+            } finally {
+                GalaxyData.get(flight.server).stations.remove(station.id);
+                GalaxyData.get(flight.server).setDirty();
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "review_restored_rider")
+    public static void restoredShipKeepsItsOtherPassengers(GameTestHelper helper) throws Exception {
+        try (Flight flight = new Flight(helper, 83)) {
+            RocketEntity source = flight.rocket();
+            source.ejectPassengers();
+            var pig = EntityType.PIG.create(flight.earth);
+            pig.moveTo(source.position());
+            flight.earth.addFreshEntity(pig);
+            helper.assertTrue(
+                    flight.crew.getFirst().startRiding(source, true) && pig.startRiding(source, true),
+                    "The passengers could not board");
+            helper.assertTrue(FlightOwnership.begin(source, flight.earth) != null, "The transfer did not start");
+            FlightOwnership restarted = new FlightOwnership(flight.server);
+            source.ejectPassengers();
+            pig.discard();
+            source.supersede();
+            FlightOwnership.replace(restarted);
+            restarted.recover();
+            RocketEntity restored = flight.rocket();
+            restored.tick();
+            boolean kept = restored.getPassengers().stream().anyMatch(rider -> rider.getType() == EntityType.PIG);
+            for (var rider : List.copyOf(restored.getPassengers()))
+                if (rider.getType() == EntityType.PIG) rider.discard();
+            helper.assertTrue(
+                    flight.copies() == 1 && !restored.isRemoved() && kept,
+                    "The restored ship was thrown away or lost its passenger");
         }
         helper.succeed();
     }

@@ -52,7 +52,7 @@ final class FlightSlots {
             if (!taken(ships, slot)
                     && space.getWorldBorder().isWithinBounds(slot)
                     && StationLogic.at(galaxy, space, slot) == null
-                    && TransferSaves.savedShips(space, new ChunkPos(slot)).isEmpty()) free.add(slot);
+                    && !TransferSaves.savedShip(space, new ChunkPos(slot), ship -> true)) free.add(slot);
         }
         return free;
     }

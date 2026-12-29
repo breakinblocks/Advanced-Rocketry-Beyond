@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -333,6 +334,19 @@ public final class TransferSaves {
     }
 
     record SavedShip(UUID id, int flight, double x, double z, RocketStructure structure) {}
+
+    static boolean savedShip(ServerLevel level, ChunkPos chunk, Predicate<SavedShip> wanted) {
+        try {
+            return savedShips(level, chunk).stream().anyMatch(wanted);
+        } catch (RuntimeException error) {
+            LOGGER.error(
+                    "Could not check chunk {} in {} for rockets, so it counts as taken",
+                    chunk,
+                    level.dimension().location(),
+                    error);
+            return true;
+        }
+    }
 
     static List<SavedShip> savedShips(ServerLevel level, ChunkPos chunk) {
         if (level.entityManager.areEntitiesLoaded(chunk.toLong())) return List.of();

@@ -47,7 +47,9 @@ public final class ArrivalView {
 
     private static @Nullable RenderTarget picture;
     private static @Nullable ClientLevel left;
+    private static final long REPORT_LIMIT = 10_000_000_000L;
     private static @Nullable ClientLevel unreported;
+    private static long unreportedSince;
     private static long lastFrame;
     private static long shownFor;
     private static long seatedAt;
@@ -76,6 +78,7 @@ public final class ArrivalView {
         Minecraft client = Minecraft.getInstance();
         if (!SectionGridReuse.aboard() || event.getLevel() != client.level) return;
         unreported = client.level;
+        unreportedSince = System.nanoTime();
         if (client.noRender) return;
         begin(client, client.level);
     }
@@ -109,6 +112,7 @@ public final class ArrivalView {
         RocketEntity rocket =
                 client.player != null && client.player.getRootVehicle() instanceof RocketEntity ship ? ship : null;
         if (picture == null || seatedAt != 0) remember(client, rocket);
+        if (unreported != null && System.nanoTime() - unreportedSince > REPORT_LIMIT) unreported = null;
         if (unreported != null
                 && client.level != unreported
                 && rocket != null

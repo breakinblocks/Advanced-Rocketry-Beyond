@@ -127,7 +127,7 @@ public final class StationLogic {
         return record != null && record.deployed;
     }
 
-    private static boolean alreadyPlaced(ServerLevel space, BlockPos position, RocketStructure.Cell cell) {
+    static boolean alreadyPlaced(ServerLevel space, BlockPos position, RocketStructure.Cell cell) {
         BlockState state = space.getBlockState(position);
         if (!state.is(cell.state().getBlock())) return false;
         BlockEntity present = space.getBlockEntity(position);

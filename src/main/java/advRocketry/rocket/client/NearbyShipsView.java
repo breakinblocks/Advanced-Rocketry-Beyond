@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -126,6 +127,9 @@ public final class NearbyShipsView {
             Hull hull = HULLS.get(entry.getKey());
             if (offset.length() < (breadth(hull.structure()) + breadth(rocket.structure())) / 2d) continue;
             Vec3 place = origin.add(offset);
+            double size = 2 * (breadth(hull.structure()) + hull.structure().height);
+            if (!event.getFrustum()
+                    .isVisible(AABB.ofSize(event.getCamera().getPosition().add(place), size, size, size))) continue;
             pose.pushPose();
             pose.translate(place.x, place.y, place.z);
             pose.mulPose(entry.getValue().attitude());
