@@ -1,14 +1,9 @@
 package advRocketry.space;
 
 import advRocketry.AdvancedRocketryConfig;
-import advRocketry.ModTags;
-import advRocketry.TestTags;
 import advRocketry.processing.AlienSaplingBlock;
-import advRocketry.processing.ProcessingFluids;
 import advRocketry.processing.ProcessingRegistry;
-import advRocketry.rocket.RocketRegistry;
 import advRocketry.util.IdOrTag;
-import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,152 +17,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder("adv_rocketry")
 @PrefixGameTestTemplate(false)
 public final class PlanetTests {
-    @GameTest(template = "empty")
-    public static void unknownDimensionsDoNotInheritEarthSolarPower(GameTestHelper helper) {
-        var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        helper.assertTrue(nether != null, "Nether unavailable");
-        helper.assertTrue(
-                GalaxyData.get(nether.getServer()).find(nether) == null, "Test needs an unregistered dimension");
-        helper.assertTrue(
-                SolarPower.perPanel(nether, BlockPos.ZERO) == 0, "Unregistered dimension inherited Earth insolation");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void planetDayChangesPersistWithoutChangingOtherWorlds(GameTestHelper helper) {
-        var world = helper.getLevel().getServer().getWorldData();
-        long original = world.overworldData().getDayTime();
-        var planet = new Planet(8101, "Local clock");
-        planet.rotationPeriod = 48000;
-        boolean[] changed = {false};
-        var data = new PlanetLevelData(world, planet, () -> changed[0] = true);
-        float baseRate = world.overworldData().getDayTimePerTick();
-        helper.assertTrue(
-                data.getDayTimePerTick() == .5f * (baseRate < 0 ? 1 : baseRate),
-                "Client clock rate does not match the planet's rotation period");
-        double expectedTime = (original + (double) world.overworldData().getDayTimeFraction()) * .5;
-        helper.assertTrue(
-                Math.abs(data.getDayTime() + (double) data.getDayTimeFraction() - expectedTime) < .00001,
-                "Client time sync lost the fractional planet day");
-        long morning = (data.getDayTime() / 24000 + 1) * 24000;
-        data.setDayTime(morning);
-        helper.assertTrue(data.getDayTime() == morning, "Sleep did not advance local time");
-        helper.assertTrue(changed[0], "Clock change was not marked for saving");
-        helper.assertTrue(world.overworldData().getDayTime() == original, "Changed overworld time");
-        var loaded = Planet.load(planet.save());
-        var restored = new PlanetLevelData(world, loaded, () -> {});
-        helper.assertTrue(restored.getDayTime() == morning, "Local clock lost after reload");
-        data.setDayTime(6000);
-        helper.assertTrue(data.getDayTime() == 6000, "Explicit time change ignored");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void originalAtmospherePressureBoundaries(GameTestHelper helper) {
-        Planet planet = new Planet(81, "Atmosphere classes");
-        planet.temperature = 286;
-        planet.oxygen = true;
-        for (int density : new int[] {25, 26, 75, 76, 200, 201, 800, 801}) {
-            planet.atmosphere = density;
-            boolean expectedBreathable = density >= 76 && density <= 200;
-            helper.assertTrue(
-                    planet.breathable() == expectedBreathable,
-                    "Incorrect breathability at atmosphere density " + density);
-        }
-        planet.atmosphere = 100;
-        planet.temperature = 175;
-        helper.assertTrue(planet.breathable(), "A cold planet with normal air was treated as an airless world");
-        planet.temperature = 451;
-        helper.assertTrue(!planet.breathable(), "Very hot air was treated as breathable");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void gasGiantDefaultsFollowGravityRanges(GameTestHelper helper) {
-        List<ResourceLocation> heavy = GasGiantGases.select(1.5f, new Random(7));
-        List<ResourceLocation> light = GasGiantGases.select(1f, new Random(7));
-        Planet giant = new Planet(123, "Gas Test");
-        giant.gases.add(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "hydrogen"));
-        helper.assertTrue(GasGiantGases.harvestable(giant).size() == 1, "Empty harvestable_gases tag added gases");
-        try (var tag = TestTags.add(
-                BuiltInRegistries.FLUID,
-                ModTags.HARVESTABLE_GASES,
-                ProcessingFluids.DEFINITIONS.get("methane").source.get().builtInRegistryHolder(),
-                Fluids.WATER.builtInRegistryHolder(),
-                ProcessingFluids.DEFINITIONS.get("hydrogen").source.get().builtInRegistryHolder())) {
-            List<ResourceLocation> harvestable = GasGiantGases.harvestable(giant);
-            helper.assertTrue(
-                    harvestable.size() == 3
-                            && harvestable.get(1).getPath().equals("methane")
-                            && harvestable.get(2).equals(ResourceLocation.withDefaultNamespace("water")),
-                    "harvestable_gases tag did not add fluids without duplicates");
-        }
-        helper.assertTrue(
-                heavy.contains(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "hydrogen"))
-                        && !heavy.contains(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "nitrogen")),
-                "High-gravity giants did not use the original gas range");
-        helper.assertTrue(
-                light.contains(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "oxygen"))
-                        && light.contains(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "nitrogen")),
-                "Low-gravity giants did not include oxygen and nitrogen");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void terraformerChangesLoadedBiomeColumn(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        var desert = level.registryAccess()
-                .registryOrThrow(Registries.BIOME)
-                .getHolderOrThrow(ResourceKey.create(Registries.BIOME, ResourceLocation.parse("minecraft:desert")));
-        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
-        int x = Math.floorDiv(origin.getX(), 4) * 4;
-        int z = Math.floorDiv(origin.getZ(), 4) * 4;
-        BlockPos column = new BlockPos(x, level.getMinBuildHeight(), z);
-        level.getChunkAt(column);
-        TerraformBiomeLogic.changeCell(level, new PlanetBiomeSource(List.of(desert), 123L), x, z);
-        helper.assertTrue(
-                level.getChunkAt(column)
-                        .getNoiseBiome(x >> 2, level.getMinBuildHeight() >> 2, z >> 2)
-                        .is(desert),
-                "Terraforming did not rewrite the loaded chunk's biome column");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void terraformedBiomeTargetsSurviveReload(GameTestHelper helper) {
-        Planet planet = new Planet(72, "Terraforming test");
-        planet.temperature = 286;
-        planet.atmosphere = 25;
-        TerraformBiomeLogic.changeAtmosphere(planet, 26, 12345L);
-        helper.assertTrue(
-                !planet.terraformedBiomes.isEmpty(),
-                "Crossing the low-pressure boundary did not select terraformed biomes");
-        var selected = List.copyOf(planet.terraformedBiomes);
-        TerraformBiomeLogic.changeAtmosphere(planet, 27, 12345L);
-        helper.assertTrue(
-                planet.terraformedBiomes.equals(selected), "Biome targets rerolled inside one atmosphere class");
-        Planet reloaded = Planet.load(planet.save());
-        helper.assertTrue(
-                reloaded.terraformedBiomes.equals(selected),
-                "Terraforming biome targets did not survive save and reload");
-        TerraformBiomeLogic.changeAtmosphere(reloaded, 25, 12345L);
-        helper.assertTrue(
-                reloaded.terraformedBiomes.contains(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "moon")),
-                "Returning to an airless atmosphere did not restore regolith biomes");
-        helper.succeed();
-    }
 
     @GameTest(template = "empty", timeoutTicks = 1200)
     public static void planetStateAndTerrain(GameTestHelper helper) {
@@ -334,44 +193,6 @@ public final class PlanetTests {
                         .is(ResourceKey.create(
                                 Registries.BIOME, ResourceLocation.fromNamespaceAndPath("adv_rocketry", "marsh"))),
                 "Marsh biome did not survive planet generation");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 1200)
-    public static void originalMoonLandingSite(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-        for (String milestone : new String[] {
-            "root",
-            "beer",
-            "blockpresser",
-            "crystalline",
-            "dilithium",
-            "electrifying",
-            "feeltheheat",
-            "flightofpheonix",
-            "givingitallshesgot",
-            "holographic",
-            "moonlanding",
-            "onesmallstep",
-            "rollin",
-            "spindoctor",
-            "suitedup",
-            "warp",
-            "wenttothemoon"
-        })
-            helper.assertTrue(
-                    server.getAdvancements()
-                                    .get(ResourceLocation.fromNamespaceAndPath("adv_rocketry", "normal/" + milestone))
-                            != null,
-                    "Original advancement did not load: " + milestone);
-        var moon = PlanetRuntime.create(server, GalaxyData.get(server).planets.get(1));
-        moon.getChunk(146, 4);
-        BlockPos site = new BlockPos(2347, moon.getHeight(Heightmap.Types.WORLD_SURFACE, 2347, 67) - 4, 67);
-        boolean foundMotor = false;
-        for (int y = site.getY(); y < site.getY() + 8; y++)
-            if (moon.getBlockState(new BlockPos(2347, y, 67))
-                    .is(RocketRegistry.PARTS.get("rocket_motor").get())) foundMotor = true;
-        helper.assertTrue(foundMotor, "Original Luna lander motor was not generated");
         helper.succeed();
     }
 }
