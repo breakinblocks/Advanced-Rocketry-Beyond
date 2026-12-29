@@ -2584,28 +2584,30 @@ public final class FlightOwnershipTests {
 
     @GameTest(template = "empty", batch = "review_adrift")
     public static void abandonedShipsFlyHomeToTheirLaunchPlanet(GameTestHelper helper) throws Exception {
-        try (Flight flight = new Flight(helper, 80)) {
-            ServerLevel moon = PlanetRuntime.create(flight.server, luna(flight.server));
-            flight.rocket().launchPlanet = luna(flight.server).id;
-            flight.rocket().enterSpaceFlight(flight.earth);
-            flight.save();
-            expect(helper, flight.check(flight.space, 3), "Reaching space");
-            RocketEntity rocket = flight.rocket();
-            rocket.ejectPassengers();
-            rocket.awaitingCrew.clear();
-            for (int tick = 1; tick < RocketEntity.ADRIFT_TICKS; tick++) rocket.holdForCrew(flight.space);
-            helper.assertTrue(flight.rocket() == rocket && rocket.flight() == 3, "The ship left at once");
-            rocket.holdForCrew(flight.space);
-            RocketEntity home = flight.rocket();
-            helper.assertTrue(
-                    flight.copies() == 1 && home.level() == moon && home.flight() == 2,
-                    "The abandoned ship is in " + home.level().dimension().location() + " with flight "
-                            + home.flight());
-            flight.save();
-            helper.assertTrue(
-                    flight.disk().dimension().equals(moon.dimension().location()),
-                    "The record of the landed ship still names " + flight.disk().dimension());
-        }
+        for (boolean station : new boolean[] {false, true})
+            try (Flight flight = new Flight(helper, station ? 84 : 80)) {
+                ServerLevel goal = station ? flight.earth : PlanetRuntime.create(flight.server, luna(flight.server));
+                flight.rocket().launchPlanet = station ? GalaxyData.SPACE_ID : luna(flight.server).id;
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                RocketEntity rocket = flight.rocket();
+                rocket.ejectPassengers();
+                rocket.awaitingCrew.clear();
+                for (int tick = 1; tick < RocketEntity.ADRIFT_TICKS; tick++) rocket.holdForCrew(flight.space);
+                helper.assertTrue(flight.rocket() == rocket && rocket.flight() == 3, "The ship left at once");
+                rocket.holdForCrew(flight.space);
+                RocketEntity home = flight.rocket();
+                helper.assertTrue(
+                        flight.copies() == 1 && home.level() == goal && home.flight() == 2,
+                        "The abandoned ship is in " + home.level().dimension().location() + " with flight "
+                                + home.flight());
+                flight.save();
+                helper.assertTrue(
+                        flight.disk().dimension().equals(goal.dimension().location()),
+                        "The record of the landed ship still names "
+                                + flight.disk().dimension());
+            }
         helper.succeed();
     }
 

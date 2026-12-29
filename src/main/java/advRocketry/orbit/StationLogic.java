@@ -143,6 +143,10 @@ public final class StationLogic {
     }
 
     public static int deployCargo(ServerLevel level, RocketStructure rocket, BlockPos launchPos) {
+        return deployCargo(level, rocket, launchPos, false);
+    }
+
+    public static int deployCargo(ServerLevel level, RocketStructure rocket, BlockPos launchPos, boolean resuming) {
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         ServerLevel space = PlanetRuntime.create(level.getServer(), galaxy.planets.get(GalaxyData.SPACE_ID));
         int count = 0;
@@ -156,7 +160,7 @@ public final class StationLogic {
             RocketStructure module = RocketStructure.load(stored.structure);
             if (module.cells.isEmpty()) continue;
             int orbit = orbitPlanet(galaxy, level, launchPos);
-            long attachedTo = DockingPortLogic.attach(space, galaxy, module, orbit);
+            long attachedTo = DockingPortLogic.attach(space, galaxy, module, orbit, resuming);
             if (attachedTo > 0) {
                 update(galaxy, stored, record -> {
                     record.deployed = true;

@@ -47,7 +47,7 @@ public final class ArrivalView {
 
     private static @Nullable RenderTarget picture;
     private static @Nullable ClientLevel left;
-    private static final long REPORT_LIMIT = 10_000_000_000L;
+    private static final long REPORT_LIMIT = 60_000_000_000L;
     private static @Nullable ClientLevel unreported;
     private static long unreportedSince;
     private static long lastFrame;

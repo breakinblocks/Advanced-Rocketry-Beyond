@@ -152,7 +152,9 @@ public final class FlightOwnership {
 
     static boolean tracks(RocketEntity rocket) {
         return protects(rocket)
-                || rocket.level() instanceof ServerLevel level
+                || rocket.navigation != null
+                        && rocket.navigation.orbital
+                        && rocket.level() instanceof ServerLevel level
                         && of(level.getServer()).records.containsKey(rocket.getUUID());
     }
 
@@ -485,7 +487,7 @@ public final class FlightOwnership {
         BlockPos position = BlockPos.of(deployment.getLong("position"));
         RocketStructure cargo = RocketStructure.load(deployment.getCompound("ship"));
         SatelliteLogic.deployCargo(level, cargo, position);
-        StationLogic.deployCargo(level, cargo, position);
+        StationLogic.deployCargo(level, cargo, position, true);
         GalaxyData galaxy = GalaxyData.get(server);
         for (RocketStructure.Cell cell : cargo.cells) {
             if (!cell.state().is(OrbitalRegistry.HATCH.get())) continue;

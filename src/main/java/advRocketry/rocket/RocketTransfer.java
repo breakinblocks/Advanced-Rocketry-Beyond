@@ -440,7 +440,8 @@ final class RocketTransfer {
         GalaxyData galaxy = GalaxyData.get(level.getServer());
         Planet home = galaxy.planets.get(
                 rocket.navigation.route == null ? rocket.launchPlanet : rocket.navigation.route.origin());
-        if (home == null || !home.landable()) home = galaxy.planets.get(rocket.navigation.reference);
+        if (home == null || home.id == GalaxyData.SPACE_ID || !home.landable())
+            home = galaxy.planets.get(rocket.navigation.reference);
         if (home == null || !home.landable()) home = galaxy.planets.get(GalaxyData.EARTH_ID);
         rocket.navigation.route = null;
         rocket.navigation.landing = null;

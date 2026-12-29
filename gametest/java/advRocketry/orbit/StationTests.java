@@ -247,11 +247,13 @@ public final class StationTests {
                         && space.getBlockState(destination.below(2)).is(Blocks.STONE),
                 "Vertical module was not placed below the station port");
         helper.assertTrue(
-                DockingPortLogic.attach(space, galaxy, module, 0) == stationId,
+                DockingPortLogic.attach(space, galaxy, module, 0) == 0, "A second module was docked over the first");
+        helper.assertTrue(
+                DockingPortLogic.attach(space, galaxy, module, 0, true) == stationId,
                 "A module placed before a crash was not recognised");
         space.setBlock(destination.below(), Blocks.STONE.defaultBlockState(), 2);
         helper.assertTrue(
-                DockingPortLogic.attach(space, galaxy, module, 0) == 0, "A module was docked into other blocks");
+                DockingPortLogic.attach(space, galaxy, module, 0, true) == 0, "A module was docked into other blocks");
         helper.succeed();
     }
 
