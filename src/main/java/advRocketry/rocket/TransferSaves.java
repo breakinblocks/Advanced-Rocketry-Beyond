@@ -39,7 +39,11 @@ public final class TransferSaves {
 
     private record MissionDeparture(ServerLevel source, ChunkPos chunk) {}
 
-    private record Assembly(ServerLevel level, RocketEntity rocket, Set<ChunkPos> site) {}
+    private record Assembly(ServerLevel level, @Nullable RocketEntity rocket, Set<ChunkPos> site) {
+        private boolean undone() {
+            return rocket != null && rocket.isRemoved();
+        }
+    }
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int LOAD_ATTEMPTS = 20;
@@ -94,9 +98,19 @@ public final class TransferSaves {
     }
 
     static void assembled(ServerLevel level, RocketEntity rocket, List<BlockPos> removed) {
-        Set<ChunkPos> site = new LinkedHashSet<>();
-        for (BlockPos position : removed) site.add(new ChunkPos(position));
-        ASSEMBLIES.add(new Assembly(level, rocket, site));
+        ASSEMBLIES.add(new Assembly(level, rocket, chunks(removed)));
+    }
+
+    public static void stationPacked(ServerLevel level, BlockPos builder, List<BlockPos> removed) {
+        Set<ChunkPos> site = chunks(removed);
+        site.addAll(chunks(List.of(builder)));
+        ASSEMBLIES.add(new Assembly(level, null, site));
+    }
+
+    private static Set<ChunkPos> chunks(List<BlockPos> positions) {
+        Set<ChunkPos> chunks = new LinkedHashSet<>();
+        for (BlockPos position : positions) chunks.add(new ChunkPos(position));
+        return chunks;
     }
 
     private static void saveBlocks(ServerLevel level, Set<ChunkPos> chunks) {
@@ -107,11 +121,12 @@ public final class TransferSaves {
 
     private static void saveAssemblies(List<Assembly> assemblies) {
         Set<ServerLevel> written = new LinkedHashSet<>();
-        for (Assembly assembly : assemblies) if (!assembly.rocket.isRemoved()) requireArrival(assembly.rocket, written);
+        for (Assembly assembly : assemblies)
+            if (assembly.rocket != null && !assembly.undone()) requireArrival(assembly.rocket, written);
         sync(written);
         Map<ServerLevel, Set<ChunkPos>> sites = new LinkedHashMap<>();
         for (Assembly assembly : assemblies)
-            if (!assembly.rocket.isRemoved())
+            if (!assembly.undone())
                 sites.computeIfAbsent(assembly.level, ignored -> new LinkedHashSet<>())
                         .addAll(assembly.site);
         sites.forEach(TransferSaves::saveBlocks);
@@ -171,8 +186,9 @@ public final class TransferSaves {
         syncFolder(folder(server.overworld(), "data"));
         for (ServerLevel level : levels) if (level != server.overworld()) syncFolder(folder(level, "data"));
         List<Transfer> saved = transfers.stream()
-                .filter(transfer -> !transfer.rocket.isRemoved() && saveArrival(transfer.rocket, written))
+                .filter(transfer -> !transfer.rocket.isRemoved())
                 .toList();
+        for (Transfer transfer : saved) requireArrival(transfer.rocket, written);
         sync(written);
         for (Transfer transfer : transfers)
             for (Entity passenger : transfer.rocket.getPassengers())

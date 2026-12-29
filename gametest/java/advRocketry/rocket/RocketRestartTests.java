@@ -571,26 +571,28 @@ public final class RocketRestartTests {
                 .findFirst()
                 .orElseThrow();
         statuses.put(chunk, pending);
-        boolean kept;
+        boolean kept, repeated;
         try {
             TransferSaves.flush(server);
+            returned.discard();
             MiningMission.tick(server);
+            RocketEntity second = RocketEntity.returning(server, rocket.getUUID());
+            repeated = second != null;
+            if (repeated) second.discard();
             kept = missionOnDisk(moon, rocket.getUUID()) && galaxy.miningMissions.containsKey(entry.getKey());
         } finally {
             statuses.put(chunk, loaded);
         }
+        helper.assertTrue(!repeated, "A mission returned a second ship while its first one was not saved");
         helper.assertTrue(kept, "A mission was removed from disk although its ship could not be saved");
         helper.succeedWhen(() -> {
             try {
                 helper.assertTrue(
-                        !missionOnDisk(moon, rocket.getUUID())
-                                && !galaxy.miningMissions.containsKey(entry.getKey())
-                                && onDisk(moon, returned),
-                        "The returned ship was not saved after the failure passed");
+                        !missionOnDisk(moon, rocket.getUUID()) && !galaxy.miningMissions.containsKey(entry.getKey()),
+                        "The mission did not end after the failure passed");
             } catch (IOException error) {
                 throw new java.io.UncheckedIOException(error);
             }
-            returned.discard();
         });
     }
 
@@ -702,6 +704,177 @@ public final class RocketRestartTests {
                         OrbitalInventory.hatchPayload(cell, moon.registryAccess())
                                 .isEmpty(),
                         "The rocket on disk still holds the cargo it deployed");
+        helper.succeed();
+    }
+
+    private static void loadEntities(ServerLevel level, ChunkPos chunk) {
+        var entities = level.entityManager;
+        entities.storeChunkSections(chunk.toLong(), entity -> {});
+        for (int attempt = 0; attempt < 100 && !entities.areEntitiesLoaded(chunk.toLong()); attempt++) {
+            entities.permanentStorage.flush(false);
+            entities.processPendingLoads();
+        }
+        if (!entities.areEntitiesLoaded(chunk.toLong())) throw new IllegalStateException("Entities were not loaded");
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "failed_transfer_save")
+    public static void transferIsSavedAgainWhenItsArrivalCouldNotBeSaved(GameTestHelper helper)
+            throws IOException, ReflectiveOperationException {
+        var server = helper.getLevel().getServer();
+        RocketEntity rocket = lunarRocket(helper, new BlockPos(10600, 120, 9100));
+        var moon = (ServerLevel) rocket.level();
+        loadEntities(moon, rocket.chunkPosition());
+        moon.entityManager.storeChunkSections(rocket.chunkPosition().toLong(), entity -> {});
+        moon.entityManager.permanentStorage.flush(true);
+        helper.assertTrue(onDisk(moon, rocket), "The rocket was not saved before its launch");
+        rocket.structure.seats = 0;
+        helper.assertTrue(rocket.launchFromMonitor(), "Uncrewed launch rejected");
+        rocket.setPos(rocket.getX(), rocket.transferHeight, rocket.getZ());
+        rocket.tick();
+        RocketEntity arrived = RocketEntity.loaded(server, rocket.getUUID());
+        helper.assertTrue(arrived != null && arrived.level() == server.overworld(), "Rocket did not reach Earth");
+        var field = net.minecraft.world.level.entity.PersistentEntitySectionManager.class.getDeclaredField(
+                "chunkLoadStatuses");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var statuses = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<Object>) field.get(server.overworld().entityManager);
+        long chunk = arrived.chunkPosition().toLong();
+        loadEntities(server.overworld(), arrived.chunkPosition());
+        Object loaded = statuses.get(chunk);
+        Object pending = java.util.Arrays.stream(loaded.getClass().getEnumConstants())
+                .filter(status -> status.toString().equals("PENDING"))
+                .findFirst()
+                .orElseThrow();
+        statuses.put(chunk, pending);
+        boolean source;
+        try {
+            TransferSaves.flush(server);
+            source = onDisk(moon, rocket);
+        } finally {
+            statuses.put(chunk, loaded);
+        }
+        helper.assertTrue(source, "A rocket was removed from its departure on disk before its arrival was saved");
+        helper.succeedWhen(() -> {
+            try {
+                helper.assertTrue(
+                        onDisk(server.overworld(), arrived) && !onDisk(moon, rocket),
+                        "The transfer was not saved after the failure passed");
+            } catch (IOException error) {
+                throw new java.io.UncheckedIOException(error);
+            }
+            arrived.discard();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void riderIsHelpedWhenTheirParkedRocketDoesNotTick(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        for (boolean full : new boolean[] {false, true}) {
+            var otherCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "parked"), false);
+            List<ServerPlayer> online = new ArrayList<>();
+            RocketEntity arrived =
+                    crewLeftOnTheWay(helper, new BlockPos(full ? 10800 : 10700, 120, 9100), otherCookie, online);
+            helper.assertTrue(arrived != null, "Rocket did not reach Earth");
+            var earth = (ServerLevel) arrived.level();
+            arrived.setPos(arrived.getX(), arrived.findLandingHeight(earth), arrived.getZ());
+            arrived.sync(RocketEntity.FLIGHT, 0);
+            if (full) arrived.structure.seats = 1;
+            ServerPlayer other = join(helper, otherCookie);
+            online.add(other);
+            RocketEntity.tickUnscheduled(server);
+            boolean riding = other.getVehicle() == arrived, there = other.level() == earth;
+            double above = other.getY() - arrived.getY();
+            online.forEach(server.getPlayerList()::remove);
+            arrived.discard();
+            helper.assertTrue(there, "The rider was not brought to their parked rocket");
+            helper.assertTrue(
+                    riding != full, full ? "The rider took a seat that is not there" : "The rider got no seat");
+            helper.assertTrue(!full || above <= 1, "The rider was left " + above + " blocks above the rocket");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void riderAboveTheVoidOfAStationGetsAFloor(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var galaxy = GalaxyData.get(server);
+        var space = PlanetRuntime.create(server, galaxy.planets.get(GalaxyData.SPACE_ID));
+        var station = new Station();
+        station.deployed = true;
+        station.orbitPlanet = GalaxyData.EARTH_ID;
+        station.x = 17000000;
+        station.y = 120;
+        station.z = 17000000;
+        long id = galaxy.newStation(station);
+        BlockPos seat = new BlockPos(station.x + 20, 300, station.z + 20);
+        space.getChunkAt(seat);
+        var otherCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "void"), false);
+        ServerPlayer other = join(helper, otherCookie);
+        var structure = new RocketStructure();
+        structure.width = structure.depth = 1;
+        structure.height = structure.seats = 2;
+        for (BlockPos place : List.of(BlockPos.ZERO, BlockPos.ZERO.above()))
+            structure.cells.add(new RocketStructure.Cell(
+                    place, RocketRegistry.PARTS.get("seat").get().defaultBlockState(), new CompoundTag()));
+        RocketEntity rocket = RocketRegistry.ROCKET.get().create(space);
+        rocket.initialize(structure, seat);
+        rocket.sync(RocketEntity.FLIGHT, 1);
+        helper.assertTrue(space.addFreshEntity(rocket), "The rocket was not added");
+        ServerPlayer pilot =
+                join(helper, CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "stays"), false));
+        for (ServerPlayer rider : List.of(pilot, other)) {
+            rider.teleportTo(space, rocket.getX(), rocket.getY(), rocket.getZ(), 0, 0);
+            helper.assertTrue(rider.startRiding(rocket, true), "The rider could not board");
+        }
+        server.getPlayerList().remove(other);
+        rocket.discard();
+        server.getPlayerList().remove(pilot);
+        other = join(helper, otherCookie);
+        RocketEntity.tickUnscheduled(server);
+        double height = other.getY();
+        boolean floor = !space.getBlockState(BlockPos.containing(other.getX(), height - 1, other.getZ()))
+                .isAir();
+        server.getPlayerList().remove(other);
+        for (BlockPos pos : BlockPos.betweenClosed(seat.offset(-4, -180, -4), seat.offset(4, -180, 4)))
+            space.removeBlock(pos, false);
+        galaxy.stations.remove(id);
+        galaxy.setDirty();
+        helper.assertTrue(height == 121 && floor, "The rider stayed above the void at height " + height);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void laterLaunchDoesNotFetchAnEarlierRider(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var otherCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "earlier"), false);
+        List<ServerPlayer> online = new ArrayList<>();
+        RocketEntity arrived = crewLeftOnTheWay(helper, new BlockPos(10900, 120, 9100), otherCookie, online);
+        helper.assertTrue(arrived != null && !arrived.awaitingCrew.isEmpty(), "The rocket is not waiting for a rider");
+        var earth = (ServerLevel) arrived.level();
+        arrived.sync(RocketEntity.FLIGHT, 0);
+        List<UUID> waiting = List.copyOf(arrived.awaitingCrew);
+        ServerPlayer pilot = online.getFirst();
+        pilot.stopRiding();
+        CompoundTag saved = arrived.saveWithoutId(new CompoundTag());
+        arrived.discard();
+        ServerPlayer other = join(helper, otherCookie);
+        RocketEntity.tickUnscheduled(server);
+        double height = other.getY();
+        server.getPlayerList().remove(other);
+        RocketEntity later = RocketRegistry.ROCKET.get().create(earth);
+        later.load(saved);
+        boolean still = later.awaitingCrew.containsAll(waiting);
+        later.sync(RocketEntity.FLIGHT, 1);
+        other = join(helper, otherCookie);
+        later.tick();
+        RocketEntity.tickUnscheduled(server);
+        boolean fetched = other.isPassenger() || other.level() == earth;
+        online.add(other);
+        online.forEach(server.getPlayerList()::remove);
+        later.discard();
+        helper.assertTrue(height <= 121, "The rider was left in the air at height " + height);
+        helper.assertTrue(still, "The saved rocket lost its list of riders");
+        helper.assertTrue(!fetched, "A later flight took a rider who had been set down");
         helper.succeed();
     }
 }
