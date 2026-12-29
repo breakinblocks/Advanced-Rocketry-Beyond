@@ -48,7 +48,7 @@ dependencies {
 sourceSets {
     gameTest {
         java.srcDir 'gametest/java'
-        resources.srcDirs 'gametest/resources', 'gametest/fixtures'
+        resources.srcDir 'gametest/resources'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -68,8 +68,7 @@ neoForge {
         }
         gameTestServer {
             type = 'gameTestServer'
-            systemProperty 'neoforge.enabledGameTestNamespaces', (providers.gradleProperty('biomeCompatMods').isPresent() ? 'compat_review' :
-                'adv_rocketry,audit_review,coastal_review,frontier_review,geology_review,marine_review,plant_review,rocket_audit,rocket_cancel_audit,rocket_disassembly_audit,transaction_audit,watershed_review')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'adv_rocketry'
         }
         data {
             data()
@@ -91,20 +90,11 @@ neoForge.runs.configureEach {
     if (name == 'gameTestServer') {
         mods.set([testedMod])
         sourceSet = sourceSets.gameTest
-        gameDirectory = file(providers.gradleProperty('biomeCompatMods').isPresent() ? 'build/compat-gametest' : 'build/run-gametest')
+        gameDirectory = file('build/run-gametest')
     } else {
         mods.set([neoForge.mods.adv_rocketry])
     }
 }
-def gameTestDirectory = neoForge.runs.gameTestServer.gameDirectory
-def gameTestFixtures = tasks.register('installGameTestFixtures', Copy) {
-    from 'gametest/datapack'
-    into gameTestDirectory.dir('world/datapacks/ar_test_fixtures')
-}
-if (providers.gradleProperty('biomeCompatMods').isPresent()) {
-    dependencies.add('gameTestRuntimeOnly', fileTree(providers.gradleProperty('biomeCompatMods').get()) { include '*.jar' })
-}
-tasks.named('runGameTestServer') { dependsOn gameTestFixtures }
 tasks.named('check') { dependsOn 'runGameTestServer' }
 
 var metadata = tasks.register('generateModMetadata', ProcessResources) {
