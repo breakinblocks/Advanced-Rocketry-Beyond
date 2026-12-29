@@ -564,35 +564,42 @@ public final class RocketRestartTests {
         field.setAccessible(true);
         @SuppressWarnings("unchecked")
         var statuses = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<Object>) field.get(moon.entityManager);
-        long chunk = returned.chunkPosition().toLong();
+        RocketEntity blocker = lunarRocket(helper, new BlockPos(10240, 120, 9400));
+        loadEntities(moon, blocker.chunkPosition());
+        TransferSaves.missionReturned(blocker);
+        long chunk = blocker.chunkPosition().toLong();
         Object loaded = statuses.get(chunk);
         Object pending = java.util.Arrays.stream(loaded.getClass().getEnumConstants())
                 .filter(status -> status.toString().equals("PENDING"))
                 .findFirst()
                 .orElseThrow();
         statuses.put(chunk, pending);
-        boolean kept, repeated;
-        try {
-            TransferSaves.flush(server);
-            returned.discard();
-            MiningMission.tick(server);
+        TransferSaves.flush(server);
+        returned.discard();
+        helper.runAfterDelay(80, () -> {
             RocketEntity second = RocketEntity.returning(server, rocket.getUUID());
-            repeated = second != null;
+            boolean repeated = second != null, kept;
             if (repeated) second.discard();
-            kept = missionOnDisk(moon, rocket.getUUID()) && galaxy.miningMissions.containsKey(entry.getKey());
-        } finally {
-            statuses.put(chunk, loaded);
-        }
-        helper.assertTrue(!repeated, "A mission returned a second ship while its first one was not saved");
-        helper.assertTrue(kept, "A mission was removed from disk although its ship could not be saved");
-        helper.succeedWhen(() -> {
             try {
-                helper.assertTrue(
-                        !missionOnDisk(moon, rocket.getUUID()) && !galaxy.miningMissions.containsKey(entry.getKey()),
-                        "The mission did not end after the failure passed");
+                kept = missionOnDisk(moon, rocket.getUUID()) && galaxy.miningMissions.containsKey(entry.getKey());
             } catch (IOException error) {
                 throw new java.io.UncheckedIOException(error);
+            } finally {
+                statuses.put(chunk, loaded);
             }
+            helper.assertTrue(!repeated, "A mission returned a second ship while its first one was not saved");
+            helper.assertTrue(kept, "A mission was removed from disk although its ship could not be saved");
+            helper.succeedWhen(() -> {
+                try {
+                    helper.assertTrue(
+                            !missionOnDisk(moon, rocket.getUUID())
+                                    && !galaxy.miningMissions.containsKey(entry.getKey()),
+                            "The mission did not end after the failure passed");
+                } catch (IOException error) {
+                    throw new java.io.UncheckedIOException(error);
+                }
+                blocker.discard();
+            });
         });
     }
 
@@ -754,16 +761,14 @@ public final class RocketRestartTests {
             statuses.put(chunk, loaded);
         }
         helper.assertTrue(source, "A rocket was removed from its departure on disk before its arrival was saved");
-        helper.succeedWhen(() -> {
-            try {
-                helper.assertTrue(
-                        onDisk(server.overworld(), arrived) && !onDisk(moon, rocket),
-                        "The transfer was not saved after the failure passed");
-            } catch (IOException error) {
-                throw new java.io.UncheckedIOException(error);
-            }
-            arrived.discard();
-        });
+        var retry = TransferSaves.class.getDeclaredField("retryAt");
+        retry.setAccessible(true);
+        retry.setInt(null, 0);
+        TransferSaves.flush(server);
+        boolean saved = onDisk(server.overworld(), arrived) && !onDisk(moon, rocket);
+        arrived.discard();
+        helper.assertTrue(saved, "The transfer was not saved after the failure passed");
+        helper.succeed();
     }
 
     @GameTest(template = "empty", timeoutTicks = 600)
