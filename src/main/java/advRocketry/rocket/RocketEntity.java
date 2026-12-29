@@ -53,6 +53,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -66,6 +67,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -513,9 +515,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             GalaxyData galaxy = GalaxyData.get(level.getServer());
             Station station = StationLogic.at(galaxy, level, position);
             if (station == null && StationLogic.inSpace(galaxy, level)) {
-                player.changeDimension(
-                        player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING));
-                player.resetFallDistance();
+                sendToRespawn(player);
                 return;
             }
             ground = station == null ? LandingFloatLogic.voidLandingHeight(level) : station.y + 1;
@@ -525,8 +525,12 @@ public final class RocketEntity extends ServerDrivenEntity {
             LandingFloatLogic.placeIfNeeded(level, x + .5, z + .5, ground, 1, 1);
         }
         BlockPos support = new BlockPos(x, ground - 1, z);
-        while (!holds(level, support, player) && !level.getBlockState(support).canBeReplaced())
+        while (support.getY() < level.getMaxBuildHeight() - 1 && !standable(level, support, player))
             support = support.above();
+        if (!standable(level, support, player)) {
+            sendToRespawn(player);
+            return;
+        }
         if (!holds(level, support, player)) {
             level.setBlock(support, RocketRegistry.LANDING_FLOAT.get().defaultBlockState(), 3);
             unsupported = true;
@@ -541,6 +545,19 @@ public final class RocketEntity extends ServerDrivenEntity {
             RETURNING.add(event.getEntity().getUUID());
     }
 
+    private static void sendToRespawn(ServerPlayer player) {
+        player.changeDimension(player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING));
+        player.resetFallDistance();
+    }
+
+    private static boolean standable(ServerLevel level, BlockPos support, ServerPlayer player) {
+        return (level.getBlockState(support).isAir() || holds(level, support, player))
+                && level.noCollision(
+                        player,
+                        player.getDimensions(player.getPose())
+                                .makeBoundingBox(player.getX(), support.getY() + 1, player.getZ()));
+    }
+
     private static boolean nothingBelow(ServerLevel level, ServerPlayer player) {
         BlockPos position = player.blockPosition();
         if (level.getBlockState(position).is(RocketRegistry.LANDING_FLOAT.get())) return true;
@@ -550,7 +567,8 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private static boolean holds(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        if (!level.getFluidState(pos).isEmpty()) return true;
+        FluidState fluid = level.getFluidState(pos);
+        if (fluid.is(FluidTags.WATER) || fluid.is(FluidTags.LAVA)) return true;
         double x = player.getX() - pos.getX(), z = player.getZ() - pos.getZ(), half = player.getBbWidth() / 2;
         AABB feet = new AABB(x - half, 0, z - half, x + half, 2, z + half);
         return level.getBlockState(pos).getCollisionShape(level, pos).toAabbs().stream()
