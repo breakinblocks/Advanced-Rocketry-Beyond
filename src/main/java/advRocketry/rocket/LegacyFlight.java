@@ -101,7 +101,8 @@ final class LegacyFlight {
                 rocket.tiltForAscent(level, previousY);
             if (rocket.getY() >= rocket.transferHeight) {
                 if (rocket.guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {
-                    SatelliteLogic.recoverCargo(level, rocket.structure, rocket.guidanceChip());
+                    if (SatelliteLogic.recoverCargo(level, rocket.structure, rocket.guidanceChip()))
+                        TransferSaves.cargoDeployed(rocket);
                     rocket.abortTransfer(level);
                     return;
                 }
@@ -122,8 +123,9 @@ final class LegacyFlight {
                         return;
                     }
                 }
-                SatelliteLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
-                StationLogic.deployCargo(level, rocket.structure, rocket.blockPosition());
+                if (SatelliteLogic.deployCargo(level, rocket.structure, rocket.blockPosition())
+                                + StationLogic.deployCargo(level, rocket.structure, rocket.blockPosition())
+                        > 0) TransferSaves.cargoDeployed(rocket);
                 rocket.transfer(level);
             }
         } else if (rocket.flight() == 2) {

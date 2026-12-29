@@ -568,8 +568,10 @@ public final class FlightOwnership {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isPassenger() || !player.isAlive()) return;
         of(player.server).findShip(player.getUUID());
         RocketEntity.loaded(player.server)
-                .filter(ship ->
-                        ship.flight() != 0 && ship.seamless.epoch() > 0 && ship.awaitingCrew.contains(player.getUUID()))
+                .filter(ship -> ship.flight() != 0
+                        && ship.seamless.epoch() > 0
+                        && ship.awaitingCrew.contains(player.getUUID())
+                        && !ship.gaveUp(player))
                 .findFirst()
                 .ifPresent(ship -> {
                     player.teleportTo(

@@ -209,6 +209,7 @@ public final class RocketRegistry {
         NeoForge.EVENT_BUS.addListener(RocketTransfer::watched);
         NeoForge.EVENT_BUS.addListener(RocketEntity::serverStopped);
         NeoForge.EVENT_BUS.addListener(RocketEntity::playerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(RocketEntity::playerLoggedIn);
         NeoForge.EVENT_BUS.addListener(RocketEntity::protectPassengers);
         NeoForge.EVENT_BUS.addListener(RocketRegistry::checkPartStats);
     }
