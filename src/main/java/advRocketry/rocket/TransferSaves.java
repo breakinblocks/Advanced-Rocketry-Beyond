@@ -261,13 +261,12 @@ public final class TransferSaves {
                 .toList();
         for (Transfer transfer : saved) requireArrival(transfer.rocket, written);
         sync(written);
-        if (!transfers.isEmpty())
-            savePlayers(
-                    server,
-                    transfers.stream()
-                            .flatMap(transfer -> transfer.rocket.getPassengers().stream())
-                            .filter(ServerPlayer.class::isInstance)
-                            .map(ServerPlayer.class::cast));
+        savePlayers(
+                server,
+                transfers.stream()
+                        .flatMap(transfer -> transfer.rocket.getPassengers().stream())
+                        .filter(ServerPlayer.class::isInstance)
+                        .map(ServerPlayer.class::cast));
         for (Transfer transfer : transfers) saveEntities(transfer.source, transfer.departure, written);
         for (MissionDeparture mission : missions) saveEntities(mission.source, mission.chunk, written);
         sync(written);
