@@ -44,6 +44,7 @@ public final class SpaceNavigation {
 
     int waited;
     double strain;
+    Vec3 lane = Vec3.ZERO;
 
     int reference = -1;
     long tick;
@@ -251,6 +252,11 @@ public final class SpaceNavigation {
                 if (route.home() != 0) course.putLong("home", route.home());
                 if (route.station() != 0) course.putLong("station", route.station());
                 if (route.returning()) course.putBoolean("returning", true);
+                if (!lane.equals(Vec3.ZERO)) {
+                    course.putDouble("lane_x", lane.x);
+                    course.putDouble("lane_y", lane.y);
+                    course.putDouble("lane_z", lane.z);
+                }
                 tag.put("route", course);
             }
             if (landing != null) {
@@ -308,6 +314,8 @@ public final class SpaceNavigation {
                         course.getInt("planet"),
                         course.getLong("station"),
                         course.getBoolean("returning"));
+                result.lane =
+                        new Vec3(course.getDouble("lane_x"), course.getDouble("lane_y"), course.getDouble("lane_z"));
             }
             if (tag.contains("landing")) {
                 CompoundTag spot = tag.getCompound("landing");

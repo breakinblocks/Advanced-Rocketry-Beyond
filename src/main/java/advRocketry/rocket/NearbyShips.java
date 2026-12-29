@@ -28,6 +28,7 @@ public final class NearbyShips {
     static final double SIGHT_RANGE = 4000;
     static final int MOST_SHIPS = 16;
     static final double BERTH = 32;
+    static final double WIDEST_LANE = 70;
     private static final int BERTHS_PER_RING = 6;
     private static final int BERTH_RINGS = 6;
     private static final double HULL_SENT_RANGE = 300;
@@ -126,6 +127,8 @@ public final class NearbyShips {
                     upright, new Vec3(Math.cos(angle) * ring * BERTH, 0, Math.sin(angle) * ring * BERTH)));
             if (others.stream().anyMatch(ship -> ship.position.distanceToSqr(berth) < BERTH * BERTH * .8)) continue;
             own.position = berth;
+            Vec3 lane = berth.subtract(start);
+            own.lane = lane.length() > WIDEST_LANE ? lane.normalize().scale(WIDEST_LANE) : lane;
             return;
         }
     }

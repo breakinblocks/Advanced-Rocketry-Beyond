@@ -127,7 +127,7 @@ final class Autopilot {
                 .subtract(OrbitalMotion.velocity(ship.reference, center, galaxy, ticks));
         double before = ship.velocity.subtract(carried).dot(offset.normalize());
         if (gap <= 0) push(ship, carried);
-        else steer(ship, dock == 0 ? goal.id : -1, offset, limit, carried, galaxy, ticks);
+        else steer(ship, dock == 0 ? goal.id : -1, offset.add(ship.lane), limit, carried, galaxy, ticks);
         double closing = ship.velocity.subtract(carried).dot(offset.normalize());
         ship.aimed = true;
         ship.target = new OrbitalMotion.Target(goal.id, dock, gap, closing, closing < before - LEAST_BURN);
@@ -142,8 +142,10 @@ final class Autopilot {
     private static void leave(SpaceNavigation ship, Planet next, GalaxyData galaxy, long ticks) {
         Planet center = galaxy.planets.get(ship.focus);
         Vec3 way = OrbitalMotion.solar(next, galaxy, ticks).subtract(OrbitalMotion.solar(center, galaxy, ticks));
-        Vec3 offset =
-                way.normalize().scale(OrbitalMotion.edge(center, galaxy) * 2).subtract(ship.position);
+        Vec3 offset = way.normalize()
+                .scale(OrbitalMotion.edge(center, galaxy) * 2)
+                .add(ship.lane)
+                .subtract(ship.position);
         Vec3 carried =
                 OrbitalMotion.velocity(ship.reference, center, galaxy, ticks).scale(-1);
         steer(ship, -1, offset, OrbitalMotion.MAX_SPEED, carried, galaxy, ticks);

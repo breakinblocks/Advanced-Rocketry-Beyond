@@ -2145,9 +2145,10 @@ public final class FlightOwnershipTests {
                 .forEach(RocketEntity::discard);
     }
 
-    private static void together(GameTestHelper helper, List<Flight> flights, ServerLevel to, int ticks)
+    private static double together(GameTestHelper helper, List<Flight> flights, ServerLevel to, int ticks)
             throws Exception {
-        for (int tick = 0; tick < ticks; tick++)
+        double closest = Double.MAX_VALUE;
+        for (int tick = 0; tick < ticks; tick++) {
             for (Flight flight : flights) {
                 if (flight.rocket().flight() != 3) continue;
                 LegacyFlight.tick(flight.rocket(), flight.space);
@@ -2155,6 +2156,16 @@ public final class FlightOwnershipTests {
                         && !flight.index().approaches.loaded(flight.ship))
                     helper.assertTrue(load(flight, to), "The place was not loaded");
             }
+            for (Flight one : flights)
+                for (Flight two : flights)
+                    if (one != two
+                            && one.rocket().flight() == 3
+                            && two.rocket().flight() == 3
+                            && one.rocket().navigation.focus == two.rocket().navigation.focus)
+                        closest = Math.min(
+                                closest, one.rocket().navigation.position.distanceTo(two.rocket().navigation.position));
+        }
+        return closest;
     }
 
     @GameTest(template = "empty", batch = "flightConvoy", timeoutTicks = 2400)
@@ -2195,7 +2206,14 @@ public final class FlightOwnershipTests {
                                 && first.check(first.space, 3) == null
                                 && third.check(third.space, 3) == null,
                         "A rider leaving changed another ship");
-                together(helper, convoy, first.space, 900);
+                CompoundTag course = third.rocket().navigation.save();
+                helper.assertTrue(
+                        third.rocket().navigation.lane.length() > 0
+                                && SpaceNavigation.load(course).lane.equals(third.rocket().navigation.lane),
+                        "The lane was not saved");
+                double closest = together(helper, convoy, first.space, 900);
+                helper.assertTrue(
+                        closest > NearbyShips.BERTH * .6, "The convoy came within " + closest + " of each other");
                 List<Flight> docked = convoy.stream()
                         .filter(flight -> flight.rocket().flight() == 2)
                         .toList();
