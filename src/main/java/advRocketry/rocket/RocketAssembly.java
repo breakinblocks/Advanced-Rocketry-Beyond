@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -281,8 +282,11 @@ public final class RocketAssembly {
         TransferSaves.assembled(
                 level,
                 rocket,
-                structure.cells.stream()
-                        .map(cell -> origin.offset(cell.position()))
+                Stream.concat(
+                                Stream.concat(
+                                        Stream.of(builder.getBlockPos()),
+                                        TransferSaves.launchSite(origin, structure.width, structure.depth)),
+                                structure.cells.stream().map(cell -> origin.offset(cell.position())))
                         .toList());
         builder.status = Texts.translate("status.adv_rocketry.rocket_assembly.assembled", name);
         return rocket;
