@@ -1,6 +1,5 @@
 package advRocketry.rocket;
 
-import advRocketry.orbit.MiningMission;
 import advRocketry.space.GalaxyData;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -48,7 +47,7 @@ public final class TransferSaves {
             return rocket != null
                     && rocket.getRemovalReason() != null
                     && rocket.getRemovalReason().shouldDestroy()
-                    && !MiningMission.active(level, rocket.getUUID());
+                    && !rocket.leftForMission;
         }
     }
 
@@ -61,6 +60,7 @@ public final class TransferSaves {
     private static final List<Assembly> ASSEMBLIES = new ArrayList<>();
     private static final Map<ServerLevel, Set<ChunkPos>> BLOCKS = new LinkedHashMap<>();
 
+    private static final Set<ServerPlayer> PLAYERS = new LinkedHashSet<>();
     private static final List<RocketEntity> CARRIERS = new ArrayList<>();
     private static int retryAt;
 
@@ -80,6 +80,10 @@ public final class TransferSaves {
 
     public static void blocksPlaced(ServerLevel level, BlockPos position) {
         BLOCKS.computeIfAbsent(level, ignored -> new LinkedHashSet<>()).add(new ChunkPos(position));
+    }
+
+    static void inventoryChanged(ServerPlayer player) {
+        PLAYERS.add(player);
     }
 
     static void cargoDeployed(RocketEntity rocket) {
@@ -170,7 +174,10 @@ public final class TransferSaves {
 
     private static void saveEntities(Map<ServerLevel, Set<ChunkPos>> sites) {
         Set<ServerLevel> written = new LinkedHashSet<>();
-        sites.forEach((level, chunks) -> chunks.forEach(chunk -> saveEntities(level, chunk, written)));
+        sites.forEach((level, chunks) -> chunks.forEach(chunk -> {
+            if (!saveEntities(level, chunk, written))
+                throw new IllegalStateException("Entities in chunk " + chunk + " could not be saved");
+        }));
         sync(written);
     }
 
@@ -194,6 +201,8 @@ public final class TransferSaves {
             saveCarriers(CARRIERS);
             saveAssemblies(ASSEMBLIES);
             saveEntities(BLOCKS);
+            for (ServerPlayer player : PLAYERS)
+                if (!player.hasDisconnected()) server.getPlayerList().save(player);
         } catch (RuntimeException error) {
             retryAt = server.getTickCount() + RETRY_TICKS;
             GalaxyData.get(server).setDirty();
@@ -206,6 +215,7 @@ public final class TransferSaves {
         ASSEMBLIES.clear();
         BLOCKS.clear();
         CARRIERS.clear();
+        PLAYERS.clear();
     }
 
     private static void save(
@@ -345,6 +355,7 @@ public final class TransferSaves {
         ASSEMBLIES.clear();
         BLOCKS.clear();
         CARRIERS.clear();
+        PLAYERS.clear();
         retryAt = 0;
     }
 }

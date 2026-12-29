@@ -143,6 +143,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     SpaceNavigation navigation;
     static final EntityDataAccessor<Boolean> ASTEROID_RCS =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.BOOLEAN);
+    boolean leftForMission;
     final Set<BlockPos> asteroidPath = new HashSet<>();
     Vec3 asteroidVelocity = Vec3.ZERO;
     boolean freeLaunch;
@@ -518,15 +519,24 @@ public final class RocketEntity extends ServerDrivenEntity {
             }
             ground = station == null ? LandingFloatLogic.voidLandingHeight(level) : station.y + 1;
             LandingFloatLogic.placeIfNeeded(level, x + .5, z + .5, ground, 1, 1);
+        } else {
+            ground = LandingFloatLogic.groundHeight(level, x, z, 2);
+            LandingFloatLogic.placeIfNeeded(level, x + .5, z + .5, ground, 1, 1);
+        }
+        if (ground < player.getY() || nothingBelow(level, position))
             player.teleportTo(player.getX(), ground, player.getZ());
-        } else ground = LandingFloatLogic.groundHeight(level, x, z, 2);
-        if (ground < player.getY()) player.teleportTo(player.getX(), ground, player.getZ());
         player.resetFallDistance();
     }
 
     public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity().getPersistentData().contains(LEFT_ROCKET))
             RETURNING.add(event.getEntity().getUUID());
+    }
+
+    private static boolean nothingBelow(ServerLevel level, BlockPos position) {
+        for (int y = position.getY(); y >= level.getMinBuildHeight(); y--)
+            if (!level.getBlockState(position.atY(y)).isAir()) return false;
+        return true;
     }
 
     private static boolean inOpenSpace(ServerPlayer player) {
@@ -957,6 +967,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     }
 
     private void leaveForMission(ServerLevel level) {
+        leftForMission = true;
         ChunkPos chunk = chunkPosition();
         ChunkPos launch = deployable ? new ChunkPos(BlockPos.containing(launchX, launchY, launchZ)) : chunk;
         if (launch.equals(chunk)) TransferSaves.missionStarted(level, chunk);
