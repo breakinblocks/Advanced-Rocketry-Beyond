@@ -2169,6 +2169,57 @@ public final class FlightOwnershipTests {
     }
 
     @GameTest(template = "empty", batch = "flightConvoy", timeoutTicks = 2400)
+    public static void convoyKeepsApartOnEveryWayAroundThePlanet(GameTestHelper helper) throws Exception {
+        var docking = setting("STATION_SEAMLESS_FLIGHTS");
+        var free = setting("EXPERIMENTAL_SPACE_FLIGHT");
+        var fuel = setting("ROCKETS_REQUIRE_FUEL");
+        boolean oldDocking = docking.get(), oldFuel = fuel.get();
+        StringBuilder report = new StringBuilder();
+        boolean apart = true, arrived = true;
+        try {
+            for (int place = 0; place < 4; place++)
+                try (Flight first = new Flight(helper, 100 + place * 3);
+                        Flight second = new Flight(helper, 101 + place * 3);
+                        Flight third = new Flight(helper, 102 + place * 3)) {
+                    List<Flight> convoy = List.of(first, second, third);
+                    GalaxyData galaxy = GalaxyData.get(first.server);
+                    List<Station> ring = new ArrayList<>();
+                    for (int index = 0; index < 8; index++)
+                        ring.add(station(first, 15200000 + place * 80000 + index * 10000, 0, 40, 80));
+                    fuel.set(false);
+                    free.set(false);
+                    docking.set(true);
+                    try {
+                        for (Flight flight : convoy) park(flight, stationChip(ring.get(place * 2)));
+                        for (Flight flight : convoy) climb(helper, flight, flight.earth);
+                        alone(convoy);
+                        double closest = together(helper, convoy, first.space, 900);
+                        long docked = convoy.stream()
+                                .filter(flight -> flight.rocket().flight() == 2)
+                                .count();
+                        report.append(place)
+                                .append(": ")
+                                .append(closest)
+                                .append(", docked ")
+                                .append(docked)
+                                .append("; ");
+                        apart &= closest > NearbyShips.BERTH * .6;
+                        arrived &= docked == 3;
+                    } finally {
+                        for (Station station : ring) galaxy.stations.remove(station.id);
+                        galaxy.setDirty();
+                    }
+                }
+        } finally {
+            docking.set(oldDocking);
+            fuel.set(oldFuel);
+        }
+        helper.assertTrue(apart, "Ships of a convoy came too close: " + report);
+        helper.assertTrue(arrived, "Ships of a convoy did not dock: " + report);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "flightConvoy", timeoutTicks = 2400)
     public static void convoySharesTheStationPads(GameTestHelper helper) throws Exception {
         var docking = setting("STATION_SEAMLESS_FLIGHTS");
         var free = setting("EXPERIMENTAL_SPACE_FLIGHT");

@@ -122,7 +122,13 @@ final class Autopilot {
         Vec3 offset = place(ship, goal, galaxy, ticks).subtract(ship.position);
         double gap =
                 Math.max(0, offset.length() - (dock == 0 ? OrbitalMotion.surface(goal) : OrbitalMotion.STATION_RANGE));
-        double limit = Math.clamp(Math.sqrt(2 * SLOWING * gap), OrbitalMotion.MIN_APPROACH, OrbitalMotion.MAX_SPEED);
+        double left = Math.max(
+                0,
+                offset.add(ship.lane).length()
+                        - (dock == 0
+                                ? OrbitalMotion.surface(goal)
+                                : OrbitalMotion.STATION_RANGE - NearbyShips.WIDEST_LANE));
+        double limit = Math.clamp(Math.sqrt(2 * SLOWING * left), OrbitalMotion.MIN_APPROACH, OrbitalMotion.MAX_SPEED);
         Vec3 carried = OrbitalMotion.velocity(goal.id, center, galaxy, ticks)
                 .subtract(OrbitalMotion.velocity(ship.reference, center, galaxy, ticks));
         double before = ship.velocity.subtract(carried).dot(offset.normalize());
@@ -167,12 +173,13 @@ final class Autopilot {
     private static void steer(
             SpaceNavigation ship, int goal, Vec3 offset, double limit, Vec3 carried, GalaxyData galaxy, long ticks) {
         Planet center = galaxy.planets.get(ship.focus);
+        Vec3 position = ship.position.subtract(ship.lane);
         double length = offset.length(), first = length;
         Vec3 course = offset.normalize(), way = course;
         double speed = limit;
         for (Planet body : galaxy.planets.values()) {
             if (body.id == goal || body.id < 0 || body.id != center.id && body.parent != center.id) continue;
-            Vec3 middle = OrbitalMotion.local(body, center, galaxy, ticks).subtract(ship.position);
+            Vec3 middle = OrbitalMotion.local(body, center, galaxy, ticks).subtract(position);
             double radius = SpaceNavigation.radius(body, false), along = middle.dot(course);
             if (along <= 0 || along >= first) continue;
             Vec3 aside = course.scale(along).subtract(middle);
