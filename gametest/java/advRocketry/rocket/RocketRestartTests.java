@@ -1151,6 +1151,7 @@ public final class RocketRestartTests {
                 moon, origin.getX() + .5, origin.getY() + 3, origin.getZ() + .5, new ItemStack(Items.DIAMOND)));
         loadEntities(moon, fallen);
         boolean apart = !fallen.equals(rocket.chunkPosition());
+        moon.setBlock(rocket.origin().offset(2, 0, 0), Blocks.AIR.defaultBlockState(), 2);
         rocket.disassemble(null);
         TransferSaves.flush(server);
         String stored = moon.entityManager.permanentStorage instanceof EntityStorage storage
@@ -1183,6 +1184,7 @@ public final class RocketRestartTests {
         BlockPos block = rocket.origin().offset(1, 0, 0);
         boolean before = onDisk(moon, rocket);
         boolean apart = !new ChunkPos(block).equals(rocket.chunkPosition());
+        moon.setBlock(rocket.origin().offset(1, 0, 0), Blocks.AIR.defaultBlockState(), 2);
         rocket.disassemble(null);
         TransferSaves.flush(server);
         boolean restored = chunkOnDisk(moon, block).contains("gold_block"), after = onDisk(moon, rocket);
