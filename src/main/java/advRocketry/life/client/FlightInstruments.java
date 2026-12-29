@@ -76,7 +76,11 @@ public final class FlightInstruments {
         int heat = Math.round(ReentryGlow.heat(rocket) * 100);
         if (heat > 0)
             graphics.drawCenteredString(
-                    client.font, Component.translatable("hud.adv_rocketry.flight_heat", heat), x, y + 77, HEAT_COLOR);
+                    client.font,
+                    Component.translatable("hud.adv_rocketry.flight_heat", heat),
+                    x,
+                    orbital ? y + 65 : y - 67,
+                    HEAT_COLOR);
         if (orbital) return;
         int altitude = (int) Math.floor(rocket.getY());
         int speed = rocket == trackedRocket ? verticalSpeed : 0;
