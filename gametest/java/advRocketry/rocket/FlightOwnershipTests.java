@@ -2509,4 +2509,54 @@ public final class FlightOwnershipTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty", batch = "flightCrew", timeoutTicks = 1200)
+    public static void shipsInSpaceWaitForTheirCrewOrFlyHome(GameTestHelper helper) throws Exception {
+        for (boolean back : new boolean[] {true, false})
+            try (Flight flight = new Flight(helper, back ? 74 : 75)) {
+                flight.rocket().enterSpaceFlight(flight.earth);
+                flight.save();
+                expect(helper, flight.check(flight.space, 3), "Reaching space");
+                RocketEntity rocket = flight.rocket();
+                double x = rocket.launchX, z = rocket.launchZ;
+                List<ServerPlayer> crew = List.copyOf(flight.crew);
+                rocket.ejectPassengers();
+                for (int absent = 0; absent < 2; absent++) rocket.awaitingCrew.add(UUID.randomUUID());
+                for (int tick = 0; tick < RocketEntity.CREW_WAIT_TICKS + 100; tick++)
+                    helper.assertTrue(rocket.holdForCrew(flight.space), "The ship left without its crew");
+                helper.assertTrue(
+                        flight.rocket() == rocket
+                                && rocket.flight() == 3
+                                && rocket.level() == flight.space
+                                && rocket.awaitingCrew.size() == 2,
+                        "The waiting ship is in flight " + rocket.flight());
+                rocket.awaitingCrew.clear();
+                for (ServerPlayer player : crew) rocket.awaitingCrew.add(player.getUUID());
+                if (back) {
+                    helper.assertTrue(!rocket.holdForCrew(flight.space), "The returning crew was not seated");
+                    expect(helper, flight.check(flight.space, 3), "The crew came back");
+                    continue;
+                }
+                RocketEntity parked = RocketRegistry.ROCKET.get().create(flight.earth);
+                parked.initialize(rocket.structure, BlockPos.containing(x, 100, z));
+                parked.setPos(x, 100, z);
+                flight.earth.addFreshEntity(parked);
+                for (ServerPlayer player : crew) player.teleportTo(flight.earth, 0, 200, 0, 0, 0);
+                rocket.holdForCrew(flight.space);
+                RocketEntity home = flight.rocket();
+                double gap = Math.max(Math.abs(home.getX() - x), Math.abs(home.getZ() - z));
+                parked.discard();
+                helper.assertTrue(
+                        flight.copies() == 1
+                                && home.level() == flight.earth
+                                && home.flight() == 2
+                                && gap >= 2
+                                && gap < 40
+                                && home.propellant == 700
+                                && home.missionCargo.size() == 1,
+                        "The empty ship is in " + home.level().dimension().location() + " at " + home.position()
+                                + " with flight " + home.flight());
+            }
+        helper.succeed();
+    }
 }

@@ -652,11 +652,14 @@ public final class RocketEntity extends ServerDrivenEntity {
             crewWait = 0;
             return false;
         }
+        boolean orbiting = flight() == 3 && navigation != null && navigation.orbital;
         if (awaitingCrew.isEmpty()) {
             crewWait = 0;
-            abortTransfer(level);
+            if (orbiting) RocketTransfer.sendHome(this, level);
+            else abortTransfer(level);
             return true;
         }
+        if (orbiting) return true;
         if (++crewWait > CREW_WAIT_TICKS) {
             awaitingCrew.clear();
             crewWait = 0;

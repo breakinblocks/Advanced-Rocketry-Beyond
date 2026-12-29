@@ -403,6 +403,31 @@ final class RocketTransfer {
             }
     }
 
+    static void sendHome(RocketEntity rocket, ServerLevel level) {
+        GalaxyData galaxy = GalaxyData.get(level.getServer());
+        Planet home = galaxy.planets.get(
+                rocket.navigation.route == null ? rocket.navigation.reference : rocket.navigation.route.origin());
+        if (home == null || !home.landable()) home = galaxy.planets.get(GalaxyData.EARTH_ID);
+        rocket.navigation.route = null;
+        rocket.navigation.landing = null;
+        rocket.overridePlanet = Integer.MIN_VALUE;
+        rocket.structure.destination = home.id;
+        LandingSites landings = FlightOwnership.of(level.getServer()).landings;
+        LandingSites.Site site = landings.choose(
+                rocket,
+                PlanetRuntime.create(level.getServer(), home),
+                null,
+                rocket.launchX,
+                rocket.launchZ,
+                level.getServer().getTickCount());
+        landings.release(rocket.getUUID());
+        if (site != null) {
+            rocket.launchX = site.x();
+            rocket.launchZ = site.z();
+        }
+        transfer(rocket, level);
+    }
+
     static void abortTransfer(RocketEntity rocket, ServerLevel level) {
         rocket.overridePlanet = Integer.MIN_VALUE;
         rocket.landingY = rocket.findLandingHeight(level);
