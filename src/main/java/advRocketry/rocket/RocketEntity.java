@@ -27,9 +27,11 @@ import advRocketry.util.TicketedTransit;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -37,6 +39,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -45,6 +48,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -132,7 +136,9 @@ public final class RocketEntity extends ServerDrivenEntity {
 
     static final int CREW_WAIT_TICKS = 12000;
     private static final double PARKED_REACH = 4;
+    private static final int RECONNECT_TICKS = 200;
     final List<UUID> awaitingCrew = new ArrayList<>();
+    private final Map<UUID, ResourceKey<Level>> leftBehind = new HashMap<>();
     int crewWait;
     int landingRetry;
     final List<UUID> seatOrder = new ArrayList<>();
@@ -587,6 +593,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             for (Entity rider : riders) rider.startRiding(this, true);
             return null;
         }
+        for (UUID id : arrived.awaitingCrew) arrived.leftBehind.putIfAbsent(id, source.dimension());
         removeAfterChangingDimensions();
         for (Entity rider : riders) {
             Entity moved = rider.changeDimension(transition);
@@ -612,6 +619,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         super.addPassenger(passenger);
         if (passenger instanceof Player) {
             awaitingCrew.remove(passenger.getUUID());
+            leftBehind.remove(passenger.getUUID());
             crewWait = 0;
             keepSeats();
         }
@@ -643,10 +651,7 @@ public final class RocketEntity extends ServerDrivenEntity {
             ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
             if (member == null || !member.isAlive()) continue;
             awaitingCrew.remove(id);
-            if (member.level() == level && !member.isPassenger() && canAddPassenger(member)) {
-                member.teleportTo(getX(), getY(), getZ());
-                member.startRiding(this, true);
-            }
+            seat(member, level, leftBehind.remove(id));
         }
         if (getPassengers().stream().anyMatch(Player.class::isInstance)) {
             crewWait = 0;
@@ -662,6 +667,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         if (orbiting) return true;
         if (++crewWait > CREW_WAIT_TICKS) {
             awaitingCrew.clear();
+            leftBehind.clear();
             crewWait = 0;
             abortTransfer(level);
         }
@@ -673,6 +679,11 @@ public final class RocketEntity extends ServerDrivenEntity {
             ServerPlayer member = level.getServer().getPlayerList().getPlayer(id);
             if (member == null || !member.isAlive()) continue;
             awaitingCrew.remove(id);
+            ResourceKey<Level> left = leftBehind.remove(id);
+            if (left != null && member.level() != level) {
+                seat(member, level, left);
+                continue;
+            }
             if (member.level() == level
                     && !member.isPassenger()
                     && canAddPassenger(member)
@@ -698,6 +709,19 @@ public final class RocketEntity extends ServerDrivenEntity {
             transit.removed();
             FlightOwnership.destroyed(this);
         }
+    }
+
+    private void seat(ServerPlayer member, ServerLevel level, @Nullable ResourceKey<Level> left) {
+        if (member.isPassenger()) return;
+        boolean parked = flight() == 0;
+        if (member.level() != level
+                && member.level().dimension().equals(left)
+                && (!parked || member.tickCount < RECONNECT_TICKS))
+            member.teleportTo(level, getX(), getY(), getZ(), member.getYRot(), member.getXRot());
+        else if (parked) return;
+        if (member.level() != level || !canAddPassenger(member)) return;
+        member.teleportTo(getX(), getY(), getZ());
+        member.startRiding(this, true);
     }
 
     @Override
@@ -989,6 +1013,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     private boolean beginLaunch(@Nullable Player pilot) {
         if (refuseSuspended(pilot) || !RocketLaunch.begin(this, pilot)) return false;
         awaitingCrew.clear();
+        leftBehind.clear();
         if (freeLaunch && FlightOwnership.protects(this)) claimSeats();
         return true;
     }
@@ -1234,6 +1259,10 @@ public final class RocketEntity extends ServerDrivenEntity {
         members.addAll(awaitingCrew);
         for (UUID id : members) crew.add(NbtUtils.createUUID(id));
         tag.put("crew", crew);
+        CompoundTag left = new CompoundTag();
+        leftBehind.forEach((id, dimension) ->
+                left.putString(id.toString(), dimension.location().toString()));
+        tag.put("crew_left", left);
         tag.putInt("crew_wait", crewed ? 0 : crewWait);
         if (!seatOrder.isEmpty()) {
             ListTag seats = new ListTag();
@@ -1268,6 +1297,13 @@ public final class RocketEntity extends ServerDrivenEntity {
         overrideZ = tag.getDouble("override_z");
         awaitingCrew.clear();
         for (Tag id : tag.getList("crew", Tag.TAG_INT_ARRAY)) awaitingCrew.add(NbtUtils.loadUUID(id));
+        leftBehind.clear();
+        CompoundTag left = tag.getCompound("crew_left");
+        for (UUID id : awaitingCrew) {
+            ResourceLocation dimension = ResourceLocation.tryParse(left.getString(id.toString()));
+            if (left.contains(id.toString()) && dimension != null)
+                leftBehind.put(id, ResourceKey.create(Registries.DIMENSION, dimension));
+        }
         crewWait = tag.getInt("crew_wait");
         seatOrder.clear();
         for (Tag id : tag.getList("seat_order", Tag.TAG_INT_ARRAY)) seatOrder.add(NbtUtils.loadUUID(id));
