@@ -120,6 +120,7 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(SceneDistortion::logout);
         NeoForge.EVENT_BUS.addListener(RocketClient::controls);
         NeoForge.EVENT_BUS.addListener(RocketClient::camera);
+        NeoForge.EVENT_BUS.addListener(RocketClient::cameraDistance);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RocketClient::beforeRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RocketClient::afterRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RocketClient::riderName);

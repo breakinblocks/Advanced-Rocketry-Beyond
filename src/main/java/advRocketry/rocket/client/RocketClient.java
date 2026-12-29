@@ -39,6 +39,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
@@ -107,6 +108,13 @@ public final class RocketClient {
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
         event.setPitch(event.getPitch() + ReentryGlow.shake(rocket, partial, 0));
         event.setRoll(event.getRoll() + ReentryGlow.shake(rocket, partial, 1));
+    }
+
+    public static void cameraDistance(CalculateDetachedCameraDistanceEvent event) {
+        if (!(event.getCamera().getEntity().getVehicle() instanceof RocketEntity rocket)) return;
+        var hull = rocket.structure();
+        int longest = Math.max(hull.height, Math.max(hull.width, hull.depth));
+        event.setDistance(Math.max(event.getDistance(), longest + 4));
     }
 
     private static Quaternionf seated(LivingEntity rider, float partial) {
