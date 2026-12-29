@@ -20,6 +20,9 @@ import advRocketry.space.client.DistantTerrainView;
 import advRocketry.space.client.OrbitFrame;
 import advRocketry.util.Texts;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -33,6 +36,7 @@ import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -41,11 +45,14 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniondc;
+import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.lwjgl.glfw.GLFW;
 
@@ -100,6 +107,37 @@ public final class RocketClient {
         if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
         event.setPitch(event.getPitch() + ReentryGlow.shake(rocket, partial, 0));
         event.setRoll(event.getRoll() + ReentryGlow.shake(rocket, partial, 1));
+    }
+
+    private static Quaternionf seated(LivingEntity rider, float partial) {
+        if (!(rider.getVehicle() instanceof RocketEntity rocket)
+                || RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z) return null;
+        Quaterniondc attitude = rocket.attitude(partial);
+        return attitude == null ? null : new Quaternionf(attitude);
+    }
+
+    private static void turn(PoseStack pose, LivingEntity rider, Quaternionf rotation) {
+        pose.translate(0, rider.getEyeHeight(), 0);
+        pose.mulPose(rotation);
+        pose.translate(0, -rider.getEyeHeight(), 0);
+    }
+
+    public static void beforeRider(RenderLivingEvent.Pre<?, ?> event) {
+        Quaternionf rotation = seated(event.getEntity(), event.getPartialTick());
+        if (rotation == null) return;
+        event.getPoseStack().pushPose();
+        turn(event.getPoseStack(), event.getEntity(), rotation);
+    }
+
+    public static void afterRider(RenderLivingEvent.Post<?, ?> event) {
+        if (seated(event.getEntity(), event.getPartialTick()) != null)
+            event.getPoseStack().popPose();
+    }
+
+    public static void riderName(RenderNameTagEvent event) {
+        if (!(event.getEntity() instanceof LivingEntity rider)) return;
+        Quaternionf rotation = seated(rider, event.getPartialTick());
+        if (rotation != null) turn(event.getPoseStack(), rider, rotation.conjugate());
     }
 
     public static void keys(RegisterKeyMappingsEvent event) {
