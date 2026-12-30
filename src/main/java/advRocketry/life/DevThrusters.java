@@ -23,7 +23,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class DevThrusters {
     private static final Set<UUID> DEVS = Set.of(
             UUID.fromString("4ecf6284-b1e8-45bb-b2b3-151c95c3b10f"),
-            UUID.fromString("cc828980-f19c-454d-9505-e8f24402e369"));
+            UUID.fromString("cc828980-f19c-454d-9505-e8f24402e369"),
+            UUID.fromString("f74ce97a-280f-4224-a099-3fa63bfb946a"));
     private static final int RESEND_TICKS = 4;
     private static final int BURN_TICKS = 9;
     private static final float FADE_TICKS = 3;
