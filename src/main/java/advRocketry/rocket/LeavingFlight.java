@@ -28,6 +28,12 @@ final class LeavingFlight {
         }
         for (Entity passenger : List.copyOf(rocket.getPassengers())) {
             if (!(passenger instanceof Player player) || !player.isShiftKeyDown()) continue;
+            if (rocket.flight() == 3) {
+                player.setShiftKeyDown(false);
+                player.displayClientMessage(
+                        Component.translatable("message.adv_rocketry.rocket.cannot_leave_in_space"), true);
+                continue;
+            }
             Integer first = asked.remove(player.getUUID());
             if (first == null || rocket.tickCount - first > CONFIRM_TICKS) {
                 asked.put(player.getUUID(), rocket.tickCount);
@@ -42,7 +48,6 @@ final class LeavingFlight {
     }
 
     private static Component whereabouts(RocketEntity rocket, ServerLevel level) {
-        if (rocket.flight() == 3) return Component.translatable("message.adv_rocketry.rocket.left_in_space");
         if (rocket.flight() == 1
                 && (!rocket.freeLaunch || rocket.guidedFlight)
                 && !rocket.guidanceChip().is(OrbitalRegistry.SATELLITE_CHIP.get())) {

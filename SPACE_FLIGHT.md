@@ -32,4 +32,4 @@ If you want to go back to an older version of the mod, land every ship first. Ol
 - `/advancedrocketry flight status` shows the settings, how many ships are in flight and the state of every loaded rocket. Add a rocket's ID to see only that one.
 - `/advancedrocketry flight repair` lists rockets that may need help. A listed rocket can still be in use, so add its ID to see what would be done. Nothing changes until you add `confirm`.
 
-Leaving a flying ship takes two presses of Sneak, and a chat message says where the ship is going. A ship waits in space while its whole crew is offline, and they get their seats back when they return. If they come back somewhere else, for example after dying, the empty ship flies home and lands near its launch pad.
+Leaving a ship while it takes off or lands takes two presses of Sneak, and a chat message says where the ship is going. Nobody can leave a ship in space. A ship waits in space while its whole crew is offline, and they get their seats back when they return. If they come back somewhere else, for example after dying, the empty ship flies home and lands near its launch pad.

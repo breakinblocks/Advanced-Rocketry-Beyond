@@ -11,7 +11,7 @@
 - Crews in space see the other ships around the same planet.
 - Added `/advancedrocketry flight status` and `/advancedrocketry flight repair` for server operators.
 - Added a guide page about flying through space.
-- Leaving a flying rocket takes two presses of Sneak. A chat message says where the rocket is going.
+- Leaving a rocket while it takes off or lands takes two presses of Sneak, and a chat message says where the rocket is going. You cannot leave it in space.
 - Added starry jetpack thrusters for the mod's developers. Set `devThrusters` to false in the client config to turn them off.
 
 ## 1.4.1
