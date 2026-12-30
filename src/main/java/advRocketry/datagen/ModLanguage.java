@@ -980,6 +980,18 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "message.adv_rocketry.rocket.turned_back_station_unavailable",
                 "Station #%s has moved or is no longer there. The ship is flying back");
+        add("message.adv_rocketry.rocket.press_again_to_leave", "Press %s again to leave the rocket");
+        add("message.adv_rocketry.rocket.left_flying_to", "You left the rocket. It is flying on to %s");
+        add(
+                "message.adv_rocketry.rocket.left_flying_to_station",
+                "You left the rocket. It is flying on to station #%s");
+        add(
+                "message.adv_rocketry.rocket.left_turning_back",
+                "You left the rocket. It will turn around and land near %s, %s");
+        add("message.adv_rocketry.rocket.left_landing", "You left the rocket. It is landing near %s, %s");
+        add(
+                "message.adv_rocketry.rocket.left_in_space",
+                "You left the rocket. It will soon fly home and land near its launch pad");
         add("message.adv_rocketry.rocket.entry_too_fast", "Too fast through the air. The crew is burning");
         add("message.adv_rocketry.rocket.autopilot_off", "Autopilot off. You have the controls");
         add(

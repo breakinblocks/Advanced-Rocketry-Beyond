@@ -143,6 +143,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     private UUID missionSource;
 
     static final int CREW_WAIT_TICKS = 12000;
+    private final LeavingFlight leaving = new LeavingFlight();
     private static final double PARKED_REACH = 4;
     private static final int RECONNECT_TICKS = 200;
     private static final int SPACE_WAIT_TICKS = 100;
@@ -1193,6 +1194,7 @@ public final class RocketEntity extends ServerDrivenEntity {
         super.tick();
         if (level().isClientSide) return;
         if (!(level() instanceof ServerLevel serverLevel)) return;
+        leaving.tick(this, serverLevel);
         transit.ticked(serverLevel);
         transit.update();
         if (FlightOwnership.holds(this)) return;
