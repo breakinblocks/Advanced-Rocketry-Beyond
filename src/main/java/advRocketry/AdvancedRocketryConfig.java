@@ -89,6 +89,7 @@ public final class AdvancedRocketryConfig {
     private static final ModConfigSpec.BooleanValue STATION_SKY_OVERRIDE;
     private static final ModConfigSpec.BooleanValue OVERWORLD_SKY_OVERRIDE;
     private static final ModConfigSpec.EnumValue<TerrainDetail> DISTANT_TERRAIN;
+    private static final ModConfigSpec.BooleanValue DEV_THRUSTERS;
     private static final ModConfigSpec.BooleanValue ADVANCED_VFX;
     private static final ModConfigSpec.BooleanValue REDUCED_MOTION;
     private static final ModConfigSpec.BooleanValue SINGULARITY_DISTORTION;
@@ -276,6 +277,7 @@ public final class AdvancedRocketryConfig {
         OVERWORLD_SKY_OVERRIDE = client.define("overworldSkyOverride", true);
         ADVANCED_VFX = client.define("advancedVFX", true);
         DISTANT_TERRAIN = client.defineEnum("distantTerrainDetail", TerrainDetail.FULL);
+        DEV_THRUSTERS = client.define("devThrusters", true);
         REDUCED_MOTION = client.define("reducedMotion", false);
         SINGULARITY_DISTORTION = client.define("singularityDistortion", true);
         EFFECT_DETAIL = client.defineInRange("effectDetail", 2, 0, 2);
@@ -433,6 +435,10 @@ public final class AdvancedRocketryConfig {
 
     public static TerrainDetail distantTerrain() {
         return client(DISTANT_TERRAIN);
+    }
+
+    public static boolean devThrusters() {
+        return client(DEV_THRUSTERS);
     }
 
     public static boolean advancedVfx() {

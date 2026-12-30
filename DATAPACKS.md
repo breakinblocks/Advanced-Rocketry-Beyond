@@ -669,6 +669,7 @@ The singularity lens handles at most four nearby sources and uses scene depth to
 occlusion. With Iris installed, it retains the geometry effect and skips scene distortion.
 `distantTerrainDetail` sets the ground drawn beyond the loaded chunks during rocket flights:
 `FULL`, `REDUCED` (a quarter of the shapes) or `OFF`.
+`devThrusters` shows starry jetpack flames on the mod's developers. Developers who turn it off hide their own from everyone.
 Hold Shift with a holographic projector to separate the construction preview into layers;
 Shift-scroll still selects a layer.
 

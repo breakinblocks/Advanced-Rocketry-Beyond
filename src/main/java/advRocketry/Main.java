@@ -6,6 +6,7 @@ package advRocketry;
 import advRocketry.command.RocketryCommands;
 import advRocketry.datagen.ModDataGenerators;
 import advRocketry.life.AtmosphereSync;
+import advRocketry.life.DevThrusters;
 import advRocketry.life.JetpackControl;
 import advRocketry.life.JetpackToggle;
 import advRocketry.life.LifeSupportRegistry;
@@ -162,7 +163,9 @@ public final class Main {
         bus.addListener(StationChipAction::register);
         bus.addListener(JetpackControl::register);
         bus.addListener(JetpackToggle::register);
+        bus.addListener(DevThrusters::register);
         NeoForge.EVENT_BUS.addListener(JetpackControl::loggedOut);
+        NeoForge.EVENT_BUS.addListener(DevThrusters::loggedOut);
         NeoForge.EVENT_BUS.addListener(GalaxySync::loggedIn);
         NeoForge.EVENT_BUS.addListener(GalaxySync::changedDimension);
         bus.addListener(MachinePorts::registerCapabilities);
