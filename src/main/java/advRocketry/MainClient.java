@@ -73,6 +73,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = Main.MODID, dist = Dist.CLIENT)
@@ -125,6 +126,7 @@ public final class MainClient {
         NeoForge.EVENT_BUS.addListener(RocketClient::camera);
         NeoForge.EVENT_BUS.addListener(RocketClient::cameraDistance);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, RocketClient::beforeRider);
+        NeoForge.EVENT_BUS.<RenderPlayerEvent.Pre>addListener(EventPriority.LOWEST, SpaceHelmetLayer::hideHat);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RocketClient::afterRider);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, RocketClient::riderName);
         NeoForge.EVENT_BUS.addListener(RocketClient::tick);
