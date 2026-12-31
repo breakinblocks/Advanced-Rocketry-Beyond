@@ -53,6 +53,16 @@ public final class EffectPipelines {
             .withCull(false)
             .build();
 
+    public static final RenderPipeline EMISSIVE_HAZE = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+            .withLocation(id("pipeline/emissive_haze"))
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withShaderDefine("PER_FACE_LIGHTING")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(TEST_ONLY)
+            .withCull(false)
+            .build();
+
     public static final RenderPipeline SURFACE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
             .withLocation(id("pipeline/surface"))
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -176,6 +186,23 @@ public final class EffectPipelines {
             .withBindGroupLayout(uniform("CloudData"))
             .build();
 
+    public static final RenderPipeline SKY_TERRAIN = sky("sky_terrain", DefaultVertexFormat.POSITION_COLOR, ALPHA)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withBindGroupLayout(uniform("TerrainData"))
+            .build();
+
+    public static final RenderPipeline ARRIVAL = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            .withLocation(id("pipeline/arrival"))
+            .withVertexShader(Identifier.withDefaultNamespace("core/screenquad"))
+            .withFragmentShader(id("core/arrival"))
+            .withBindGroupLayout(BindGroupLayout.builder()
+                    .withUniform("PictureSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+                    .withUniform("ArrivalData", UniformType.UNIFORM_BUFFER)
+                    .build())
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withCull(false)
+            .build();
+
     private EffectPipelines() {}
 
     private static Identifier id(String path) {
@@ -212,6 +239,7 @@ public final class EffectPipelines {
     public static void register(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(GLOW);
         event.registerPipeline(EMISSIVE);
+        event.registerPipeline(EMISSIVE_HAZE);
         event.registerPipeline(SURFACE);
         event.registerPipeline(GLASS);
         event.registerPipeline(HOLOGRAM);
@@ -232,5 +260,7 @@ public final class EffectPipelines {
         event.registerOitPipelineSet(OIT_WARP_RING);
         event.registerOitPipelineSet(OIT_PLUME);
         event.registerOitPipelineSet(OIT_SMOKE);
+        event.registerPipeline(SKY_TERRAIN);
+        event.registerPipeline(ARRIVAL);
     }
 }
