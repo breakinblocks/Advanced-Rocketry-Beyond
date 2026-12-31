@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "adv_rocketry:item/space_leggings"
+    "layer0": "adv_rocketry:item/space_leggings",
+    "layer1": "adv_rocketry:item/space_leggings_primary"
   }
 }

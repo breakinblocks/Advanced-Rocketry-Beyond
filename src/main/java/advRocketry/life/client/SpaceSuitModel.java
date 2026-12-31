@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import org.jetbrains.annotations.Nullable;
@@ -157,6 +158,20 @@ public final class SpaceSuitModel implements IClientItemExtensions {
     public int getArmorLayerTintColor(
             ItemStack stack, LivingEntity entity, ArmorMaterial.Layer layer, int index, int fallback) {
         return layer.dyeable() ? dye(SuitColors.of(stack)) : -1;
+    }
+
+    public static void itemColors(RegisterColorHandlersEvent.Item event) {
+        event.register(
+                (stack, layer) -> {
+                    if (layer == 0) return -1;
+                    SuitColors colors = SuitColors.of(stack);
+                    int color = layer == 1 ? colors.primary() : colors.secondary();
+                    return color < 0 ? 0 : 0xff000000 | color;
+                },
+                LifeSupportRegistry.HELMET.get(),
+                LifeSupportRegistry.CHEST.get(),
+                LifeSupportRegistry.LEGS.get(),
+                LifeSupportRegistry.BOOTS.get());
     }
 
     static int dye(SuitColors colors) {

@@ -324,11 +324,47 @@ final class ModItemModels extends ModItemModelHelpers {
         model("item/solar_array_panel", "block/solar_array_panel", null, true);
         model("item/solar_cell", "minecraft:item/generated", null, true, "layer0", "block/solar");
         model("item/solar_panel", "block/solar_panel", null, true);
-        model("item/space_boots", "minecraft:item/generated", null, true, "layer0", "item/space_boots");
-        model("item/space_chestplate", "minecraft:item/generated", null, true, "layer0", "item/space_chestplate");
+        model(
+                "item/space_boots",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/space_boots",
+                "layer1",
+                "item/space_boots_primary");
+        model(
+                "item/space_chestplate",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/space_chestplate",
+                "layer1",
+                "item/space_chestplate_primary",
+                "layer2",
+                "item/space_chestplate_secondary");
         model("item/space_elevator", "block/space_elevator", null, true);
-        model("item/space_helmet", "minecraft:item/generated", null, true, "layer0", "item/space_helmet");
-        model("item/space_leggings", "minecraft:item/generated", null, true, "layer0", "item/space_leggings");
+        model(
+                "item/space_helmet",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/space_helmet",
+                "layer1",
+                "item/space_helmet_primary",
+                "layer2",
+                "item/space_helmet_secondary");
+        model(
+                "item/space_leggings",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/space_leggings",
+                "layer1",
+                "item/space_leggings_primary");
         model("item/space_station", "minecraft:item/generated", null, true, "layer0", "item/spacestationcontainer");
         model("item/station_altitude_controller", "block/station_altitude_controller", null, true);
         model("item/station_builder", "block/station_builder", null, true);

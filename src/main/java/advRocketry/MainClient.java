@@ -101,6 +101,7 @@ public final class MainClient {
         bus.<EntityRenderersEvent.AddLayers>addListener(SpaceHelmetLayer::register);
         bus.addListener(SpaceSuitModel::definitions);
         bus.addListener(SpaceSuitModel::register);
+        bus.addListener(SpaceSuitModel::itemColors);
         bus.addListener(RocketClient::layers);
         bus.addListener(SuitHud::register);
         bus.addListener(WarpHud::register);
