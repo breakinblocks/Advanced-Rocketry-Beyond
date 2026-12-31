@@ -13,6 +13,7 @@
 - Added a guide page about flying through space.
 - Leaving a rocket while it takes off or lands takes two presses of Sneak, and a chat message says where the rocket is going. You cannot leave it in space.
 - Added starry jetpack thrusters for the mod's developers. Set `devThrusters` to false in the client config to turn them off.
+- Redesigned every menu. Energy, fuel and fluids have bars, empty slots say what goes in them, buttons show the current setting, and all menus fit on screen at large GUI scales.
 
 ## 1.4.2
 

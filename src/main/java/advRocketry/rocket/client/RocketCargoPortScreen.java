@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoPortMenu> {
     private final Button[] controls = new Button[8];
@@ -22,9 +23,7 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
     public RocketCargoPortScreen(RocketCargoPortMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 226;
-        imageHeight = 226;
-        inventoryLabelX = 32;
-        inventoryLabelY = 132;
+        imageHeight = 232;
     }
 
     @Override
@@ -34,7 +33,7 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
             for (int index = 0; index < 5; index++) {
                 final int id = index == 0 ? 1 : index + 7;
                 int x = index < 2 ? 8 : 8 + (index - 2) * 70;
-                int y = index < 2 ? 60 + index * 22 : 104;
+                int y = index < 2 ? 58 + index * 20 : 112;
                 controls[index] = addRenderableWidget(UiButton.builder(label(index), button -> {
                             if (minecraft.gameMode != null)
                                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -47,7 +46,7 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
         for (int index = 0; index < controls.length; index++) {
             final int id = index;
             int x = index < 2 ? 8 + index * 106 : 8 + (index - 2) % 3 * 70;
-            int y = index < 2 ? 70 : 92 + (index - 2) / 3 * 19;
+            int y = index < 2 ? 58 : 92 + (index - 2) / 3 * 20;
             controls[index] = addRenderableWidget(UiButton.builder(label(index), button -> {
                         if (minecraft.gameMode != null)
                             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -81,7 +80,8 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
             return Component.translatable(
                     index == 0 ? "gui.adv_rocketry.cargo_port.input_mode" : "gui.adv_rocketry.cargo_port.output_mode",
                     mode(value));
-        String side = Direction.values()[index - 2].getName();
+        Component side =
+                Component.translatable("gui.adv_rocketry.transport.side." + Direction.values()[index - 2].getName());
         return Texts.translate(
                 "gui.adv_rocketry.cargo_port.option",
                 side,
@@ -93,7 +93,7 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
                         }));
     }
 
-    private static Component mode(int value) {
+    static Component mode(int value) {
         return Component.translatable("gui.adv_rocketry.redstone_mode."
                 + InfrastructureRedstone.Mode.values()[Math.clamp(value, 0, 2)]
                         .name()
@@ -104,26 +104,50 @@ public final class RocketCargoPortScreen extends ModContainerScreen<RocketCargoP
     protected void containerTick() {
         super.containerTick();
         for (int index = 0; index < controls.length; index++)
-            if (controls[index] != null) controls[index].setMessage(label(index));
+            if (controls[index] != null) {
+                refresh(controls[index], label(index));
+                if (index >= (menu.guidance() ? 1 : 2))
+                    ((UiButton) controls[index])
+                            .selected(menu.guidance() ? menu.ejectOption(index - 1) : menu.redstoneValue(index) != 0);
+            }
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        super.renderBg(graphics, partialTick, mouseX, mouseY);
-
-        if (menu.fluid())
-            drawText(
-                    graphics,
-                    Texts.translate("gui.adv_rocketry.rocket_cargo_port.fluid_16000_mb", menu.fluidAmount()),
-                    leftPos + 8,
-                    topPos + 53,
-                    UiTheme.TEXT,
-                    false);
+    protected void panels(GuiGraphics graphics) {
+        UiTheme.card(graphics, 8, 24, 210, 30);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        drawTitle(graphics);
-        drawText(graphics, playerInventoryTitle, inventoryLabelX, inventoryLabelY, UiTheme.TEXT, false);
+        drawFrame(graphics);
+        if (menu.guidance()) {
+            ItemStack chip = menu.getSlot(0).getItem();
+            drawLine(
+                    graphics,
+                    chip.isEmpty()
+                            ? Component.translatable("gui.adv_rocketry.cargo_port.guidance_chip")
+                            : chip.getHoverName(),
+                    36,
+                    35,
+                    176,
+                    UiTheme.TEXT);
+            drawLine(graphics, Component.translatable("gui.adv_rocketry.cargo_port.eject"), 8, 101, 210, UiTheme.MUTED);
+            return;
+        }
+        drawLine(graphics, Component.translatable("gui.adv_rocketry.cargo_port.sides"), 8, 81, 210, UiTheme.MUTED);
+        if (!menu.fluid()) {
+            drawLine(graphics, Component.translatable("gui.adv_rocketry.cargo_port.buffer"), 14, 35, 60, UiTheme.MUTED);
+            return;
+        }
+        graphics.drawString(font, ">", 37, 35, UiTheme.MUTED, false);
+        drawBar(
+                graphics,
+                Component.translatable("gui.adv_rocketry.ui.fluid"),
+                Texts.translate("gui.adv_rocketry.ui.mb", UiTheme.number(menu.fluidAmount()), UiTheme.number(16000)),
+                menu.fluidAmount() / 16000d,
+                74,
+                31,
+                138,
+                UiTheme.FUEL);
     }
 }
