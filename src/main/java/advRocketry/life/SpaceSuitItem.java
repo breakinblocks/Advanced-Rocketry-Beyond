@@ -4,6 +4,7 @@
 package advRocketry.life;
 
 import advRocketry.DataMaps;
+import advRocketry.Main;
 import advRocketry.ModTags;
 import advRocketry.api.HazardProtection;
 import advRocketry.api.HelmetDisplay;
@@ -19,13 +20,17 @@ import java.util.stream.StreamSupport;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -39,11 +44,19 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 /** Original modular suit contents stored in native, synchronized item components. */
 public final class SpaceSuitItem extends ArmorItem {
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/models/armor/spacesuit.png");
     public final int modules;
 
     public SpaceSuitItem(Type type, int modules, Properties properties) {
         super(LifeSupportRegistry.SUIT_MATERIAL, type, properties.stacksTo(1));
         this.modules = modules;
+    }
+
+    @Override
+    public ResourceLocation getArmorTexture(
+            ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+        return TEXTURE;
     }
 
     public ItemStackHandler inventory(ItemStack armor) {

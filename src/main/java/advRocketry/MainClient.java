@@ -17,6 +17,7 @@ import advRocketry.life.client.JetpackClient;
 import advRocketry.life.client.JetpackLayer;
 import advRocketry.life.client.OxygenScreen;
 import advRocketry.life.client.SpaceHelmetLayer;
+import advRocketry.life.client.SpaceSuitModel;
 import advRocketry.life.client.SuitHud;
 import advRocketry.life.client.SuitScreen;
 import advRocketry.life.client.ZeroGravityClient;
@@ -97,6 +98,8 @@ public final class MainClient {
         bus.addListener(RootedLoamModel::wrapModel);
         bus.<EntityRenderersEvent.RegisterLayerDefinitions>addListener(SpaceHelmetLayer::definitions);
         bus.<EntityRenderersEvent.AddLayers>addListener(SpaceHelmetLayer::register);
+        bus.addListener(SpaceSuitModel::definitions);
+        bus.addListener(SpaceSuitModel::register);
         bus.addListener(RocketClient::layers);
         bus.addListener(SuitHud::register);
         bus.addListener(WarpHud::register);
