@@ -210,7 +210,7 @@ final class FlightApproach {
                         .count();
                 for (BlockPos slot : FlightSlots.free(rocket, space, (int) Math.clamp(climbing, 1, SLOTS_AHEAD)))
                     area.add(new ChunkPos(slot));
-            } else area.add(rocket.chunkPosition());
+            } else cover(area, rocket, rocket.getX(), rocket.getZ());
             request(space, area);
         } else {
             Planet target = galaxy.planets.get(rocket.structure.destination);
@@ -254,6 +254,7 @@ final class FlightApproach {
     }
 
     private static void surround(RocketEntity rocket, ServerLevel level, double x, double z) {
+        if (!seamless(rocket)) return;
         if (rocket.getPassengers().stream().noneMatch(ServerPlayer.class::isInstance)) return;
         showTerrain(rocket, level, x, z);
         int reach = Math.min(SURROUNDINGS, level.getServer().getPlayerList().getViewDistance());
@@ -267,7 +268,12 @@ final class FlightApproach {
         }
     }
 
+    static boolean seamless(RocketEntity rocket) {
+        return AdvancedRocketryConfig.seamlessCrewedLaunches() || FlightOwnership.tracks(rocket);
+    }
+
     static void showTerrain(RocketEntity rocket, ServerLevel level, double x, double z) {
+        if (!seamless(rocket)) return;
         for (var passenger : rocket.getPassengers())
             if (passenger instanceof ServerPlayer player) DistantTerrain.want(player, level, x, z);
     }
