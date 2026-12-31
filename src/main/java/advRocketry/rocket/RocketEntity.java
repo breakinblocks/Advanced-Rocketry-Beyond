@@ -32,6 +32,7 @@ import advRocketry.util.Texts;
 import advRocketry.util.TicketedTransit;
 import advRocketry.util.handler.FluidItemHandler;
 import advRocketry.util.handler.FluidTank;
+import advRocketry.util.handler.IEnergyStorage;
 import advRocketry.util.handler.IFluidHandler;
 import advRocketry.util.handler.ItemStackHandler;
 import java.util.ArrayList;
@@ -167,6 +168,7 @@ public final class RocketEntity extends ServerDrivenEntity {
     private RocketStructure inventoryCellsOf;
     private List<RocketStructure.Cell> inventoryCells = List.of();
     public final IFluidHandler fluids = new RocketFluidHandler();
+    final IEnergyStorage cells = new RocketCells();
 
     public RocketEntity(EntityType<? extends RocketEntity> type, Level level) {
         super(type, level);
@@ -1313,6 +1315,46 @@ public final class RocketEntity extends ServerDrivenEntity {
         refreshDimensions();
     }
 
+    private final class RocketCells extends HandlerBridge.EnergyView {
+        @Override
+        protected void restore(int energy) {
+            propellant = energy;
+        }
+
+        @Override
+        public int receiveEnergy(int amount, boolean simulate) {
+            if (!canReceive()) return 0;
+            int received = Math.clamp((long) structure.capacity - propellant, 0, Math.max(0, amount));
+            if (!simulate) propellant += received;
+            return received;
+        }
+
+        @Override
+        public int extractEnergy(int amount, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return propellant;
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return structure.capacity;
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return flight() == 0 && structure.fuel == RocketPartBlock.Fuel.ELECTRIC;
+        }
+    }
+
     private record StoredFuel(Identifier fluid, int amount, double carry) {}
 
     private final class RocketFluidHandler extends HandlerBridge.FluidView<StoredFuel> {
@@ -1343,7 +1385,7 @@ public final class RocketEntity extends ServerDrivenEntity {
 
         @Override
         public int getTankCapacity(int tank) {
-            return tank == 0 ? structure.capacity : 0;
+            return tank == 0 && structure.fuel != RocketPartBlock.Fuel.ELECTRIC ? structure.capacity : 0;
         }
 
         @Override
