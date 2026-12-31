@@ -16,35 +16,34 @@ public final class CoalGeneratorScreen extends ModContainerScreen<CoalGeneratorM
     public CoalGeneratorScreen(CoalGeneratorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 166;
-        inventoryLabelY = 72;
+        imageHeight = 173;
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        super.renderBg(graphics, partialTick, mouseX, mouseY);
+    protected void init() {
+        super.init();
+        slotHint(0, "gui.adv_rocketry.coal_generator.hint");
+    }
 
-        UiTheme.progress(graphics, leftPos + 111, topPos + 46, 52, 6, menu.energy() / 10000d);
+    @Override
+    protected void panels(GuiGraphics graphics) {
+        UiTheme.card(graphics, 8, 24, 160, 26);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        drawTitle(graphics);
-        drawText(graphics, Component.translatable("gui.adv_rocketry.coal_generator.fuel"), 8, 37, UiTheme.TEXT, false);
-        drawText(
+        drawFrame(graphics);
+        boolean burning = menu.burnTime() > 0;
+        drawLine(graphics, Component.translatable("gui.adv_rocketry.coal_generator.fuel"), 36, 28, 128, UiTheme.TEXT);
+        drawLine(
                 graphics,
-                Texts.translate("gui.adv_rocketry.coal_generator.fe", menu.energy()),
-                103,
-                29,
-                UiTheme.TEXT,
-                false);
-        drawText(
-                graphics,
-                Texts.translate("gui.adv_rocketry.coal_generator.ticks", menu.burnTime()),
-                103,
-                58,
-                UiTheme.TEXT,
-                false);
-        drawText(graphics, playerInventoryTitle, 8, inventoryLabelY, UiTheme.TEXT, false);
+                burning
+                        ? Texts.translate("gui.adv_rocketry.ui.seconds_left", (menu.burnTime() + 19) / 20)
+                        : Component.translatable("gui.adv_rocketry.ui.not_running"),
+                36,
+                39,
+                128,
+                burning ? UiTheme.POSITIVE : UiTheme.MUTED);
+        drawEnergy(graphics, menu.energy(), 10000, 8, 56, 160);
     }
 }
