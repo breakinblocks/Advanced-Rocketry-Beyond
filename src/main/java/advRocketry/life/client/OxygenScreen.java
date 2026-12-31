@@ -16,7 +16,7 @@ public final class OxygenScreen extends ModContainerScreen<OxygenMenu> {
     public OxygenScreen(OxygenMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 200;
-        imageHeight = menu.charger() ? 66 : 92;
+        imageHeight = menu.charger() ? 86 : 92;
     }
 
     @Override
@@ -37,11 +37,12 @@ public final class OxygenScreen extends ModContainerScreen<OxygenMenu> {
                 184,
                 hydrogen ? UiTheme.NEGATIVE : UiTheme.FUEL);
         if (menu.charger()) {
+            drawEnergy(graphics, menu.value(0), OxygenBlockEntity.CHARGER_ENERGY_CAPACITY, 8, 46, 184);
             drawLine(
                     graphics,
                     Component.translatable("gui.adv_rocketry.oxygen.stand_here_to_refill_your_suit"),
                     8,
-                    49,
+                    69,
                     184,
                     UiTheme.MUTED);
             return;

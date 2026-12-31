@@ -42,6 +42,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 public final class OxygenBlockEntity extends BlockEntity implements MenuProvider {
     public static final int TANK_CAPACITY = 16000;
     public static final int ENERGY_CAPACITY = 10000;
+    public static final int CHARGER_ENERGY_CAPACITY = ElectricJetpackItem.CAPACITY;
     private static final int RESCAN_DELAY = 20;
     private static final int FALLBACK_SCAN_INTERVAL = 600;
 
@@ -60,7 +61,7 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
     private long lastScan;
     private long fallbackScan;
     private BoundingBox explored;
-    public final MachineEnergy energy = MachineEnergy.consumer(ENERGY_CAPACITY, this::setChanged);
+    public final MachineEnergy energy = MachineEnergy.consumer(CHARGER_ENERGY_CAPACITY, this::setChanged);
     private final ClientSync clientSync = new ClientSync();
     public final FluidTank tank =
             new FluidTank(
@@ -74,6 +75,7 @@ public final class OxygenBlockEntity extends BlockEntity implements MenuProvider
 
     public OxygenBlockEntity(BlockPos pos, BlockState state) {
         super(LifeSupportRegistry.OXYGEN_ENTITY.get(), pos, state);
+        if (!charger()) energy.setCapacity(ENERGY_CAPACITY);
         Direction[] directions = Direction.values();
         neighbors = new BlockPos[directions.length];
         for (int i = 0; i < directions.length; i++) neighbors[i] = pos.relative(directions[i]);
