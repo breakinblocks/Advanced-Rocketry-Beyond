@@ -4,10 +4,8 @@ import advRocketry.space.GalaxyData;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,6 +15,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -66,7 +65,8 @@ public final class TransferSaves {
     private TransferSaves() {}
 
     static void request(ServerLevel source, ChunkPos departure, RocketEntity arrived) {
-        PENDING.add(new Transfer(source, departure, arrived));
+        Transfer transfer = new Transfer(source, departure, arrived);
+        if (!PENDING.contains(transfer)) PENDING.add(transfer);
     }
 
     static void missionStarted(ServerLevel source, ChunkPos... chunks) {
@@ -308,39 +308,89 @@ public final class TransferSaves {
     }
 
     private static void syncFolder(Path folder) {
-        if (!Files.isDirectory(folder)
-                || !folder.getFileSystem().supportedFileAttributeViews().contains("posix")) return;
-        try (FileChannel channel = FileChannel.open(folder, StandardOpenOption.READ)) {
-            channel.force(true);
+        if (!Files.isDirectory(folder)) return;
+        try {
+            FlightJournal.syncDirectory(folder);
         } catch (IOException error) {
             throw new UncheckedIOException(error);
         }
     }
 
-    public static boolean savedRocketIn(ServerLevel level, AABB column, @Nullable RocketEntity requester) {
-        if (!(level.entityManager.permanentStorage instanceof EntityStorage storage)) return false;
+    static void loadShips(ServerLevel level, ChunkPos chunk) {
+        level.getChunk(chunk.x, chunk.z);
+        var entities = level.entityManager;
+        entities.ensureChunkQueuedForLoad(chunk.toLong());
+        for (int attempt = 0; attempt < LOAD_ATTEMPTS && !entities.areEntitiesLoaded(chunk.toLong()); attempt++) {
+            entities.permanentStorage.flush(false);
+            entities.processPendingLoads();
+        }
+    }
+
+    static long savedEpoch(ServerLevel level, ChunkPos chunk, UUID ship) {
+        for (CompoundTag entity : savedEntities(level, chunk))
+            if (entity.hasUUID("UUID") && entity.getUUID("UUID").equals(ship))
+                return SeamlessFlight.read(entity).epoch();
+        return -1;
+    }
+
+    record SavedShip(UUID id, int flight, double x, double z, RocketStructure structure) {}
+
+    static boolean savedShip(ServerLevel level, ChunkPos chunk, Predicate<SavedShip> wanted) {
+        try {
+            return savedShips(level, chunk).stream().anyMatch(wanted);
+        } catch (RuntimeException error) {
+            LOGGER.error(
+                    "Could not check chunk {} in {} for rockets, so it counts as taken",
+                    chunk,
+                    level.dimension().location(),
+                    error);
+            return true;
+        }
+    }
+
+    static List<SavedShip> savedShips(ServerLevel level, ChunkPos chunk) {
+        if (level.entityManager.areEntitiesLoaded(chunk.toLong())) return List.of();
         String type = EntityType.getKey(RocketRegistry.ROCKET.get()).toString();
+        FlightOwnership index = FlightOwnership.of(level.getServer());
+        List<SavedShip> ships = new ArrayList<>();
+        for (CompoundTag entity : savedEntities(level, chunk)) {
+            if (!type.equals(entity.getString("id")) || !entity.hasUUID("UUID")) continue;
+            UUID id = entity.getUUID("UUID");
+            if (RocketEntity.loaded(level.getServer(), id) != null
+                    || index.outdated(id, SeamlessFlight.read(entity).epoch())) continue;
+            ListTag position = entity.getList("Pos", Tag.TAG_DOUBLE);
+            ships.add(new SavedShip(
+                    id,
+                    entity.getInt("flight"),
+                    position.getDouble(0),
+                    position.getDouble(2),
+                    RocketStructure.load(entity.getCompound("ship"))));
+        }
+        return ships;
+    }
+
+    private static List<CompoundTag> savedEntities(ServerLevel level, ChunkPos chunk) {
+        if (!(level.entityManager.permanentStorage instanceof EntityStorage storage))
+            throw new IllegalStateException("Entity storage cannot be checked");
+        CompoundTag saved = storage.simpleRegionStorage.read(chunk).join().orElse(null);
+        List<CompoundTag> entities = new ArrayList<>();
+        if (saved != null)
+            for (Tag entry : saved.getList("Entities", Tag.TAG_COMPOUND))
+                if (entry instanceof CompoundTag entity) entities.add(entity);
+        return entities;
+    }
+
+    public static boolean savedRocketIn(ServerLevel level, AABB column, @Nullable RocketEntity requester) {
         double reach = LaunchPad.ROCKET_SIZE / 2d;
         List<ChunkPos> chunks = ChunkPos.rangeClosed(
                         new ChunkPos(BlockPos.containing(column.minX - reach, 0, column.minZ - reach)),
                         new ChunkPos(BlockPos.containing(column.maxX + reach, 0, column.maxZ + reach)))
                 .toList();
         for (ChunkPos chunk : chunks) {
-            if (level.entityManager.areEntitiesLoaded(chunk.toLong())) continue;
-            CompoundTag saved = storage.simpleRegionStorage.read(chunk).join().orElse(null);
-            if (saved == null) continue;
-            for (Tag entry : saved.getList("Entities", Tag.TAG_COMPOUND)) {
-                if (!(entry instanceof CompoundTag entity)
-                        || !type.equals(entity.getString("id"))
-                        || !entity.hasUUID("UUID")) continue;
-                UUID id = entity.getUUID("UUID");
-                if (requester != null && id.equals(requester.getUUID())
-                        || RocketEntity.loaded(level.getServer(), id) != null) continue;
-                ListTag position = entity.getList("Pos", Tag.TAG_DOUBLE);
-                CompoundTag ship = entity.getCompound("ship");
-                double x = position.getDouble(0), z = position.getDouble(2);
-                AABB hull = RocketEntity.cellBounds(RocketStructure.load(ship)).move(x, 0, z);
-                if (hull.maxX > column.minX
+            for (SavedShip ship : savedShips(level, chunk)) {
+                AABB hull = RocketEntity.cellBounds(ship.structure).move(ship.x, 0, ship.z);
+                if ((requester == null || !ship.id.equals(requester.getUUID()))
+                        && hull.maxX > column.minX
                         && hull.minX < column.maxX
                         && hull.maxZ > column.minZ
                         && hull.minZ < column.maxZ) return true;

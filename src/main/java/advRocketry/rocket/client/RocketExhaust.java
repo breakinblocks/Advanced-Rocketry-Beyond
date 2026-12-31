@@ -8,6 +8,7 @@ import advRocketry.client.effects.SceneDistortion;
 import advRocketry.client.effects.ShaderCompatibility;
 import advRocketry.rocket.RocketEntity;
 import advRocketry.rocket.RocketPartBlock;
+import advRocketry.rocket.RocketStructure;
 import advRocketry.space.GalaxySync;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -28,22 +29,32 @@ public final class RocketExhaust {
         if (ShaderCompatibility.shadowPass()) return;
         if (!rocket.enginesActive() || !EffectGeometry.visible(rocket.position(), profile)) return;
         if (!EffectGeometry.reserve()) return;
-        boolean compatible = RocketEffectShader.needsCompatibilityGeometry();
-        var vertices = buffers.getBuffer(compatible ? EffectRenderTypes.EMISSIVE : RocketEffectShader.PLUME);
-        double time = EffectGeometry.time(rocket.level(), partialTick, profile);
-        int color = ((int) (profile.opacity() * 255) << 24)
-                | ((int) ((Math.sin(time * .2) * .5 + .5) * 255) << 16)
-                | 0xffff;
+        flames(rocket.structure(), EffectGeometry.time(rocket.level(), partialTick, profile), pose, buffers);
         int engines = 0;
         for (var cell : rocket.structure().cells) {
             if (!(cell.state().getBlock() instanceof RocketPartBlock part) || part.kind != RocketPartBlock.Kind.ENGINE)
                 continue;
             if (++engines > 32) break;
             SceneDistortion.submitHeat(rocket.getPosition(partialTick)
-                    .add(
+                    .add(rocket.rotated(new Vec3(
                             cell.position().getX() + .5 - rocket.structure().width / 2d,
                             cell.position().getY(),
-                            cell.position().getZ() + .5 - rocket.structure().depth / 2d));
+                            cell.position().getZ() + .5 - rocket.structure().depth / 2d))));
+        }
+    }
+
+    static void flames(RocketStructure structure, double time, PoseStack pose, MultiBufferSource buffers) {
+        var profile = EffectProfiles.get("rocket");
+        boolean compatible = RocketEffectShader.needsCompatibilityGeometry();
+        var vertices = buffers.getBuffer(compatible ? EffectRenderTypes.EMISSIVE : RocketEffectShader.PLUME);
+        int color = ((int) (profile.opacity() * 255) << 24)
+                | ((int) ((Math.sin(time * .2) * .5 + .5) * 255) << 16)
+                | 0xffff;
+        int engines = 0;
+        for (var cell : structure.cells) {
+            if (!(cell.state().getBlock() instanceof RocketPartBlock part) || part.kind != RocketPartBlock.Kind.ENGINE)
+                continue;
+            if (++engines > 32) break;
             pose.pushPose();
             pose.translate(
                     cell.position().getX() + .5,
@@ -75,18 +86,18 @@ public final class RocketExhaust {
                 if ((client.level.getGameTime() + cell.position().hashCode()) % 4 != 0) continue;
                 if (--budget < 0) return;
                 Vec3 nozzle = rocket.position()
-                        .add(
+                        .add(rocket.rotated(new Vec3(
                                 cell.position().getX() + .5 - rocket.structure().width / 2d,
                                 cell.position().getY(),
-                                cell.position().getZ() + .5 - rocket.structure().depth / 2d);
+                                cell.position().getZ() + .5 - rocket.structure().depth / 2d)));
                 var planet = GalaxySync.clientPlanet(client.level.dimension().location());
                 if (planet != null && planet.atmosphere <= 0) continue;
-                Vec3 end = nozzle.add(0, -12, 0);
+                Vec3 end = nozzle.add(rocket.rotated(new Vec3(0, -12, 0)));
                 if (!client.level.hasChunkAt(BlockPos.containing(end))) continue;
                 var hit = client.level.clip(
                         new ClipContext(nozzle, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rocket));
                 boolean ground = hit.getType() == HitResult.Type.BLOCK;
-                Vec3 point = ground ? hit.getLocation().add(0, 1.5, 0) : nozzle.add(0, -7, 0);
+                Vec3 point = ground ? hit.getLocation().add(0, 1.5, 0) : nozzle.add(rocket.rotated(new Vec3(0, -7, 0)));
                 RocketSmoke.emit(point, ground);
             }
         }

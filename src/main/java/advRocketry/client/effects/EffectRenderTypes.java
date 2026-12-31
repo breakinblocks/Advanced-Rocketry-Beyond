@@ -23,11 +23,13 @@ public final class EffectRenderTypes extends RenderType {
                     .createCompositeState(false));
 
     /** Entity translucency target carries depth into Fabulous compositing behind water and glass. */
-    public static final RenderType EMISSIVE = surface("adv_rocketry_emissive", true);
+    public static final RenderType EMISSIVE = surface("adv_rocketry_emissive", true, true);
 
-    public static final RenderType SMOKE = surface("adv_rocketry_smoke_compatible", false);
+    public static final RenderType EMISSIVE_HAZE = surface("adv_rocketry_emissive_haze", true, false);
 
-    private static RenderType surface(String name, boolean emissive) {
+    public static final RenderType SMOKE = surface("adv_rocketry_smoke_compatible", false, true);
+
+    private static RenderType surface(String name, boolean emissive, boolean depth) {
         return create(
                 name,
                 DefaultVertexFormat.NEW_ENTITY,
@@ -46,7 +48,7 @@ public final class EffectRenderTypes extends RenderType {
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                         .setCullState(NO_CULL)
                         .setOverlayState(OVERLAY)
-                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setWriteMaskState(depth ? COLOR_DEPTH_WRITE : COLOR_WRITE)
                         .setDepthTestState(LEQUAL_DEPTH_TEST)
                         .setOutputState(ITEM_ENTITY_TARGET)
                         .createCompositeState(false));

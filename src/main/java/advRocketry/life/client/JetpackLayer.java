@@ -72,6 +72,7 @@ public final class JetpackLayer extends RenderLayer<AbstractClientPlayer, Player
                 light,
                 OverlayTexture.NO_OVERLAY,
                 -1);
+        DevFlames.render(pose, buffers, player, partialTick, ageInTicks);
         pose.popPose();
     }
 }
