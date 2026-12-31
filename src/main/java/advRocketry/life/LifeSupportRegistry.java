@@ -68,7 +68,10 @@ public final class LifeSupportRegistry {
                     15,
                     SoundEvents.ARMOR_EQUIP_LEATHER,
                     () -> Ingredient.of(ModTags.STEEL_PLATES),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Main.MODID, "spacesuit"))),
+                    List.of(
+                            new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Main.MODID, "spacesuit")),
+                            new ArmorMaterial.Layer(
+                                    ResourceLocation.fromNamespaceAndPath(Main.MODID, "spacesuit"), "_dye", true)),
                     0,
                     0));
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, Main.MODID);

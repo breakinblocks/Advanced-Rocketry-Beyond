@@ -46,6 +46,8 @@ import net.neoforged.neoforge.registries.datamaps.DataMapType;
 public final class SpaceSuitItem extends ArmorItem {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/models/armor/spacesuit.png");
+    private static final ResourceLocation DYE =
+            ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/models/armor/spacesuit_dye.png");
     public final int modules;
 
     public SpaceSuitItem(Type type, int modules, Properties properties) {
@@ -56,7 +58,7 @@ public final class SpaceSuitItem extends ArmorItem {
     @Override
     public ResourceLocation getArmorTexture(
             ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return TEXTURE;
+        return layer.dyeable() ? DYE : TEXTURE;
     }
 
     public ItemStackHandler inventory(ItemStack armor) {

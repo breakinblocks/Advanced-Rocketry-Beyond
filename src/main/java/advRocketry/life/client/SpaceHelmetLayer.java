@@ -1,7 +1,9 @@
 package advRocketry.life.client;
 
 import advRocketry.Main;
+import advRocketry.client.ui.UiTheme;
 import advRocketry.life.SpaceSuitItem;
+import advRocketry.life.SuitColors;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HumanoidModel;
@@ -39,10 +41,15 @@ public final class SpaceHelmetLayer<T extends LivingEntity, M extends HumanoidMo
     private static final ResourceLocation TEXTURE = texture("spacesuit");
     private static final ResourceLocation GLOW = texture("spacesuit_glow");
     private static final ResourceLocation VISOR = texture("spacesuit_visor");
+    private static final ResourceLocation DYE = texture("spacesuit_dye");
+    private static final ResourceLocation GLOW_DYE = texture("spacesuit_glow_dye");
+    private static final ResourceLocation VISOR_DYE = texture("spacesuit_visor_dye");
     private static final int VISOR_FRAMES = 24;
+    private static final float CORE_WHITENESS = 0.65F;
     private final ModelPart shell;
     private final ModelPart helmetLights;
     private final ModelPart chestLights;
+    private final ModelPart chestCores;
     private final ModelPart skin;
 
     public SpaceHelmetLayer(RenderLayerParent<T, M> parent, EntityModelSet models) {
@@ -51,6 +58,7 @@ public final class SpaceHelmetLayer<T extends LivingEntity, M extends HumanoidMo
         shell = root.getChild("helmet");
         helmetLights = root.getChild("helmet_lights");
         chestLights = root.getChild("chest_lights");
+        chestCores = root.getChild("chest_cores");
         skin = models.bakeLayer(SKIN).getChild("hat");
     }
 
@@ -78,6 +86,10 @@ public final class SpaceHelmetLayer<T extends LivingEntity, M extends HumanoidMo
         SpaceSuitModel.cube(chestLights, 36, 32, -4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, 0.41F);
         SpaceSuitModel.cube(chestLights, 64, 48, -3.0F, 0.5F, 2.3F, 6.0F, 7.5F, 3.0F, 0.01F);
         root.addOrReplaceChild("chest_lights", chestLights, PartPose.ZERO);
+        CubeListBuilder chestCores = CubeListBuilder.create();
+        SpaceSuitModel.cube(chestCores, 36, 96, -4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, 0.42F);
+        SpaceSuitModel.cube(chestCores, 64, 112, -3.0F, 0.5F, 2.3F, 6.0F, 7.5F, 3.0F, 0.02F);
+        root.addOrReplaceChild("chest_cores", chestCores, PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 128);
     }
 
@@ -137,7 +149,14 @@ public final class SpaceHelmetLayer<T extends LivingEntity, M extends HumanoidMo
         if (wears(entity, EquipmentSlot.CHEST)) {
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
-            lights(chestLights, pose, buffers);
+            int secondary =
+                    SuitColors.of(entity.getItemBySlot(EquipmentSlot.CHEST)).secondary();
+            if (secondary < 0) lights(chestLights, pose, buffers, GLOW, -1);
+            else {
+                int color = 0xff000000 | secondary;
+                lights(chestLights, pose, buffers, GLOW_DYE, color);
+                lights(chestCores, pose, buffers, GLOW_DYE, UiTheme.mix(color, -1, CORE_WHITENESS));
+            }
             pose.popPose();
         }
         if (!wears(entity, EquipmentSlot.HEAD)) return;
@@ -153,35 +172,57 @@ public final class SpaceHelmetLayer<T extends LivingEntity, M extends HumanoidMo
                     light,
                     LivingEntityRenderer.getOverlayCoords(player, 0.0F));
         shell.render(pose, buffers.getBuffer(RenderType.armorCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
-        lights(helmetLights, pose, buffers);
-        visor(pose.last(), buffers.getBuffer(RenderType.entityTranslucentEmissive(VISOR)), ageInTicks);
+        SuitColors colors = SuitColors.of(entity.getItemBySlot(EquipmentSlot.HEAD));
+        int dye = SpaceSuitModel.dye(colors);
+        if (dye != 0)
+            shell.render(
+                    pose, buffers.getBuffer(RenderType.armorCutoutNoCull(DYE)), light, OverlayTexture.NO_OVERLAY, dye);
+        lights(helmetLights, pose, buffers, GLOW, -1);
+        if (colors.secondary() < 0)
+            visor(
+                    pose.last(),
+                    buffers.getBuffer(RenderType.entityTranslucentEmissive(VISOR)),
+                    ageInTicks,
+                    -1,
+                    0.0F,
+                    1.0F,
+                    -0.3F);
+        else {
+            VertexConsumer vertices = buffers.getBuffer(RenderType.entityTranslucentEmissive(VISOR_DYE));
+            visor(pose.last(), vertices, ageInTicks, 0xff000000 | colors.secondary(), 0.0F, 0.5F, -0.3F);
+            visor(pose.last(), vertices, ageInTicks, -1, 0.5F, 1.0F, -0.301F);
+        }
         pose.popPose();
     }
 
-    private static void lights(ModelPart part, PoseStack pose, MultiBufferSource buffers) {
+    private static void lights(
+            ModelPart part, PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, int color) {
         part.render(
                 pose,
-                new Unshaded(buffers.getBuffer(RenderType.armorCutoutNoCull(GLOW))),
+                new Unshaded(buffers.getBuffer(RenderType.armorCutoutNoCull(texture)), Unshaded.up(pose.last())),
                 LightTexture.FULL_BRIGHT,
-                OverlayTexture.NO_OVERLAY);
+                OverlayTexture.NO_OVERLAY,
+                color);
     }
 
-    private static void visor(PoseStack.Pose pose, VertexConsumer vertices, float age) {
+    private static void visor(
+            PoseStack.Pose pose, VertexConsumer vertices, float age, int color, float left, float right, float depth) {
         int frame = Math.floorMod((int) (age / 2.0F), VISOR_FRAMES);
         float top = (float) frame / VISOR_FRAMES;
         float bottom = (float) (frame + 1) / VISOR_FRAMES;
-        corner(pose, vertices, -4.0F, -6.0F, 0.0F, top);
-        corner(pose, vertices, -4.0F, -1.0F, 0.0F, bottom);
-        corner(pose, vertices, 4.0F, -1.0F, 1.0F, bottom);
-        corner(pose, vertices, 4.0F, -6.0F, 1.0F, top);
+        corner(pose, vertices, -4.0F, -6.0F, depth, color, left, top);
+        corner(pose, vertices, -4.0F, -1.0F, depth, color, left, bottom);
+        corner(pose, vertices, 4.0F, -1.0F, depth, color, right, bottom);
+        corner(pose, vertices, 4.0F, -6.0F, depth, color, right, top);
     }
 
-    private static void corner(PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float u, float v) {
-        vertices.addVertex(pose, x / 16.0F, y / 16.0F, -0.3F)
-                .setColor(-1)
+    private static void corner(
+            PoseStack.Pose pose, VertexConsumer vertices, float x, float y, float depth, int color, float u, float v) {
+        vertices.addVertex(pose, x / 16.0F, y / 16.0F, depth)
+                .setColor(color)
                 .setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(LightTexture.FULL_BRIGHT)
-                .setNormal(0.0F, 1.0F, 0.0F);
+                .setNormal(0.0F, Unshaded.up(pose), 0.0F);
     }
 }
