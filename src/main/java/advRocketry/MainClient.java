@@ -184,6 +184,7 @@ public final class MainClient {
         event.addListener(Identifier.fromNamespaceAndPath(Main.MODID, "client_caches"), (ResourceManagerReloadListener)
                 manager -> {
                     PlanetSky.clear();
+                    DistantTerrainView.recolor();
                     OrbitalRenderer.clearModels();
                     ElevatorCapsuleRenderer.clearModel();
                     HovercraftRenderer.clearModel();
