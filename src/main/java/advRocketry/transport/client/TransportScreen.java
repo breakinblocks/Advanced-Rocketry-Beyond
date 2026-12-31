@@ -132,16 +132,16 @@ public final class TransportScreen extends ModContainerScreen<TransportMenu> {
         tag = null;
         addTag = null;
         if (!energy) {
+            setting(28, left, 103, 60, -1, "filter", () -> text(menu.value(21) == 0 ? "filter_off" : "filter_on"));
             setting(
-                    33,
-                    left,
+                    29,
+                    left + 62,
                     103,
-                    132,
+                    78,
                     -1,
-                    "filter",
-                    () -> text(
-                            menu.value(21) == 0 ? "filter_off" : menu.value(22) == 0 ? "filter_allow" : "filter_deny"));
-            setting(30, left + 134, 103, 56, -1, "exact", () -> text(menu.value(23) == 1 ? "exact" : "by_type"));
+                    "list",
+                    () -> text(menu.value(22) == 0 ? "filter_allow" : "filter_deny"));
+            setting(30, left + 142, 103, 48, -1, "exact", () -> text(menu.value(23) == 1 ? "exact" : "by_type"));
             tag = addRenderableWidget(new UiEditBox(font, leftPos + left, topPos + 141, 132, 15, text("tag_label")));
             tag.setMaxLength(260);
             tag.setHint(text("tag_hint").copy().withStyle(ChatFormatting.DARK_GRAY));
@@ -160,15 +160,15 @@ public final class TransportScreen extends ModContainerScreen<TransportMenu> {
 
     private void addTag() {
         String[] parts = tag.getValue().trim().split("=", 2);
-        int slot = menu.freeGhost();
+        int slot = -1;
         if (parts.length == 2)
             try {
-                slot = Integer.parseInt(parts[0].trim()) - 1;
+                slot = Math.max(0, Integer.parseInt(parts[0].trim()) - 1);
             } catch (NumberFormatException ignored) {
                 return;
             }
         String name = parts[parts.length - 1].trim();
-        if (slot < 0 || slot > 8 || name.isEmpty()) return;
+        if (slot > 8 || name.isEmpty()) return;
         PacketDistributor.sendToServer(new TransportTagEdit(menu.containerId, menu.value(13), slot, name));
         tag.setValue("");
     }
@@ -252,6 +252,8 @@ public final class TransportScreen extends ModContainerScreen<TransportMenu> {
             drawText(graphics, text("side_off", name), PANEL_X, 41, UiTheme.MUTED, false);
         else if (pipe(side) && connected(side))
             drawText(graphics, text("side_pipe", name), PANEL_X, 41, UiTheme.WARNING, false);
+        else if (!connected(side) && mode == TransportBlockEntity.INSERT && menu.value(25) == 1)
+            drawText(graphics, text("side_void", name), PANEL_X, 41, UiTheme.NEGATIVE, false);
         else if (!connected(side)) drawText(graphics, text("side_nothing", name), PANEL_X, 41, UiTheme.WARNING, false);
         else
             drawText(

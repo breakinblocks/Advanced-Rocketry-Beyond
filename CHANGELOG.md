@@ -11,9 +11,12 @@
 - Crews in space see the other ships around the same planet.
 - Added `/advancedrocketry flight status` and `/advancedrocketry flight repair` for server operators.
 - Added a guide page about flying through space.
-- Rebuilt the cable, pipe and conduit menu. Each side names the block it touches, the settings shown fit what that side does, and a line at the top says why nothing is moving. Jade shows the same line.
 - Leaving a rocket while it takes off or lands takes two presses of Sneak, and a chat message says where the rocket is going. You cannot leave it in space.
 - Added starry jetpack thrusters for the mod's developers. Set `devThrusters` to false in the client config to turn them off.
+
+## 1.4.2
+
+- Rebuilt the cable, pipe and conduit menu. Each side names the block it touches, the settings shown fit what that side does, and a line at the top says why nothing is moving. Jade shows the same line.
 
 ## 1.4.1
 

@@ -32,7 +32,7 @@ Two energy inputs and two outputs can sustain **10,000 FE/t**. Each output conne
 
 Click a side in the list to see its settings on the right. The menu opens on the side touching a machine, Extract sides first. Each side has nine filter slots. Click with an item or filled container, or drag an item or fluid from JEI. You keep what you used. Click a slot with an empty cursor to clear it.
 
-With **Filter: Off**, the shared filter decides what passes. **Only these** passes matching entries and blocks everything when empty. **All but these** blocks matching entries. **Exact** checks the type and its components. **By type** checks only the item or fluid type. To filter by tag, type one such as `c:ingots/iron` and press **Add tag**. It goes in the first empty slot. Type `3=c:ingots/iron` to choose slot 3. Hover over a paper entry to read its tag.
+With **Filter: Off**, the shared filter decides what passes. With **Filter: On**, **Only these** passes matching entries and blocks everything when empty. **All but these** blocks matching entries. **Exact** checks the type and its components. **By type** checks only the item or fluid type. To filter by tag, type one such as `c:ingots/iron` and press **Add tag**. It goes in the first empty slot. Type `3=c:ingots/iron` to choose slot 3. Hover over a paper entry to read its tag.
 
 Higher **Priority** destinations receive items first. Anything left over goes to lower priorities. Within a priority group, **Send** on the Extract side picks the order: in order, nearest, furthest, random, or rotate. Distance counts pipe hops. Rotate picks a new preferred destination each operation. **Share: Evenly** distributes individual items and needs **Send: In order**.
 

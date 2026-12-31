@@ -136,12 +136,6 @@ public final class TransportMenu extends ModMenu {
                 && value(Math.clamp(value(13), 0, 5)) != TransportBlockEntity.DISABLED;
     }
 
-    public int freeGhost() {
-        for (int i = 0; i < 9; i++)
-            if (!slots.get(i + (kind == TransportRegistry.Kind.ITEM ? 1 : 0)).hasItem()) return i;
-        return -1;
-    }
-
     private TransportNetworks.Network snapshot() {
         if (snapshot == null || snapshotTick != pipe.getLevel().getGameTime()) {
             snapshot = TransportNetworks.network(pipe);
@@ -190,10 +184,12 @@ public final class TransportMenu extends ModMenu {
                 || !player.mayBuild()
                 || player.isSpectator()
                 || side != selected
-                || slot < 0
+                || slot < -1
                 || slot >= 9) return;
         var id = ResourceLocation.tryParse(text.startsWith("#") ? text.substring(1) : text);
         if (id == null) return;
+        for (int i = 0; slot < 0 && i < 9; i++) if (pipe.sides[selected].entries[i] == null) slot = i;
+        if (slot < 0) return;
         pipe.sides[selected].configured = true;
         pipe.sides[selected].entries[slot] = new TransportSideConfig.Entry(ItemStack.EMPTY, FluidStack.EMPTY, id);
         pipe.policyChanged();
@@ -234,7 +230,7 @@ public final class TransportMenu extends ModMenu {
         } else if (id >= 10 && id < 16) {
             selected = id - 10;
             refreshGhosts();
-        } else if (id >= 20 && id <= 33) {
+        } else if (id >= 20 && id <= 32) {
             var config = pipe.sides[selected];
             switch (id) {
                 case 20 -> config.priority = Math.max(-1000, config.priority - 1);
@@ -258,11 +254,6 @@ public final class TransportMenu extends ModMenu {
                 case 30 -> config.exact = !config.exact;
                 case 31 -> config.sensor = !config.sensor;
                 case 32 -> config.disposal = !config.disposal;
-                case 33 -> {
-                    boolean allowing = config.configured && !config.deny;
-                    config.configured = !config.configured || allowing;
-                    config.deny = allowing;
-                }
                 default -> {}
             }
             if (id == 27 || id == 32) pipe.changed();

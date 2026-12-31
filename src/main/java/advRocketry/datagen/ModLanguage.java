@@ -1450,8 +1450,9 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.transport.sensor_on", "Redstone pulse when moving: On");
         add("gui.adv_rocketry.transport.sensor_off", "Redstone pulse when moving: Off");
         add("gui.adv_rocketry.transport.filter_off", "Filter: Off");
-        add("gui.adv_rocketry.transport.filter_allow", "Filter: Only these");
-        add("gui.adv_rocketry.transport.filter_deny", "Filter: All but these");
+        add("gui.adv_rocketry.transport.filter_on", "Filter: On");
+        add("gui.adv_rocketry.transport.filter_allow", "Only these");
+        add("gui.adv_rocketry.transport.filter_deny", "All but these");
         add("gui.adv_rocketry.transport.exact", "Exact");
         add("gui.adv_rocketry.transport.by_type", "By type");
         add("gui.adv_rocketry.transport.tag_label", "Filter tag");
@@ -1469,6 +1470,7 @@ final class ModLanguage extends LanguageProvider {
         add("gui.adv_rocketry.transport.side_off", "%s is off and not connected");
         add("gui.adv_rocketry.transport.side_pipe", "%s joins another conduit");
         add("gui.adv_rocketry.transport.side_nothing", "%s has nothing to connect to");
+        add("gui.adv_rocketry.transport.side_void", "%s destroys what fits nowhere else");
         add("gui.adv_rocketry.transport.side_from", "Taking from %s");
         add("gui.adv_rocketry.transport.side_into", "Putting into %s");
         add("gui.adv_rocketry.transport.side.down", "Down");
@@ -1525,6 +1527,9 @@ final class ModLanguage extends LanguageProvider {
         add(
                 "gui.adv_rocketry.transport.tip.filter",
                 "Choose what may pass this side. Click the slots below with an item to add it.");
+        add(
+                "gui.adv_rocketry.transport.tip.list",
+                "Only these passes what is in the slots below. All but these passes everything else.");
         add(
                 "gui.adv_rocketry.transport.tip.exact",
                 "Exact also compares damage, enchantments and other data. By type compares only the item or fluid.");

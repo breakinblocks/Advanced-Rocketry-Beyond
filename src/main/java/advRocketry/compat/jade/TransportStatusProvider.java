@@ -31,13 +31,13 @@ enum TransportStatusProvider implements IBlockComponentProvider, IServerDataProv
         data.putInt(
                 "moved", accessor.getLevel().getGameTime() - pipe.lastTransferTick <= 20 ? pipe.lastTransferAmount : 0);
         var status = TransportNetworks.knownStatus(pipe);
-        if (status != null) data.putString("status", TransportTexts.status(status));
+        data.putString("status", TransportTexts.status(status == null ? TransportNetworks.Status.NO_SOURCE : status));
         var side = accessor.getSide();
         var config = pipe.side(side);
         data.putInt("mode", pipe.modes[side.ordinal()]);
         data.putInt("priority", config.priority);
         data.putBoolean("filter", config.configured);
-        data.putBoolean("void", config.disposal);
+        data.putBoolean("void", config.disposal && pipe.modes[side.ordinal()] == TransportBlockEntity.INSERT);
     }
 
     @Override
@@ -48,10 +48,11 @@ enum TransportStatusProvider implements IBlockComponentProvider, IServerDataProv
                 "jade.adv_rocketry.transport.side",
                 TransportTexts.side(accessor.getSide()),
                 TransportTexts.mode(data.getInt("mode"))));
-        tooltip.add(Texts.translate(
-                "jade.adv_rocketry.transport.network",
-                data.getInt("nodes"),
-                TransportTexts.channel(data.getInt("channel"))));
+        if (data.getInt("nodes") > 0)
+            tooltip.add(Texts.translate(
+                    "jade.adv_rocketry.transport.network",
+                    data.getInt("nodes"),
+                    TransportTexts.channel(data.getInt("channel"))));
         if (data.getInt("moved") > 0)
             tooltip.add(Texts.translate("jade.adv_rocketry.transport.moved", data.getInt("moved")));
         if (data.getInt("priority") != 0)
