@@ -232,7 +232,6 @@ public final class RocketStructure {
         return structure;
     }
 
-    /** The fuel points a full set of tanks holds; energy cells store many FE per point. */
     public int capacityPoints() {
         return fuel == RocketPartBlock.Fuel.ELECTRIC ? capacity / RocketFuelRegistry.FE_PER_FUEL_POINT : capacity;
     }

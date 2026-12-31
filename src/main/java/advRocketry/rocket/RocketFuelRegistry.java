@@ -22,7 +22,6 @@ public final class RocketFuelRegistry {
 
     private RocketFuelRegistry() {}
 
-    /** An amount of this fuel with its unit. */
     public static Component amount(RocketPartBlock.Fuel type, long amount) {
         return Texts.translate(
                 type == RocketPartBlock.Fuel.ELECTRIC
