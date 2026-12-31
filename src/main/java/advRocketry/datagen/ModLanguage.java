@@ -195,6 +195,9 @@ final class ModLanguage extends LanguageProvider {
         add("item.adv_rocketry.reinforced_thermal_lining", "Reinforced Thermal Lining");
         add("item.adv_rocketry.pressure_frame", "Pressure Frame");
         add("item.adv_rocketry.reinforced_pressure_frame", "Reinforced Pressure Frame");
+        add("item.adv_rocketry.armor_plating", "Armor Plating");
+        add("message.adv_rocketry.space_suit.plating", "Gives a space suit piece the armor of its diamond equivalent");
+        add("message.adv_rocketry.space_suit.plating_per_piece", "Install one in each piece of the suit");
         add("block.adv_rocketry.electric_rocket_motor", "Electric Rocket Motor");
         add("block.adv_rocketry.energy_cell_tank", "Energy Cell Tank");
         add(
