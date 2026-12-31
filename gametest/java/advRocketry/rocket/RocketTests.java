@@ -13,7 +13,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -225,5 +227,56 @@ public final class RocketTests {
                 ((RocketBlockEntity) level.getBlockEntity(origin.above())).tank.getFluidAmount() == 1000,
                 "Propellant was lost during disassembly");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void electricRocketKeepsItsCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(5, 3, 5));
+        for (int x = 0; x < 3; x++)
+            for (int z = 0; z < 3; z++) level.setBlock(origin.offset(x, -1, z), part("launch_pad"), 2);
+        for (int y = 0; y < 10; y++)
+            level.setBlock(
+                    origin.offset(-1, y, 0), MachinePorts.STRUCTURE_TOWER.get().defaultBlockState(), 2);
+        level.setBlock(origin, part("electric_rocket_motor"), 2);
+        for (int y = 1; y <= 4; y++) level.setBlock(origin.above(y), part("energy_cell_tank"), 2);
+        level.setBlock(origin.above(5), part("guidance_computer"), 2);
+        level.setBlock(origin.offset(1, 0, 0), part("seat"), 2);
+        RocketBlockEntity cell = (RocketBlockEntity) level.getBlockEntity(origin.above());
+        helper.assertTrue(cell.energy.receiveEnergy(300000, false) == 200000, "Energy cell has the wrong capacity");
+        BlockPos builderPos = origin.offset(-1, 0, 1);
+        level.setBlock(builderPos, part("rocket_builder"), 2);
+        RocketBlockEntity builder = (RocketBlockEntity) level.getBlockEntity(builderPos);
+        builder.energy.receiveEnergy(12000, false);
+        builder.beginAssembly();
+        for (int ticks = builder.buildTotal; ticks > 0; ticks--) builder.tick();
+        var rockets = level.getEntitiesOfClass(RocketEntity.class, new AABB(origin).inflate(16));
+        helper.assertTrue(rockets.size() == 1, "Assembly failed: " + builder.status);
+        RocketEntity rocket = rockets.getFirst();
+        var energy = rocket.getCapability(Capabilities.EnergyStorage.ENTITY, null);
+        helper.assertTrue(energy.getEnergyStored() == 200000, "Assembly lost the charge");
+        helper.assertTrue(energy.receiveEnergy(1000000, false) == 600000, "Rocket did not charge to its capacity");
+        CompoundTag saved = rocket.saveWithoutId(new CompoundTag());
+        rocket.discard();
+        RocketEntity flying = RocketRegistry.ROCKET.get().create(level);
+        flying.load(saved);
+        level.addFreshEntity(flying);
+        helper.assertTrue(flying.launchFrom(builder), "Electric rocket did not launch");
+        flying.tick();
+        helper.assertTrue(flying.propellant() < 800000, "Electric rocket used no energy");
+        flying.discard();
+        RocketEntity restored = RocketRegistry.ROCKET.get().create(level);
+        restored.load(saved);
+        level.addFreshEntity(restored);
+        restored.disassemble(helper.makeMockPlayer(GameType.SURVIVAL));
+        int stored = 0;
+        for (int y = 1; y <= 4; y++)
+            stored += ((RocketBlockEntity) level.getBlockEntity(origin.above(y))).energy.getEnergyStored();
+        helper.assertTrue(stored == 800000, "Disassembly kept " + stored + " FE");
+        helper.succeed();
+    }
+
+    private static BlockState part(String id) {
+        return RocketRegistry.PARTS.get(id).get().defaultBlockState();
     }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "p": {
+      "tag": "c:plates/steel"
+    },
+    "r": {
+      "tag": "c:rods/titanium"
+    }
+  },
+  "pattern": [
+    "rpr",
+    "p p",
+    "rpr"
+  ],
+  "result": {
+    "count": 1,
+    "id": "adv_rocketry:pressure_frame"
+  }
+}

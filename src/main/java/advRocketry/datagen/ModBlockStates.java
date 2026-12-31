@@ -337,6 +337,11 @@ final class ModBlockStates extends ModBlockStateHelpers {
                 "all",
                 "legacy/advancedrocketry/blocks/moon_turf_dark");
         machineCabinet("nuclear_core");
+        recoloredObj("block/energy_cell_tank", "models/rocket/middletank.obj", "energy_cell_middle");
+        recoloredObj("block/energy_cell_tank_bottom", "models/rocket/bottomtank.obj", "energy_cell_bottom");
+        recoloredObj("block/energy_cell_tank_middle", "models/rocket/middletank.obj", "energy_cell_middle");
+        recoloredObj("block/energy_cell_tank_top", "models/rocket/toptank.obj", "energy_cell_top");
+        recoloredObj("block/electric_rocket_motor", "models/rocket/advrocketmotor.obj", "electric_rocket_motor");
         obj("block/nuclear_fuel_tank", "models/rocket/middletank.obj", "block/rocket/middletank");
         obj("block/nuclear_fuel_tank_bottom", "models/rocket/bottomtank.obj", "block/rocket/bottomtank");
         obj("block/nuclear_fuel_tank_middle", "models/rocket/middletank.obj", "block/rocket/middletank");
@@ -624,6 +629,16 @@ final class ModBlockStates extends ModBlockStateHelpers {
                 "block/nuclear_fuel_tank_middle",
                 "tankstates=top",
                 "block/nuclear_fuel_tank_top");
+        states(
+                "energy_cell_tank",
+                NONE,
+                "tankstates=bottom",
+                "block/energy_cell_tank_bottom",
+                "tankstates=middle",
+                "block/energy_cell_tank_middle",
+                "tankstates=top",
+                "block/energy_cell_tank_top");
+        states("electric_rocket_motor", FACING_POINTS_DOWN, "", "block/electric_rocket_motor");
         states("nuclear_rocket_motor", FACING_POINTS_DOWN, "", "block/nuclear_rocket_motor");
         states("observatory", HORIZONTAL, "", "block/observatory");
         states("orbital_laser", HORIZONTAL, "", "block/orbital_laser");

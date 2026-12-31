@@ -98,8 +98,10 @@ public final class RocketRegistry {
         part("rocket_motor", RocketPartBlock.Kind.ENGINE);
         part("advanced_rocket_motor", RocketPartBlock.Kind.ENGINE);
         part("nuclear_rocket_motor", RocketPartBlock.Kind.ENGINE);
+        part("electric_rocket_motor", RocketPartBlock.Kind.ENGINE);
         part("fuel_tank", RocketPartBlock.Kind.TANK);
         part("nuclear_fuel_tank", RocketPartBlock.Kind.TANK);
+        part("energy_cell_tank", RocketPartBlock.Kind.TANK);
         part("guidance_computer", RocketPartBlock.Kind.GUIDANCE);
         part("rocket_builder", RocketPartBlock.Kind.BUILDER);
         part("deployable_rocket_builder", RocketPartBlock.Kind.DEPLOYABLE_BUILDER);
@@ -255,13 +257,19 @@ public final class RocketRegistry {
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 BLOCK_ENTITY.get(),
-                (entity, direction) -> entity.kind() == RocketPartBlock.Kind.TANK ? entity.tank : null);
+                (entity, direction) ->
+                        entity.kind() == RocketPartBlock.Kind.TANK && !entity.energyCell() ? entity.tank : null);
+        event.registerEntity(
+                Capabilities.EnergyStorage.ENTITY,
+                ROCKET.get(),
+                (entity, direction) -> entity.structure().fuel == RocketPartBlock.Fuel.ELECTRIC ? entity.cells : null);
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 BLOCK_ENTITY.get(),
                 (entity, direction) -> entity.kind() == RocketPartBlock.Kind.BUILDER
                                 || entity.kind() == RocketPartBlock.Kind.DEPLOYABLE_BUILDER
                                 || entity.kind() == RocketPartBlock.Kind.STATION_BUILDER
+                                || entity.energyCell()
                         ? entity.energy
                         : null);
         event.registerBlockEntity(

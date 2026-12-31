@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "b": {
+      "item": "adv_rocketry:advanced_battery"
+    },
+    "c": {
+      "item": "adv_rocketry:advanced_circuit"
+    },
+    "m": {
+      "item": "adv_rocketry:advanced_rocket_motor"
+    },
+    "p": {
+      "tag": "c:plates/titanium_iridium"
+    }
+  },
+  "pattern": [
+    "pcp",
+    "bmb",
+    "p p"
+  ],
+  "result": {
+    "count": 1,
+    "id": "adv_rocketry:electric_rocket_motor"
+  }
+}
