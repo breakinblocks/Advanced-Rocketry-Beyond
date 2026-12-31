@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "adv_rocketry:pressure_frame"
+    },
+    "p": {
+      "tag": "c:plates/titanium_iridium"
+    },
+    "r": {
+      "tag": "c:rods/titanium_iridium"
+    }
+  },
+  "pattern": [
+    "rpr",
+    "pfp",
+    "rpr"
+  ],
+  "result": {
+    "count": 1,
+    "id": "adv_rocketry:reinforced_pressure_frame"
+  }
+}

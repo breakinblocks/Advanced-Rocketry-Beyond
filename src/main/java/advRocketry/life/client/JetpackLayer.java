@@ -4,6 +4,8 @@
 package advRocketry.life.client;
 
 import advRocketry.Main;
+import advRocketry.life.ElectricJetpackItem;
+import advRocketry.life.JetpackControl;
 import advRocketry.life.SpaceSuitItem;
 import advRocketry.processing.client.ObjModel;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -14,8 +16,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** Renders the original MIT jetpack OBJ when installed in a space suit. */
@@ -24,6 +28,8 @@ public final class JetpackLayer extends RenderLayer<AbstractClientPlayer, Player
             ResourceLocation.fromNamespaceAndPath(Main.MODID, "multiblock/jetpack.obj");
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/machine/jetpack.png");
+    private static final ResourceLocation ELECTRIC_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(Main.MODID, "textures/machine/electric_jetpack.png");
     private static ObjModel model;
 
     public JetpackLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
@@ -54,11 +60,18 @@ public final class JetpackLayer extends RenderLayer<AbstractClientPlayer, Player
             float netHeadYaw,
             float headPitch) {
         var chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (!(chest.getItem() instanceof SpaceSuitItem suit) || suit.countModule(chest, "jetpack") == 0) return;
+        ItemStack jetpack = SpaceSuitItem.findModule(chest, JetpackControl::jetpack);
+        if (jetpack.isEmpty()) return;
         if (model == null) model = new ObjModel(MODEL);
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        model.renderAll(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, 0, -1);
+        model.renderAll(
+                pose,
+                buffers.getBuffer(RenderType.entityCutoutNoCull(
+                        jetpack.getItem() instanceof ElectricJetpackItem ? ELECTRIC_TEXTURE : TEXTURE)),
+                light,
+                OverlayTexture.NO_OVERLAY,
+                -1);
         pose.popPose();
     }
 }

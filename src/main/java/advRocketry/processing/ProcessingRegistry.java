@@ -5,7 +5,9 @@ package advRocketry.processing;
 
 import advRocketry.Main;
 import advRocketry.life.AtmosphereAnalyzerItem;
+import advRocketry.life.ElectricJetpackItem;
 import advRocketry.life.PressureTankItem;
+import advRocketry.life.SuitLiningItem;
 import advRocketry.orbit.BeaconFinderItem;
 import advRocketry.orbit.BiomeChangerRemoteItem;
 import advRocketry.orbit.DataUnitItem;
@@ -157,6 +159,9 @@ public final class ProcessingRegistry {
             if (name.equals("item_data_storage")) return new DataUnitItem(new Item.Properties());
             if (name.equals("jackhammer")) return new JackhammerItem(new Item.Properties());
             if (name.equals("basic_laser_gun")) return new LaserGunItem(new Item.Properties());
+            if (name.equals("electric_jetpack")) return new ElectricJetpackItem(new Item.Properties());
+            if (name.endsWith("thermal_lining") || name.endsWith("pressure_frame"))
+                return new SuitLiningItem(new Item.Properties());
             if (name.equals("thermite")) return new ThermiteItem(new Item.Properties());
             if (name.equals("carbon_scrubber_cartridge")) return new Item(new Item.Properties().durability(32766));
             if (name.startsWith("portable_pressure_tank_"))

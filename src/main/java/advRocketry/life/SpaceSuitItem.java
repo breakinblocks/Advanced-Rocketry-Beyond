@@ -3,11 +3,19 @@
 
 package advRocketry.life;
 
+import advRocketry.DataMaps;
+import advRocketry.ModTags;
+import advRocketry.api.HazardProtection;
+import advRocketry.api.HelmetDisplay;
 import advRocketry.processing.ProcessingFluids;
 import advRocketry.processing.ProcessingRegistry;
 import advRocketry.util.Texts;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -27,6 +35,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.registries.datamaps.DataMapType;
 
 /** Original modular suit contents stored in native, synchronized item components. */
 public final class SpaceSuitItem extends ArmorItem {
@@ -73,7 +82,8 @@ public final class SpaceSuitItem extends ArmorItem {
                 if (stack.getItem() instanceof PressureTankItem) return getType() == Type.CHESTPLATE;
                 return switch (getType()) {
                     case HELMET ->
-                        stack.getItem() instanceof AtmosphereAnalyzerItem
+                        stack.is(ModTags.SUIT_DISPLAYS)
+                                || stack.getItem() instanceof AtmosphereAnalyzerItem
                                 || stack.is(ProcessingRegistry.PART_ITEMS
                                         .get("night_vision_upgrade")
                                         .get())
@@ -89,8 +99,7 @@ public final class SpaceSuitItem extends ArmorItem {
                                 || stack.is(ProcessingRegistry.PART_ITEMS
                                         .get("flight_speed_upgrade")
                                         .get());
-                    case CHESTPLATE ->
-                        stack.is(ProcessingRegistry.PART_ITEMS.get("jetpack").get());
+                    case CHESTPLATE -> JetpackControl.jetpack(stack) || stack.is(ModTags.SUIT_PROTECTION);
                     case LEGGINGS ->
                         stack.is(ProcessingRegistry.PART_ITEMS
                                 .get("legs_upgrade")
@@ -141,6 +150,25 @@ public final class SpaceSuitItem extends ArmorItem {
     public static ItemStack findModule(ItemStack armor, Predicate<ItemStack> filter) {
         for (ItemStack module : installed(armor)) if (filter.test(module)) return module;
         return ItemStack.EMPTY;
+    }
+
+    private static <T> Stream<T> declared(ItemStack armor, DataMapType<Item, T> map) {
+        return Stream.concat(
+                        Stream.of(armor), StreamSupport.stream(installed(armor).spliterator(), false))
+                .map(stack -> stack.getItemHolder().getData(map))
+                .filter(Objects::nonNull);
+    }
+
+    public static HazardProtection protection(ItemStack armor) {
+        return new HazardProtection(declared(armor, DataMaps.HAZARD_PROTECTION)
+                .flatMap(entry -> entry.hazards().stream())
+                .collect(Collectors.toSet()));
+    }
+
+    static HelmetDisplay displays(ItemStack armor) {
+        return new HelmetDisplay(declared(armor, DataMaps.HELMET_DISPLAY)
+                .flatMap(entry -> entry.displays().stream())
+                .collect(Collectors.toSet()));
     }
 
     public int countModule(ItemStack armor, String itemId) {
@@ -214,7 +242,13 @@ public final class SpaceSuitItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("message.adv_rocketry.space_suit.sneak_and_use_to_configure_suit"));
-        if (getType() == Type.CHESTPLATE)
+        if (getType() == Type.CHESTPLATE) {
             tooltip.add(Texts.translate("message.adv_rocketry.space_suit.oxygen_mb", oxygen(stack)));
+            ItemStack jetpack = findModule(stack, module -> module.getItem() instanceof ElectricJetpackItem);
+            if (!jetpack.isEmpty())
+                tooltip.add(Texts.translate(
+                        "message.adv_rocketry.space_suit.jetpack_charge", ElectricJetpackItem.charge(jetpack)));
+            Hazards.describe(protection(stack), tooltip);
+        }
     }
 }

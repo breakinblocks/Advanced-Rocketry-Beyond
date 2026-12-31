@@ -50,6 +50,17 @@ abstract class ModBlockStateHelpers extends BlockStateProvider {
         return builder;
     }
 
+    void recoloredObj(String path, String model, String texture) {
+        BlockModelBuilder builder = models().getBuilder(path)
+                .parent(unchecked("minecraft:block/block"))
+                .texture("particle", location("block/rocket/" + texture));
+        builder.customLoader(ObjModelBuilder::begin)
+                .modelLocation(location(model))
+                .overrideMaterialLibrary(location("models/rocket/" + texture + ".mtl"))
+                .flipV(true)
+                .automaticCulling(false);
+    }
+
     void connected(String path, String folder, int tint, String... connectWith) {
         String renderType = path.endsWith("_crystal_block") ? "minecraft:translucent" : null;
         connectedWithRenderType(path, folder, tint, renderType, connectWith);

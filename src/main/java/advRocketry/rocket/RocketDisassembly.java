@@ -92,7 +92,10 @@ final class RocketDisassembly {
                         && cell.state().getBlock() instanceof RocketPartBlock part
                         && part.kind == RocketPartBlock.Kind.TANK) {
                     int amount = Math.min(part.tank().scaledCapacity(), primary);
-                    component.tank.setFluid(new FluidStack(BuiltInRegistries.FLUID.get(rocket.primaryFluid), amount));
+                    if (component.energyCell()) component.energy.setEnergy(amount);
+                    else
+                        component.tank.setFluid(
+                                new FluidStack(BuiltInRegistries.FLUID.get(rocket.primaryFluid), amount));
                     primary -= amount;
                 }
                 entity.setChanged();
