@@ -2,6 +2,9 @@ package advRocketry.compat.jade;
 
 import advRocketry.Main;
 import advRocketry.transport.TransportBlockEntity;
+import advRocketry.transport.TransportNetworks;
+import advRocketry.transport.TransportTexts;
+import advRocketry.util.Texts;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,25 +30,34 @@ enum TransportStatusProvider implements IBlockComponentProvider, IServerDataProv
         data.putInt("channel", pipe.channel);
         data.putInt(
                 "moved", accessor.getLevel().getGameTime() - pipe.lastTransferTick <= 20 ? pipe.lastTransferAmount : 0);
-        data.putInt("blocked", pipe.blockedReason);
+        var status = TransportNetworks.knownStatus(pipe);
+        data.putString("status", TransportTexts.status(status == null ? TransportNetworks.Status.NO_SOURCE : status));
         var side = accessor.getSide();
         var config = pipe.side(side);
         data.putInt("mode", pipe.modes[side.ordinal()]);
         data.putInt("priority", config.priority);
         data.putBoolean("filter", config.configured);
-        data.putBoolean("void", config.disposal);
+        data.putBoolean("void", config.disposal && pipe.modes[side.ordinal()] == TransportBlockEntity.INSERT);
     }
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         var data = accessor.getServerData();
-        tooltip.add(
-                Component.literal("Network: " + data.getInt("nodes") + " pipes / Channel: " + data.getInt("channel")));
-        tooltip.add(Component.literal(
-                "Priority: " + data.getInt("priority") + " / Last transfer: " + data.getInt("moved")));
-        String[] reasons = {"Ready", "Retry delay", "No eligible destination", "No movement"};
-        tooltip.add(Component.literal(reasons[Math.clamp(data.getInt("blocked"), 0, 3)]));
-        if (data.getBoolean("filter")) tooltip.add(Component.literal("Side filter enabled"));
-        if (data.getBoolean("void")) tooltip.add(Component.literal("Overflow disposal enabled"));
+        if (data.contains("status")) tooltip.add(Component.translatable(data.getString("status")));
+        tooltip.add(Texts.translate(
+                "jade.adv_rocketry.transport.side",
+                TransportTexts.side(accessor.getSide()),
+                TransportTexts.mode(data.getInt("mode"))));
+        if (data.getInt("nodes") > 0)
+            tooltip.add(Texts.translate(
+                    "jade.adv_rocketry.transport.network",
+                    data.getInt("nodes"),
+                    TransportTexts.channel(data.getInt("channel"))));
+        if (data.getInt("moved") > 0)
+            tooltip.add(Texts.translate("jade.adv_rocketry.transport.moved", data.getInt("moved")));
+        if (data.getInt("priority") != 0)
+            tooltip.add(Texts.translate("jade.adv_rocketry.transport.priority", data.getInt("priority")));
+        if (data.getBoolean("filter")) tooltip.add(Component.translatable("jade.adv_rocketry.transport.filter"));
+        if (data.getBoolean("void")) tooltip.add(Component.translatable("jade.adv_rocketry.transport.void"));
     }
 }
