@@ -195,6 +195,7 @@ public final class MainClient {
         event.registerReloadListener(new EffectProfiles());
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             PlanetSky.clear();
+            DistantTerrainView.recolor();
             OrbitalRenderer.clearModels();
             ElevatorCapsuleRenderer.clearModel();
             HovercraftRenderer.clearModel();
