@@ -45,6 +45,7 @@ public final class PlanetEffects {
             return true;
         }
     };
+    private static final double SHADER_CLOUDS_BELOW = -100000;
     private static Planet drawing;
 
     private PlanetEffects() {}
@@ -59,6 +60,11 @@ public final class PlanetEffects {
 
     private static Planet planet(Level level) {
         return level == null ? null : GalaxySync.clientPlanet(level.dimension().identifier());
+    }
+
+    public static double packCloudHeight(double height) {
+        Planet planet = planet(Minecraft.getInstance().level);
+        return planet != null && (space(planet) || planet.atmosphere <= 75) ? SHADER_CLOUDS_BELOW : height;
     }
 
     static boolean visor(String id) {

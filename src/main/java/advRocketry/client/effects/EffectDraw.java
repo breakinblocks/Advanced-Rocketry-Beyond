@@ -6,9 +6,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -18,7 +20,9 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Consumer;
@@ -33,10 +37,14 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
 
 public final class EffectDraw {
+    private record Variant(RenderPipeline pipeline, GpuFormat format) {}
+
+    private static final Map<Variant, RenderPipeline> VARIANTS = new HashMap<>();
     private static final Vector4f WHITE = new Vector4f(1, 1, 1, 1);
     private static final ByteBufferBuilder SHARED = new ByteBufferBuilder(786432);
 
     private final RenderPipeline pipeline;
+    private RenderPipeline drawn;
     private final List<String> samplerNames = new ArrayList<>();
     private final List<GpuTextureView> samplerViews = new ArrayList<>();
     private final List<GpuSampler> samplers = new ArrayList<>();
@@ -47,6 +55,7 @@ public final class EffectDraw {
 
     private EffectDraw(RenderPipeline pipeline) {
         this.pipeline = pipeline;
+        this.drawn = pipeline;
     }
 
     public static BufferBuilder begin(VertexFormat format) {
@@ -187,7 +196,7 @@ public final class EffectDraw {
     }
 
     private void bind(RenderPass pass, @Nullable GpuBufferSlice transforms) {
-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        pass.setPipeline(RenderSystem.getCompiledPipeline(drawn));
         RenderSystem.bindDefaultUniforms(pass);
         if (transforms != null) pass.setUniform("DynamicTransforms", transforms);
         for (int i = 0; i < uniforms.size(); i++) pass.setUniform(uniformNames.get(i), uniforms.get(i));
@@ -195,18 +204,29 @@ public final class EffectDraw {
             pass.setUniform(samplerNames.get(i), samplerViews.get(i), samplers.get(i));
     }
 
+    private static RenderPipeline matching(Variant variant) {
+        ColorTargetState state = variant.pipeline().getColorTargetStates().getFirst();
+        if (state.format() == variant.format()) return variant.pipeline();
+        return variant.pipeline().toBuilder()
+                .withColorTargetState(new ColorTargetState(state.blendFunction(), variant.format(), state.writeMask()))
+                .build();
+    }
+
+    private RenderPass openPass(RenderTarget target, GpuTextureView color) {
+        drawn = VARIANTS.computeIfAbsent(new Variant(pipeline, color.texture().getFormat()), EffectDraw::matching);
+        return RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(
+                        () -> "adv_rocketry " + pipeline.getLocation(),
+                        color,
+                        Optional.empty(),
+                        target.hasDepth() ? target.getDepthTextureView() : null,
+                        OptionalDouble.empty());
+    }
+
     private RenderPass mainPass() {
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        return ShaderCompatibility.worldPass(
-                target.getColorTextureView(),
-                color -> RenderSystem.getDevice()
-                        .createCommandEncoder()
-                        .createRenderPass(
-                                () -> "adv_rocketry " + pipeline.getLocation(),
-                                color,
-                                Optional.empty(),
-                                target.hasDepth() ? target.getDepthTextureView() : null,
-                                OptionalDouble.empty()));
+        return ShaderCompatibility.worldPass(target.getColorTextureView(), color -> openPass(target, color));
     }
 
     private void releaseUniforms() {
