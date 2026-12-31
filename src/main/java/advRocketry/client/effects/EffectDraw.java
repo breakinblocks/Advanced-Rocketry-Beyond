@@ -197,14 +197,16 @@ public final class EffectDraw {
 
     private RenderPass mainPass() {
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        return RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(
-                        () -> "adv_rocketry " + pipeline.getLocation(),
-                        target.getColorTextureView(),
-                        Optional.empty(),
-                        target.hasDepth() ? target.getDepthTextureView() : null,
-                        OptionalDouble.empty());
+        return ShaderCompatibility.worldPass(
+                target.getColorTextureView(),
+                color -> RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(
+                                () -> "adv_rocketry " + pipeline.getLocation(),
+                                color,
+                                Optional.empty(),
+                                target.hasDepth() ? target.getDepthTextureView() : null,
+                                OptionalDouble.empty()));
     }
 
     private void releaseUniforms() {
