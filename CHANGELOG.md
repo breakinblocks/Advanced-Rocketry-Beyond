@@ -28,6 +28,10 @@
 - Added Armor Plating for the space suit. One plate gives the piece it is in the armor and toughness of the same diamond piece, so a suit with four plates matches full diamond armor. The four plates take 48 diamonds.
 - Fixed the finished Electric Arc Furnace being drawn backwards when its controller faces east or west.
 
+The following code additions were contributed by JaisDK, thanks!
+
+- Planet definitions can list mobs that are immune to that planet's atmosphere with `atmosphere_immune`. Listed mobs spawn there and take no harm from it, and they are not protected on other planets. See `DATAPACKS.md`.
+
 ## 1.4.2
 
 - Rebuilt the cable, pipe and conduit menu. Each side names the block it touches, the settings shown fit what that side does, and a line at the top says why nothing is moving. Jade shows the same line.

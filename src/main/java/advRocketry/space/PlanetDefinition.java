@@ -299,7 +299,8 @@ public record PlanetDefinition(
             List<IdOrTag> geodeOres,
             List<IdOrTag> craterOres,
             List<IdOrTag> warpArtifacts,
-            List<IdOrTag> excludedSpawns) {
+            List<IdOrTag> excludedSpawns,
+            List<IdOrTag> atmosphereImmune) {
         public Resources(
                 List<PlanetOres.Entry> ores,
                 List<PlanetSpawns.Entry> spawns,
@@ -307,8 +308,8 @@ public record PlanetDefinition(
                 boolean laserDrillable,
                 List<IdOrTag> geodeOres,
                 List<IdOrTag> craterOres,
-                List<IdOrTag> warpArtifacts) {
-            this(ores, spawns, laserDrillOres, laserDrillable, geodeOres, craterOres, warpArtifacts, List.of());
+                List<IdOrTag> artifacts) {
+            this(ores, spawns, laserDrillOres, laserDrillable, geodeOres, craterOres, artifacts, List.of(), List.of());
         }
 
         static final MapCodec<Resources> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -340,7 +341,11 @@ public record PlanetDefinition(
                         IdOrTag.CODEC
                                 .listOf()
                                 .optionalFieldOf("excluded_spawns", List.of())
-                                .forGetter(Resources::excludedSpawns))
+                                .forGetter(Resources::excludedSpawns),
+                        IdOrTag.CODEC
+                                .listOf()
+                                .optionalFieldOf("atmosphere_immune", List.of())
+                                .forGetter(Resources::atmosphereImmune))
                 .apply(instance, Resources::new));
     }
 
@@ -411,6 +416,7 @@ public record PlanetDefinition(
         planet.surfaceRules = habitats.surfaceRules().orElse(null);
         planet.excludedFeatures.addAll(features.excludedFeatures());
         planet.excludedSpawns.addAll(resources.excludedSpawns());
+        planet.atmosphereImmune.addAll(resources.atmosphereImmune());
         for (WeightedBiome biome : terrain.biomes()) {
             if (!planet.biomes.contains(biome.biome())) planet.biomes.add(biome.biome());
             biome.weight().ifPresent(weight -> planet.biomeWeights.merge(biome.biome(), weight, Integer::sum));
