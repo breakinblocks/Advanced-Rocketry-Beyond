@@ -3,6 +3,7 @@ package advRocketry.life.client;
 import advRocketry.Main;
 import advRocketry.life.LifeSupportRegistry;
 import advRocketry.life.SuitColors;
+import advRocketry.processing.ProcessingRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -171,7 +172,9 @@ public final class SpaceSuitModel implements IClientItemExtensions {
                 LifeSupportRegistry.HELMET.get(),
                 LifeSupportRegistry.CHEST.get(),
                 LifeSupportRegistry.LEGS.get(),
-                LifeSupportRegistry.BOOTS.get());
+                LifeSupportRegistry.BOOTS.get(),
+                ProcessingRegistry.item("jetpack"),
+                ProcessingRegistry.item("electric_jetpack"));
     }
 
     static int dye(SuitColors colors) {

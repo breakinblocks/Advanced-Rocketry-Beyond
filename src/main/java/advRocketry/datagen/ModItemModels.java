@@ -175,7 +175,17 @@ final class ModItemModels extends ModItemModelHelpers {
         model("item/item_holoprojector", "minecraft:item/generated", null, true, "layer0", "item/holoprojector");
         model("item/item_io_circuit_board", "minecraft:item/generated", null, true, "layer0", "item/itemiocircuit");
         jackhammer();
-        model("item/electric_jetpack", "minecraft:item/generated", null, true, "layer0", "item/electric_jetpack");
+        model(
+                "item/electric_jetpack",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/electric_jetpack",
+                "layer1",
+                "item/electric_jetpack_primary",
+                "layer2",
+                "item/electric_jetpack_secondary");
         model("item/thermal_lining", "minecraft:item/generated", null, true, "layer0", "item/thermal_lining");
         model(
                 "item/reinforced_thermal_lining",
@@ -195,7 +205,17 @@ final class ModItemModels extends ModItemModelHelpers {
                 "item/reinforced_pressure_frame");
         model("item/energy_cell_tank", "block/energy_cell_tank", null, true);
         model("item/electric_rocket_motor", "block/electric_rocket_motor", null, true);
-        model("item/jetpack", "minecraft:item/generated", null, true, "layer0", "item/jetpack");
+        model(
+                "item/jetpack",
+                "minecraft:item/generated",
+                null,
+                true,
+                "layer0",
+                "item/jetpack",
+                "layer1",
+                "item/jetpack_primary",
+                "layer2",
+                "item/jetpack_secondary");
         model("item/landing_float", "block/landing_float", null, true);
         model("item/landing_pad", "block/landing_pad", null, true);
         model(

@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "adv_rocketry:item/electric_jetpack"
+    "layer0": "adv_rocketry:item/electric_jetpack",
+    "layer1": "adv_rocketry:item/electric_jetpack_primary",
+    "layer2": "adv_rocketry:item/electric_jetpack_secondary"
   }
 }
